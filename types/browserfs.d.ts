@@ -10,10 +10,12 @@ declare module "browserfs" {
     config: FileSystemConfiguration,
     callback: (error?: NodeJS.ErrnoException | null) => void
   ) => void;
+  export const FileSystem: Record<string, unknown>;
 
   const BrowserFS: {
     BFSRequire: typeof BFSRequire;
     configure: typeof configure;
+    FileSystem: typeof FileSystem;
   };
 
   export default BrowserFS;
