@@ -529,7 +529,7 @@ export const getInfoWithExtension = (
               ...baseFileInfo,
               getIcon: isDefaultIcon
                 ? () =>
-                    fs.exists(cachedIconPath, (cachedIconExists) =>
+                    fs.exists(cachedIconPath, (cachedIconExists: boolean) =>
                       callback({
                         ...baseFileInfo,
                         icon: cachedIconExists
