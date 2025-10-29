@@ -24,9 +24,25 @@ declare module "browserfs" {
     ) => void;
   }
 
+  export interface IsoFsBinding {
+    Create: (
+      options: { data: ArrayBuffer | Buffer },
+      callback: BFSCallback<unknown>
+    ) => void;
+  }
+
+  export interface ZipFsBinding {
+    Create: (
+      options: { zipData: ArrayBuffer | Buffer },
+      callback: BFSCallback<unknown>
+    ) => void;
+  }
+
   export const FileSystem: {
     Emscripten?: EmscriptenBinding;
     HTTPRequest?: HttpRequestBinding;
+    IsoFS?: IsoFsBinding;
+    ZipFS?: ZipFsBinding;
     [key: string]: unknown;
   };
 
