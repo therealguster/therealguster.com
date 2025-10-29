@@ -849,7 +849,9 @@ export const getInfoWithExtension = (
 export const filterSystemFiles =
   (directory: string) =>
   (file: string): boolean =>
-    !SYSTEM_PATHS.has(join(directory, file)) && !SYSTEM_FILES.has(file);
+    !SYSTEM_PATHS.has(join(directory, file)) &&
+    !SYSTEM_FILES.has(file) &&
+    !file.toLowerCase().endsWith(".xml");
 
 type WrapData = {
   lines: string[];
