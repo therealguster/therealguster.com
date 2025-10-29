@@ -1,6 +1,7 @@
 import { join } from "path";
 type FSModule = any;
 type Stats = any;
+type EmscriptenFileSystem = any;
 const FileType = {} as any;
 import { useEffect, useMemo, useRef, useState } from "react";
 import type * as IBrowserFS from "browserfs";
