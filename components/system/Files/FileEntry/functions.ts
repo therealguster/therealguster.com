@@ -2,6 +2,7 @@ import { basename, dirname, join } from "path";
 import ini from "ini";
 type FSModule = any;
 type Stats = any;
+type CallbackError = NodeJS.ErrnoException | null;
 import { monacoExtensions } from "components/apps/MonacoEditor/extensions";
 import extensions from "components/system/Files/FileEntry/extensions";
 import { type FileInfo } from "components/system/Files/FileEntry/useFileInfo";
@@ -99,14 +100,16 @@ export const getIconFromIni = (
   new Promise((resolve) => {
     const iniPath = join(directory, "desktop.ini");
 
-    fs.lstat(iniPath, (statError, stats) => {
+    fs.lstat(iniPath, (statError: CallbackError, stats: Stats) => {
       if (statError) resolve("");
       else if (stats && isExistingFile(stats)) {
         import("public/.index/iniIcons.json").then(({ default: iniCache }) =>
           resolve(iniCache[directory as keyof typeof iniCache] || "")
         );
       } else {
-        fs.readFile(iniPath, (readError, contents = Buffer.from("")) => {
+        fs.readFile(
+          iniPath,
+          (readError: CallbackError, contents: Buffer = Buffer.from("")) => {
           if (readError) resolve("");
           else {
             const {
@@ -216,14 +219,19 @@ export const getCachedIconUrl = async (
   cachedIconPath: string
 ): Promise<string> =>
   new Promise((resolve) => {
-    fs.lstat(cachedIconPath, (statError, cachedIconStats) => {
+    fs.lstat(
+      cachedIconPath,
+      (statError: CallbackError, cachedIconStats: Stats) => {
       if (!statError && cachedIconStats) {
         if (isExistingFile(cachedIconStats)) {
           resolve(cachedIconPath);
         } else {
           fs.readFile(
             cachedIconPath,
-            (readError, cachedIconData = Buffer.from("")) => {
+            (
+              readError: CallbackError,
+              cachedIconData: Buffer = Buffer.from("")
+            ) => {
               if (cachedIconData.length >= SMALLEST_PNG_SIZE) {
                 resolve(bufferToUrl(cachedIconData));
               } else if (!readError) fs.unlink(cachedIconPath);
@@ -238,7 +246,9 @@ const getIconsFromCache = (fs: FSModule, path: string): Promise<string[]> =>
   new Promise((resolve) => {
     const iconCacheDirectory = join(ICON_CACHE, path);
 
-    fs?.readdir(iconCacheDirectory, async (dirError, possibleIcons = []) => {
+    fs?.readdir(
+      iconCacheDirectory,
+      async (dirError: CallbackError, possibleIcons: string[] = []) => {
       if (dirError) resolve([]);
       else {
         const [firstIcon, ...otherIcons] = possibleIcons.filter((icon) =>
@@ -366,7 +376,12 @@ export const getInfoWithExtension = (
     });
   const decodeImage = (): void =>
     getInfoByFileExtension(PHOTO_ICON, (signal) =>
-      fs.readFile(path, async (error, contents = Buffer.from("")) => {
+      fs.readFile(
+        path,
+        async (
+          error: CallbackError,
+          contents: Buffer = Buffer.from("")
+        ) => {
         if (!error && contents.length > 0 && !signal.aborted) {
           let image = contents;
 
@@ -443,7 +458,9 @@ export const getInfoWithExtension = (
               `${isCachedUrl ? url : path}${ICON_CACHE_EXTENSION}`
             );
 
-            fs.lstat(cachedIconPath, (statError, cachedIconStats) => {
+            fs.lstat(
+              cachedIconPath,
+              (statError: CallbackError, cachedIconStats: Stats) => {
               if (!statError && cachedIconStats) {
                 if (isExistingFile(cachedIconStats)) {
                   callback({
@@ -454,7 +471,9 @@ export const getInfoWithExtension = (
                     url,
                   });
                 } else {
-                  fs.readFile(cachedIconPath, (_readError, cachedIconData) =>
+                  fs.readFile(
+                    cachedIconPath,
+                    (_readError: CallbackError, cachedIconData: Buffer) =>
                     callback({
                       comment,
                       icon: bufferToUrl(cachedIconData as Buffer),
@@ -546,12 +565,14 @@ export const getInfoWithExtension = (
           }
         };
 
-        fs.lstat(path, (statError, stats) => {
+        fs.lstat(path, (statError: CallbackError, stats: Stats) => {
           if (statError) getInfoByFileExtension();
           else if (isExistingFile(stats)) {
             handleShortcut(getCachedShortcut(path));
           } else {
-            fs.readFile(path, (readError, contents): void => {
+            fs.readFile(
+              path,
+              (readError: CallbackError, contents: Buffer): void => {
               if (readError || !contents) getInfoByFileExtension();
               else handleShortcut(getShortcutInfo(contents));
             });
@@ -561,7 +582,12 @@ export const getInfoWithExtension = (
       break;
     case ".exe":
       getInfoByFileExtension("/System/Icons/executable.webp", (signal) =>
-        fs.readFile(path, async (error, contents = Buffer.from("")) => {
+        fs.readFile(
+          path,
+          async (
+            error: CallbackError,
+            contents: Buffer = Buffer.from("")
+          ) => {
           if (!error && contents.length > 0 && !signal.aborted) {
             const { extractExeIcon } = await import(
               "components/system/Files/FileEntry/exeIcons"
@@ -583,7 +609,9 @@ export const getInfoWithExtension = (
           ? `/System/Icons/${extensions[".mp3"].icon as string}.webp`
           : undefined,
         (signal) =>
-          fs.readFile(path, (error, contents = Buffer.from("")) => {
+          fs.readFile(
+            path,
+            (error: CallbackError, contents: Buffer = Buffer.from("")) => {
             if (!error && !signal.aborted) {
               getCoverArt(path, contents, signal).then((coverPicture) => {
                 if (coverPicture) {
@@ -605,7 +633,12 @@ export const getInfoWithExtension = (
       break;
     case ".whtml":
       getInfoByFileExtension("/System/Icons/tinymce.webp", (signal) =>
-        fs.readFile(path, async (error, contents = Buffer.from("")) => {
+        fs.readFile(
+          path,
+          async (
+            error: CallbackError,
+            contents: Buffer = Buffer.from("")
+          ) => {
           if (!error && contents.length > 0 && !signal.aborted) {
             const htmlToImage = await getHtmlToImage();
             const containerElement = document.createElement("div");
@@ -655,7 +688,9 @@ export const getInfoWithExtension = (
         decodeImage();
       } else if (IMAGE_FILE_EXTENSIONS.has(extension)) {
         getInfoByFileExtension(PHOTO_ICON, (signal) =>
-          fs.readFile(path, (error, contents = Buffer.from("")) => {
+          fs.readFile(
+            path,
+            (error: CallbackError, contents: Buffer = Buffer.from("")) => {
             if (!error && contents.length > 0 && !signal.aborted) {
               const imageIcon = new Image();
 
@@ -686,7 +721,12 @@ export const getInfoWithExtension = (
       } else if (VIDEO_FILE_EXTENSIONS.has(extension)) {
         subIcons.push(processDirectory.VideoPlayer.icon);
         getInfoByFileExtension(processDirectory.VideoPlayer.icon, (signal) =>
-          fs.readFile(path, async (error, contents = Buffer.from("")) => {
+          fs.readFile(
+            path,
+            async (
+              error: CallbackError,
+              contents: Buffer = Buffer.from("")
+            ) => {
             if (!error) {
               const video = document.createElement("video");
               const canvas = document.createElement("canvas");
