@@ -5,15 +5,16 @@ declare module "browserfs" {
     result?: T
   ) => void;
 
-  export interface BrowserFSModule {
-    BFSRequire: (module: string) => unknown;
-    configure: (
-      config: FileSystemConfiguration,
-      callback: (error?: NodeJS.ErrnoException | null) => void
-    ) => void;
-  }
+  export const BFSRequire: (module: string) => unknown;
+  export const configure: (
+    config: FileSystemConfiguration,
+    callback: (error?: NodeJS.ErrnoException | null) => void
+  ) => void;
 
-  const BrowserFS: BrowserFSModule;
+  const BrowserFS: {
+    BFSRequire: typeof BFSRequire;
+    configure: typeof configure;
+  };
 
   export default BrowserFS;
 }
