@@ -3,6 +3,7 @@ type FSModule = any;
 type Stats = any;
 type EmscriptenFileSystem = any;
 type MountableFileSystem = any;
+type CallbackError = (NodeJS.ErrnoException & { code?: string; path?: string }) | null;
 const FileType = {} as any;
 import { useEffect, useMemo, useRef, useState } from "react";
 import type * as IBrowserFS from "browserfs";
@@ -102,112 +103,163 @@ const useAsyncFs = (): AsyncFSModule => {
         }),
       lstat: (path) =>
         new Promise((resolve, reject) => {
-          fs?.lstat(path, (error, stats = Object.create(null) as Stats) =>
-            error ? reject(error) : resolve(stats)
+          fs?.lstat(
+            path,
+            (error: CallbackError, stats: Stats = Object.create(null) as Stats) =>
+              error ? reject(error) : resolve(stats)
           );
         }),
       mkdir: (path, overwrite = false) =>
         new Promise((resolve, reject) => {
-          fs?.mkdir(path, { flag: overwrite ? "w" : "wx" }, (error) =>
-            error ? reject(error) : resolve(true)
+          fs?.mkdir(
+            path,
+            { flag: overwrite ? "w" : "wx" },
+            (error: CallbackError) => (error ? reject(error) : resolve(true))
           );
         }),
       readFile: (path) =>
         new Promise((resolve, reject) => {
-          fs?.readFile(path, (error, data = Buffer.from("")) => {
-            if (!error || UNKNOWN_STATE_CODES.has(error.code)) {
-              return resolve(data);
+          fs?.readFile(
+            path,
+            (error: CallbackError, data: Buffer = Buffer.from("")) => {
+              const errorCode = error?.code;
+
+              if (!error || (errorCode && UNKNOWN_STATE_CODES.has(errorCode))) {
+                return resolve(data);
+              }
+
+              if (errorCode === "EISDIR" && rootFs?.mntMap[path]) {
+                const mountData =
+                  rootFs.mntMap[path]._data || rootFs.mntMap[path].data;
+
+                if (mountData) return resolve(mountData);
+              }
+
+              return reject(error ?? new Error("Unknown readFile error"));
             }
-
-            if (error.code === "EISDIR" && rootFs?.mntMap[path]) {
-              const mountData =
-                rootFs.mntMap[path]._data || rootFs.mntMap[path].data;
-
-              if (mountData) return resolve(mountData);
-            }
-
-            return reject(error);
-          });
+          );
         }),
       readdir: (path) =>
         new Promise((resolve, reject) => {
-          fs?.readdir(path, (error, data = []) =>
-            error ? reject(error) : resolve(data)
+          fs?.readdir(
+            path,
+            (error: CallbackError, data: string[] = []) =>
+              error ? reject(error) : resolve(data)
           );
         }),
       rename: (oldPath, newPath) =>
         new Promise((resolve, reject) => {
-          fs?.rename(oldPath, newPath, (renameError) => {
-            if (!renameError) {
-              resolve(true);
-            } else if (renameError.code === "ENOTSUP") {
-              fs.lstat(
-                oldPath,
-                (_statsError, stats = Object.create(null) as Stats) => {
-                  if (stats.isDirectory()) {
-                    reject(new Error("Renaming directories is not supported."));
-                  } else {
-                    fs.readFile(oldPath, (readError, data) =>
-                      fs.writeFile(newPath, data, (writeError) =>
-                        readError || writeError
-                          ? reject(
-                              readError ||
-                                writeError ||
-                                new Error("Failed to rename file.")
-                            )
-                          : resolve(false)
-                      )
-                    );
+          fs?.rename(
+            oldPath,
+            newPath,
+            (renameError: CallbackError) => {
+              const renameCode = renameError?.code;
+
+              if (!renameError) {
+                resolve(true);
+              } else if (renameCode === "ENOTSUP") {
+                fs.lstat(
+                  oldPath,
+                  (
+                    _statsError: CallbackError,
+                    stats: Stats = Object.create(null) as Stats
+                  ) => {
+                    if (stats.isDirectory()) {
+                      reject(
+                        new Error("Renaming directories is not supported.")
+                      );
+                    } else {
+                      fs.readFile(
+                        oldPath,
+                        (readError: CallbackError, data?: Buffer) =>
+                          fs.writeFile(
+                            newPath,
+                            data ?? Buffer.from(""),
+                            (writeError: CallbackError) =>
+                              readError || writeError
+                                ? reject(
+                                    readError ||
+                                      writeError ||
+                                      new Error("Failed to rename file.")
+                                  )
+                                : resolve(false)
+                          )
+                      );
+                    }
                   }
-                }
-              );
-            } else if (renameError.code === "EISDIR") {
-              rootFs?.umount(oldPath);
-              asyncFs.rename(oldPath, newPath).then(resolve, reject);
-            } else if (UNKNOWN_STATE_CODES.has(renameError.code)) {
-              resolve(false);
-            } else {
-              reject(renameError);
+                );
+              } else if (renameCode === "EISDIR") {
+                rootFs?.umount(oldPath);
+                asyncFs.rename(oldPath, newPath).then(resolve, reject);
+              } else if (renameCode && UNKNOWN_STATE_CODES.has(renameCode)) {
+                resolve(false);
+              } else {
+                reject(renameError ?? new Error("Unknown rename error"));
+              }
             }
-          });
+          );
         }),
       rmdir: (path) =>
         new Promise((resolve, reject) => {
-          fs?.rmdir(path, (error) => (error ? reject(error) : resolve(true)));
+          fs?.rmdir(
+            path,
+            (error: CallbackError) => (error ? reject(error) : resolve(true))
+          );
         }),
       stat: (path) =>
         new Promise((resolve, reject) => {
-          fs?.stat(path, (error, stats = Object.create(null) as Stats) => {
-            if (error) {
-              return UNKNOWN_STATE_CODES.has(error.code)
-                ? resolve(Object.assign(stats || {}, { size: -1 }))
-                : reject(error);
-            }
+          fs?.stat(
+            path,
+            (error: CallbackError, stats: Stats = Object.create(null) as Stats) => {
+              const statErrorCode = error?.code;
 
-            return resolve(
-              stats.size === -1 && isExistingFile(stats)
-                ? Object.assign(stats, {
-                    size: get9pSize(path),
-                    mode: stats.mode,
-                    atimeMs: stats.atimeMs ?? stats.atime?.getTime() ?? Date.now(),
-                    mtimeMs: stats.mtimeMs ?? stats.mtime?.getTime() ?? Date.now(),
-                    ctimeMs: stats.ctimeMs ?? stats.ctime?.getTime() ?? Date.now(),
-                    birthtimeMs: (stats as any).birthtimeMs ?? stats.birthtime?.getTime() ?? Date.now()
-                  })
-                : stats
-            );
-          });
+              if (statErrorCode && !UNKNOWN_STATE_CODES.has(statErrorCode)) {
+                return reject(error);
+              }
+
+              if (error && !statErrorCode) {
+                return reject(error);
+              }
+
+              if (error) {
+                return resolve(Object.assign(stats || {}, { size: -1 }));
+              }
+
+              return resolve(
+                stats.size === -1 && isExistingFile(stats)
+                  ? Object.assign(stats, {
+                      size: get9pSize(path),
+                      mode: stats.mode,
+                      atimeMs:
+                        stats.atimeMs ?? stats.atime?.getTime() ?? Date.now(),
+                      mtimeMs:
+                        stats.mtimeMs ?? stats.mtime?.getTime() ?? Date.now(),
+                      ctimeMs:
+                        stats.ctimeMs ?? stats.ctime?.getTime() ?? Date.now(),
+                      birthtimeMs:
+                        (stats as any).birthtimeMs ??
+                        stats.birthtime?.getTime() ??
+                        Date.now(),
+                    })
+                  : stats
+              );
+            }
+          );
         }),
       unlink: (path) =>
         new Promise((resolve, reject) => {
-          fs?.unlink(path, (error) => {
-            if (error) {
-              return UNKNOWN_STATE_CODES.has(error.code)
-                ? resolve(false)
-                : reject(error);
+          fs?.unlink(path, (error: CallbackError) => {
+            const unlinkCode = error?.code;
+
+            if (unlinkCode && !UNKNOWN_STATE_CODES.has(unlinkCode)) {
+              return reject(error);
             }
 
-            return resolve(true);
+            if (error && !unlinkCode) {
+              return reject(error);
+            }
+
+            return resolve(!error);
           });
         }),
       writeFile: (path, data, overwrite = false) =>
@@ -216,9 +268,11 @@ const useAsyncFs = (): AsyncFSModule => {
             path,
             data,
             { flag: overwrite ? "w" : "wx" },
-            (error) => {
-              if (error && (!overwrite || error.code !== "EEXIST")) {
-                if (error.code === "ENOENT" && error.path === "/") {
+            (error: CallbackError) => {
+              const errorCode = error?.code;
+
+              if (error && (!overwrite || errorCode !== "EEXIST")) {
+                if (errorCode === "ENOENT" && error?.path === "/") {
                   import("contexts/fileSystem/functions").then(
                     ({ resetStorage }) =>
                       resetStorage(rootFs).finally(() =>
@@ -227,25 +281,26 @@ const useAsyncFs = (): AsyncFSModule => {
                   );
                 }
 
-                reject(error);
-              } else {
-                resolve(!error);
+                reject(error ?? new Error("Unknown writeFile error"));
+                return;
+              }
 
-                try {
-                  if (path !== SESSION_FILE) {
-                    const cachedIconPath = join(
-                      ICON_CACHE,
-                      `${path}${ICON_CACHE_EXTENSION}`
-                    );
+              resolve(!error);
 
-                    fs?.exists(
-                      cachedIconPath,
-                      (exists) => exists && fs?.unlink(cachedIconPath)
-                    );
-                  }
-                } catch {
-                  // Ignore icon cache issues
+              try {
+                if (path !== SESSION_FILE) {
+                  const cachedIconPath = join(
+                    ICON_CACHE,
+                    `${path}${ICON_CACHE_EXTENSION}`
+                  );
+
+                  fs?.exists(
+                    cachedIconPath,
+                    (exists) => exists && fs?.unlink(cachedIconPath)
+                  );
                 }
+              } catch {
+                // Ignore icon cache issues
               }
             }
           );
