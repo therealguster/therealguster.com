@@ -4,12 +4,6 @@ import {
   type BFSCallback,
   type FileSystem,
 } from "browserfs/dist/node/core/file_system";
-type ApiError = any;
-type FSModule = any;
-
-type IIsoFS = any;
-type IZipFS = any;
-type Stats = any;
 import type * as IBrowserFS from "browserfs";
 import useTransferDialog from "components/system/Dialogs/Transfer/useTransferDialog";
 import {
@@ -44,6 +38,11 @@ import {
   TRANSITIONS_IN_MILLISECONDS,
 } from "utils/constants";
 import { bufferToBlob, getExtension, getMimeType } from "utils/functions";
+
+type ApiError = NodeJS.ErrnoException & { code?: string; path?: string };
+type FSModule = Record<string, unknown>;
+type IIsoFS = unknown;
+type IZipFS = unknown;
 
 export type FileSystemObserver = {
   disconnect: () => void;

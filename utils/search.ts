@@ -1,10 +1,6 @@
 import { basename, extname } from "path";
 import { useEffect, useState } from "react";
 import { type Index } from "lunr";
-
-type IndexedDBFileSystem = any;
-type OverlayFS = any;
-
 import { useFileSystem } from "contexts/fileSystem";
 import { type RootFileSystem } from "contexts/fileSystem/useAsyncFs";
 import SEARCH_EXTENSIONS from "scripts/searchExtensions.json";
@@ -13,6 +9,18 @@ import {
   HIGH_PRIORITY_REQUEST,
 } from "utils/constants";
 import { getExtension, loadFiles } from "utils/functions";
+
+type IndexedDBFileSystem = {
+  _cache?: {
+    map?: Map<string, unknown>;
+  };
+};
+
+type OverlayFS = {
+  getOverlayedFileSystems: () => {
+    writable?: IndexedDBFileSystem;
+  };
+};
 
 export const FILE_INDEX = "/.index/search.lunr.json";
 
