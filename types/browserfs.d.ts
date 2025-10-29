@@ -1,0 +1,19 @@
+declare module "browserfs" {
+  export type FileSystemConfiguration = Record<string, unknown>;
+  export type BFSCallback<T = unknown> = (
+    error?: NodeJS.ErrnoException | null,
+    result?: T
+  ) => void;
+
+  export interface BrowserFSModule {
+    BFSRequire: (module: string) => unknown;
+    configure: (
+      config: FileSystemConfiguration,
+      callback: (error?: NodeJS.ErrnoException | null) => void
+    ) => void;
+  }
+
+  const BrowserFS: BrowserFSModule;
+
+  export default BrowserFS;
+}
