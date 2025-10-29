@@ -10,7 +10,17 @@ declare module "browserfs" {
     config: FileSystemConfiguration,
     callback: (error?: NodeJS.ErrnoException | null) => void
   ) => void;
-  export const FileSystem: Record<string, unknown>;
+  export interface EmscriptenBinding {
+    Create: (
+      options: { FS: unknown },
+      callback: BFSCallback<unknown>
+    ) => void;
+  }
+
+  export const FileSystem: {
+    Emscripten?: EmscriptenBinding;
+    [key: string]: unknown;
+  };
 
   const BrowserFS: {
     BFSRequire: typeof BFSRequire;
