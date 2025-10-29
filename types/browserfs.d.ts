@@ -17,8 +17,16 @@ declare module "browserfs" {
     ) => void;
   }
 
+  export interface HttpRequestBinding {
+    Create: (
+      options: { baseUrl?: string; index: unknown },
+      callback: BFSCallback<unknown>
+    ) => void;
+  }
+
   export const FileSystem: {
     Emscripten?: EmscriptenBinding;
+    HTTPRequest?: HttpRequestBinding;
     [key: string]: unknown;
   };
 
