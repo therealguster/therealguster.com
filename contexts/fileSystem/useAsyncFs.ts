@@ -339,7 +339,9 @@ const useAsyncFs = (): AsyncFSModule => {
     } else {
       const setupFs = (writeToIndexedDB: boolean): void =>
         configure(FileSystemConfig(!writeToIndexedDB), () => {
-          const loadedFs = BFSRequire("fs");
+          const loadedFs = BFSRequire("fs") as FSModule & {
+            getRootFS: () => unknown;
+          };
 
           fsRef.current = loadedFs;
           setFs(loadedFs);
