@@ -159,13 +159,31 @@ const useSessionContextState = (): SessionContextState => {
     []
   );
   const initializedSession = useRef(false);
+  const requiredDesktopIcons: IconPositions = {
+    [`${DESKTOP_PATH}/DX-Ball.url`]: {
+      gridColumnStart: 1,
+      gridRowStart: 3,
+    },
+    [`${DESKTOP_PATH}/Quake III Arena.url`]: {
+      gridColumnStart: 1,
+      gridRowStart: 4,
+    },
+    [`${DESKTOP_PATH}/Space Cadet.url`]: {
+      gridColumnStart: 1,
+      gridRowStart: 5,
+    },
+  };
   const setAndUpdateIconPositions = useCallback(
     async (positions: SetStateAction<IconPositions>): Promise<void> => {
       if (typeof positions === "function") {
         return setIconPositions(positions);
       }
 
-      const [firstIcon] = Object.keys(positions) || [];
+      const mergedPositions = {
+        ...requiredDesktopIcons,
+        ...positions,
+      };
+      const [firstIcon] = Object.keys(mergedPositions) || [];
       const isDesktop = firstIcon && DESKTOP_PATH === dirname(firstIcon);
 
       if (isDesktop) {
@@ -192,7 +210,7 @@ const useSessionContextState = (): SessionContextState => {
               updateIconPositionsIfEmpty(
                 DESKTOP_PATH,
                 desktopGrid,
-                positions,
+                mergedPositions,
                 newDesktopSortOrder
               )
             );
@@ -202,9 +220,9 @@ const useSessionContextState = (): SessionContextState => {
         }
       }
 
-      return setIconPositions(positions);
+      return setIconPositions(mergedPositions);
     },
-    [readdir, sortOrders]
+    [readdir, requiredDesktopIcons, sortOrders]
   );
   const loadingDebounceRef = useRef(0);
 
