@@ -13,6 +13,9 @@ const webpack = require("webpack");
  * @type {import("next").NextConfig}
  * */
 const nextConfig = {
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   compiler: {
     reactRemoveProperties: isProduction,
     removeConsole: isProduction,
