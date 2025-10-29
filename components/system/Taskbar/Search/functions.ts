@@ -1,6 +1,7 @@
 import { join } from "path";
 type FSModule = any;
 type Stats = any;
+type CallbackError = NodeJS.ErrnoException | null;
 import {
   getCachedIconUrl,
   getFileType,
@@ -38,7 +39,7 @@ export const getResultInfo = async (
     pid = TEXT_EDITORS[0],
     url: infoUrl,
   } = await new Promise<FileInfo>((resolve) => {
-    fs.lstat(url, (err, stats) => {
+    fs.lstat(url, (err: CallbackError, stats: Stats) => {
       const isDirectory = !err && stats ? stats.isDirectory() : false;
       const extension = getExtension(url);
 
