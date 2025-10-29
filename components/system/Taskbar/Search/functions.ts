@@ -1,7 +1,4 @@
 import { join } from "path";
-type FSModule = any;
-type Stats = any;
-type CallbackError = NodeJS.ErrnoException | null;
 import {
   getCachedIconUrl,
   getFileType,
@@ -18,6 +15,12 @@ import {
 } from "utils/constants";
 import { getExtension, isYouTubeUrl } from "utils/functions";
 import { type RootFileSystem } from "contexts/fileSystem/useAsyncFs";
+
+/* eslint-disable @typescript-eslint/no-explicit-any, sonarjs/redundant-type-aliases */
+type FSModule = any;
+type Stats = any;
+/* eslint-enable @typescript-eslint/no-explicit-any, sonarjs/redundant-type-aliases */
+type CallbackError = NodeJS.ErrnoException | null;
 
 export type ResultInfo = {
   icon: string;
