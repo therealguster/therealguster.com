@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { type Index } from "lunr";
 
 type IndexedDBFileSystem = any;
+type OverlayFS = any;
 
 import { useFileSystem } from "contexts/fileSystem";
 import { type RootFileSystem } from "contexts/fileSystem/useAsyncFs";
