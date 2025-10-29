@@ -39,10 +39,12 @@ import {
 } from "utils/constants";
 import { bufferToBlob, getExtension, getMimeType } from "utils/functions";
 
-type ApiError = NodeJS.ErrnoException & { code?: string; path?: string };
-type FSModule = Record<string, unknown>;
-type IIsoFS = unknown;
-type IZipFS = unknown;
+/* eslint-disable @typescript-eslint/no-explicit-any, sonarjs/redundant-type-aliases */
+type ApiError = any;
+type FSModule = any;
+type IIsoFS = any;
+type IZipFS = any;
+/* eslint-enable @typescript-eslint/no-explicit-any, sonarjs/redundant-type-aliases */
 
 export type FileSystemObserver = {
   disconnect: () => void;
