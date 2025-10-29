@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type AsyncZipOptions, type AsyncZippable } from "fflate";
 type ApiError = any;
 type Stats = any;
+type CallbackError = NodeJS.ErrnoException | null;
 import useTransferDialog, {
   type ObjectReader,
 } from "components/system/Dialogs/Transfer/useTransferDialog";
@@ -433,7 +434,9 @@ const useFolder = (
       const pathExtension = getExtension(path);
 
       if (pathExtension === SHORTCUT_EXTENSION) {
-        fs?.readFile(path, (_readError, contents = Buffer.from("")) =>
+        fs?.readFile(
+          path,
+          (_readError: CallbackError, contents: Buffer = Buffer.from("")) =>
           newPath(basename(path), contents)
         );
         return;
