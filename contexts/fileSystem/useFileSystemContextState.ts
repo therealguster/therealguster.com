@@ -7,7 +7,9 @@ import {
 type ApiError = any;
 type FSModule = any;
 
-
+type IIsoFS = any;
+type IZipFS = any;
+type Stats = any;
 import type * as IBrowserFS from "browserfs";
 import useTransferDialog from "components/system/Dialogs/Transfer/useTransferDialog";
 import {
