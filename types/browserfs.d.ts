@@ -18,3 +18,11 @@ declare module "browserfs" {
 
   export default BrowserFS;
 }
+
+declare module "browserfs/dist/node/core/file_system" {
+  export type BFSCallback<T = unknown> = (
+    error?: NodeJS.ErrnoException | null,
+    result?: T
+  ) => void;
+  export type FileSystem = Record<string, unknown>;
+}
