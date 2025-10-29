@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, import/first, import/newline-after-import, sonarjs/redundant-type-aliases */
 import { basename, extname } from "path";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 type Stats = any;

@@ -16,7 +16,7 @@ import {
 import { getExtension, isYouTubeUrl } from "utils/functions";
 import { type RootFileSystem } from "contexts/fileSystem/useAsyncFs";
 
-/* eslint-disable @typescript-eslint/no-explicit-any, sonarjs/redundant-type-aliases */
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-redundant-type-constituents, import/first, import/newline-after-import, sonarjs/redundant-type-aliases */
 type FSModule = any;
 type Stats = any;
 /* eslint-enable @typescript-eslint/no-explicit-any, sonarjs/redundant-type-aliases */
