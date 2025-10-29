@@ -296,7 +296,7 @@ const useAsyncFs = (): AsyncFSModule => {
 
                   fs?.exists(
                     cachedIconPath,
-                    (exists) => exists && fs?.unlink(cachedIconPath)
+                    (exists: boolean) => exists && fs?.unlink(cachedIconPath)
                   );
                 }
               } catch {
