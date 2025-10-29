@@ -1,73 +1,28 @@
 import { useTheme } from "styled-components";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { importCalendar } from "components/system/Taskbar/functions";
 import { measureText } from "components/system/Files/FileEntry/functions";
 import StyledClock from "components/system/Taskbar/Clock/StyledClock";
 import { type LocaleTimeDate } from "components/system/Taskbar/Clock/functions";
-import useClockContextMenu from "components/system/Taskbar/Clock/useClockContextMenu";
 import { type Size } from "components/system/Window/RndWindow/useResizable";
 import { useSession } from "contexts/session";
 import useWorker from "hooks/useWorker";
 import {
   CLOCK_CANVAS_BASE_WIDTH,
-  FOCUSABLE_ELEMENT,
   ONE_TIME_PASSIVE_EVENT,
   TASKBAR_HEIGHT,
 } from "utils/constants";
 import { createOffscreenCanvas } from "utils/functions";
-import { useMenuPreload } from "hooks/useMenuPreload";
 
 type ClockWorkerResponse = LocaleTimeDate | "source";
 
-const EASTER_EGG_CLICK_COUNT = 7;
-
 const LARGEST_CLOCK_TEXT = "44:44:44 AM";
 
-let triggerEasterEggCountdown = EASTER_EGG_CLICK_COUNT;
-
-const resetEasterEggCountdown = (): void => {
-  triggerEasterEggCountdown = EASTER_EGG_CLICK_COUNT;
-};
-
-const easterEggOnClick: React.MouseEventHandler<HTMLElement> = async ({
-  target,
-}): Promise<void> => {
-  if (
-    triggerEasterEggCountdown === EASTER_EGG_CLICK_COUNT &&
-    target instanceof HTMLElement
-  ) {
-    target.removeEventListener("mouseleave", resetEasterEggCountdown);
-    target.addEventListener(
-      "mouseleave",
-      resetEasterEggCountdown,
-      ONE_TIME_PASSIVE_EVENT
-    );
-  }
-
-  triggerEasterEggCountdown -= 1;
-
-  if (triggerEasterEggCountdown === 0) {
-    const { spawnSheep } = await import("utils/spawnSheep");
-
-    spawnSheep();
-
-    triggerEasterEggCountdown = EASTER_EGG_CLICK_COUNT;
-  }
-};
-
 type ClockProps = {
-  hasAI: boolean;
   setClockWidth: React.Dispatch<React.SetStateAction<number>>;
-  toggleCalendar: () => void;
   width: number;
 };
 
-const Clock: FC<ClockProps> = ({
-  hasAI,
-  setClockWidth,
-  toggleCalendar,
-  width,
-}) => {
+const Clock: FC<ClockProps> = ({ setClockWidth, width }) => {
   const [now, setNow] = useState<LocaleTimeDate>(
     Object.create(null) as LocaleTimeDate
   );
@@ -105,7 +60,6 @@ const Clock: FC<ClockProps> = ({
     },
     [clockSource]
   );
-  const clockContextMenu = useClockContextMenu(toggleCalendar);
   const currentWorker = useWorker<ClockWorkerResponse>(
     clockWorkerInit,
     updateTime
@@ -162,15 +116,6 @@ const Clock: FC<ClockProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [currentWorker, now]
   );
-  const onClockClick = useCallback(
-    (event: React.MouseEvent<HTMLElement>) => {
-      easterEggOnClick(event);
-      toggleCalendar();
-    },
-    [toggleCalendar]
-  );
-  const menuPreloadHandler = useMenuPreload(importCalendar);
-
   useEffect(() => {
     offScreenClockCanvas.current = undefined;
     // eslint-disable-next-line react-hooks-addons/no-unused-deps
@@ -203,16 +148,11 @@ const Clock: FC<ClockProps> = ({
   return (
     <StyledClock
       ref={supportsOffscreenCanvas ? clockCallbackRef : undefined}
-      $hasAI={hasAI}
       $width={width}
       aria-label="Clock"
-      onClick={onClockClick}
       role="timer"
       title={date}
       suppressHydrationWarning
-      {...clockContextMenu}
-      {...FOCUSABLE_ELEMENT}
-      {...menuPreloadHandler}
     >
       {supportsOffscreenCanvas ? undefined : time}
     </StyledClock>

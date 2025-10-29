@@ -208,7 +208,15 @@ export const SHORTCUT_APPEND = " - Shortcut";
 
 export const SHORTCUT_EXTENSION = ".url";
 
-export const SYSTEM_FILES = new Set(["desktop.ini"]);
+export const SYSTEM_FILES = new Set([
+  "desktop.ini",
+  "favicon.ico",
+  "screenshot.png",
+  "robots.txt",
+  "rss.xml",
+  "session.json",
+  "sitemap.xml",
+]);
 
 export const SYSTEM_PATHS = new Set(["/.deletedFiles.log"]);
 

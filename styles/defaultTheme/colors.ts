@@ -25,8 +25,8 @@ const colors = {
   selectionHighlight: "hsla(207, 100%, 45%, 90%)",
   selectionHighlightBackground: "hsla(207, 100%, 45%, 30%)",
   taskbar: {
-    active: "hsla(0, 0%, 20%, 70%)",
-    activeForeground: "hsla(0, 0%, 40%, 70%)",
+    active: "rgb(50, 50, 50)",
+    activeForeground: "rgb(70, 70, 70)",
     ai: {
       balanced: ["rgb(112, 203, 255)", "rgb(40, 112, 234)", "rgb(0, 95, 184)"],
       creative: [
@@ -36,15 +36,15 @@ const colors = {
       ],
       precise: ["rgb(167, 224, 235)", "rgb(0, 104, 128)", "rgb(0, 83, 102)"],
     },
-    background: "hsla(0, 0%, 10%, 70%)",
+    background: "rgb(0, 0, 0)",
     button: {
       color: "#FFF",
     },
-    foreground: "hsla(0, 0%, 35%, 70%)",
-    foregroundHover: "hsla(0, 0%, 45%, 70%)",
-    foregroundProgress: "hsla(104, 22%, 45%, 30%)",
-    hover: "hsla(0, 0%, 25%, 70%)",
-    peekBorder: "hsla(0, 0%, 50%, 50%)",
+    foreground: "rgb(60, 60, 60)",
+    foregroundHover: "rgb(80, 80, 80)",
+    foregroundProgress: "rgb(70, 120, 70)",
+    hover: "rgb(40, 40, 40)",
+    peekBorder: "rgb(80, 80, 80)",
   },
   text: "rgba(255, 255, 255, 90%)",
   titleBar: {

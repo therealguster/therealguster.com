@@ -15,7 +15,6 @@ const StyledTaskbar = styled.nav`
   z-index: ${TASKBAR_Z_INDEX};
 
   &::after {
-    backdrop-filter: ${({ theme }) => `blur(${theme.sizes.taskbar.blur})`};
     content: "";
     display: block;
     height: 100%;

@@ -359,14 +359,6 @@ const useSessionContextState = (): SessionContextState => {
           }
           if (session.lazySheep) {
             setLazySheep(session.lazySheep);
-
-            maybeRequestIdleCallback(() => {
-              window.setTimeout(async () => {
-                const { spawnSheep } = await import("utils/spawnSheep");
-
-                spawnSheep(true);
-              }, MILLISECONDS_IN_HOUR);
-            });
           }
         } catch (error) {
           if ((error as ApiError)?.code === "ENOENT") {

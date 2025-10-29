@@ -29,18 +29,9 @@ const StartButton: FC<StartButtonProps> = ({
   startMenuVisible,
   toggleStartMenu,
 }) => {
-  const onClick = useCallback(
-    async ({ ctrlKey, shiftKey }: React.MouseEvent): Promise<void> => {
-      toggleStartMenu();
-
-      if (ctrlKey && shiftKey) {
-        const { spawnSheep } = await import("utils/spawnSheep");
-
-        spawnSheep();
-      }
-    },
-    [toggleStartMenu]
-  );
+  const onClick = useCallback((): void => {
+    toggleStartMenu();
+  }, [toggleStartMenu]);
 
   return (
     <StyledTaskbarButton

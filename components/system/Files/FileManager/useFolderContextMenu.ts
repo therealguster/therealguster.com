@@ -75,6 +75,18 @@ const useFolderContextMenu = (
   isStartMenu?: boolean
 ): ContextMenuCapture => {
   const { contextMenu } = useMenu();
+  const desktopContextMenu = useMemo<ContextMenuCapture>(
+    () => ({
+      onContextMenuCapture: (event?: CaptureTriggerEvent) => {
+        if (isDesktop && event?.cancelable) event.preventDefault();
+      },
+    }),
+    [isDesktop]
+  );
+
+  if (isDesktop) {
+    return desktopContextMenu;
+  }
   const {
     exists,
     mapFs,

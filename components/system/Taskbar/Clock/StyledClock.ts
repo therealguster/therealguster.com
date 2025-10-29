@@ -3,7 +3,6 @@ import { CLOCK_TEXT_HEIGHT_OFFSET } from "components/system/Taskbar/Clock/functi
 import { TASKBAR_HEIGHT } from "utils/constants";
 
 type StyledClockProps = {
-  $hasAI: boolean;
   $width: number;
 };
 
@@ -20,8 +19,7 @@ const StyledClock = styled.div<StyledClockProps>`
   padding: ${({ theme }) => `0 ${theme.sizes.clock.padding}px`};
   place-content: center;
   position: absolute;
-  right: ${({ theme, $hasAI }) =>
-    $hasAI ? theme.sizes.taskbar.ai.buttonWidth : 0};
+  right: 0;
   white-space: nowrap;
 
   &:hover {
