@@ -19,6 +19,12 @@ const API_URL = {
 };
 
 export const wallpaperHandler: Record<string, WallpaperHandler> = {
+  ANDREW_GU: () => ({
+    fallbackBackground: "",
+    newWallpaperFit: "fill",
+    updateTimeout: MILLISECONDS_IN_DAY,
+    wallpaperUrl: "/System/Wallpapers/andrew-gu.svg",
+  }),
   APOD: async ({ isAlt }) => {
     const response = await jsonFetch(
       `${API_URL.APOD}?${isAlt ? "count=1&" : ""}api_key=DEMO_KEY`

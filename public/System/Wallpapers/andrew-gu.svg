@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+  <rect width="1920" height="1080" fill="#8fd6c0" />
+  <text
+    x="50%"
+    y="55%"
+    text-anchor="middle"
+    font-family="'Fira Mono', 'Courier New', monospace"
+    font-size="150"
+    fill="none"
+    stroke="#ffffff"
+    stroke-width="6"
+    stroke-linejoin="round"
+    letter-spacing="14"
+  >andrew gu</text>
+</svg>
