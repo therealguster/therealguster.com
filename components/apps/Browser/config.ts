@@ -22,7 +22,7 @@ export const DINO_GAME = {
 export const bookmarks: Bookmark[] = [
   {
     icon: FAVICON_BASE_PATH,
-    name: "daedalOS",
+    name: "Andrew Gu's Site",
     url: "https://dustinbrett.com/",
   },
   {
