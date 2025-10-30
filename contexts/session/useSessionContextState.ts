@@ -126,12 +126,33 @@ const useSessionContextState = (): SessionContextState => {
       ),
     []
   );
+  const normalizeWallpaperImage = useCallback((image?: string): string => {
+    if (!image) return DEFAULT_WALLPAPER;
+
+    const normalizedPath = image.replace(
+      /.*\/System\/Wallpapers\//,
+      ""
+    );
+
+    if (
+      image === "ANDREW_GU" ||
+      normalizedPath === "andrew-gu.jpg" ||
+      normalizedPath === "andrew-gu"
+    ) {
+      return "CHOPIN_GU";
+    }
+
+    return image;
+  }, []);
+
   const setWallpaper = useCallback(
     (image: string, fit?: WallpaperFit): void => {
+      const normalizedImage = normalizeWallpaperImage(image);
+
       if (fit) setWallpaperFit(fit);
-      setWallpaperImage(image);
+      setWallpaperImage(normalizedImage);
     },
-    []
+    [normalizeWallpaperImage]
   );
   const [haltSession, setHaltSession] = useState(false);
   const setSortOrder = useCallback(
@@ -289,9 +310,8 @@ const useSessionContextState = (): SessionContextState => {
           }
 
           const sessionWallpaperImage =
-            (session.wallpaperImage === "ANDREW_GU"
-              ? "CHOPIN_GU"
-              : session.wallpaperImage) || DEFAULT_WALLPAPER;
+            normalizeWallpaperImage(session.wallpaperImage) ||
+            DEFAULT_WALLPAPER;
 
           if (sessionWallpaperImage in WALLPAPER_PATHS) {
             WALLPAPER_PATHS[sessionWallpaperImage]().then(({ libs }) =>
@@ -304,12 +324,7 @@ const useSessionContextState = (): SessionContextState => {
           if (session.aiEnabled) setAiEnabled(session.aiEnabled);
           if (session.themeName) setThemeName(session.themeName);
           if (session.wallpaperImage) {
-            setWallpaper(
-              session.wallpaperImage === "ANDREW_GU"
-                ? "CHOPIN_GU"
-                : session.wallpaperImage,
-              session.wallpaperFit
-            );
+            setWallpaper(session.wallpaperImage, session.wallpaperFit);
           }
           if (
             session.sortOrders &&
@@ -401,7 +416,14 @@ const useSessionContextState = (): SessionContextState => {
 
       initSession();
     }
-  }, [deletePath, lstat, readFile, rootFs, setWallpaper]);
+  }, [
+    deletePath,
+    lstat,
+    normalizeWallpaperImage,
+    readFile,
+    rootFs,
+    setWallpaper,
+  ]);
 
   return {
     aiEnabled,
