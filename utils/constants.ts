@@ -379,10 +379,10 @@ export const TASKBAR_HEIGHT = 30;
 export const PACKAGE_DATA = {
   alias: "Andrew Gu's Site",
   author: {
-    email: "dustinbrett@gmail.com",
-    name: "Dustin Brett",
-    npub: "npub10uc7hg6wdxhhd7ee8x9c5lr9d0ux7272rv2m0mc03ds54q7quxjss02r3p",
-    url: "https://dustinbrett.com",
+    email: "hello@therealguster.com",
+    name: "Andrew Gu",
+    npub: "",
+    url: "https://therealguster.com",
   },
   description: "Desktop environment in the browser",
   license: "MIT",

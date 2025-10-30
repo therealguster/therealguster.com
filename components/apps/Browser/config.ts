@@ -23,7 +23,7 @@ export const bookmarks: Bookmark[] = [
   {
     icon: FAVICON_BASE_PATH,
     name: "Andrew Gu's Site",
-    url: "https://dustinbrett.com/",
+    url: "https://therealguster.com/",
   },
   {
     icon: "/System/Icons/Favicons/dir.webp",
