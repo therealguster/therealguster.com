@@ -23,7 +23,7 @@ export const wallpaperHandler: Record<string, WallpaperHandler> = {
     fallbackBackground: "",
     newWallpaperFit: "fill",
     updateTimeout: MILLISECONDS_IN_DAY,
-    wallpaperUrl: "/System/Wallpapers/andrew-gu.jpg",
+    wallpaperUrl: "/System/Wallpapers/chopinguwallpaper.jpg",
   }),
   APOD: async ({ isAlt }) => {
     const response = await jsonFetch(
