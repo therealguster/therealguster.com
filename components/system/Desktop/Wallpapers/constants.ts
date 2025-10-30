@@ -64,7 +64,7 @@ export const REDUCED_MOTION_PERCENT = 0.1;
 export const WALLPAPER_MENU: WallpaperMenuItem[] = [
   {
     hasAlt: false,
-    id: "ANDREW_GU",
+    id: "CHOPIN_GU",
     name: "Andrew Gu",
   },
   {

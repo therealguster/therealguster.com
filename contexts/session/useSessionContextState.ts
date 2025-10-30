@@ -289,7 +289,9 @@ const useSessionContextState = (): SessionContextState => {
           }
 
           const sessionWallpaperImage =
-            session.wallpaperImage || DEFAULT_WALLPAPER;
+            (session.wallpaperImage === "ANDREW_GU"
+              ? "CHOPIN_GU"
+              : session.wallpaperImage) || DEFAULT_WALLPAPER;
 
           if (sessionWallpaperImage in WALLPAPER_PATHS) {
             WALLPAPER_PATHS[sessionWallpaperImage]().then(({ libs }) =>
@@ -302,7 +304,12 @@ const useSessionContextState = (): SessionContextState => {
           if (session.aiEnabled) setAiEnabled(session.aiEnabled);
           if (session.themeName) setThemeName(session.themeName);
           if (session.wallpaperImage) {
-            setWallpaper(session.wallpaperImage, session.wallpaperFit);
+            setWallpaper(
+              session.wallpaperImage === "ANDREW_GU"
+                ? "CHOPIN_GU"
+                : session.wallpaperImage,
+              session.wallpaperFit
+            );
           }
           if (
             session.sortOrders &&
