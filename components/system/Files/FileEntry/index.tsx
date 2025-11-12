@@ -48,6 +48,7 @@ import {
   IMAGE_FILE_EXTENSIONS,
   LIST_VIEW_ANIMATION,
   MOUNTABLE_EXTENSIONS,
+  NON_INTERACTIVE_DESKTOP_SHORTCUTS,
   NON_BREAKING_HYPHEN,
   ONE_TIME_PASSIVE_EVENT,
   PREVENT_SCROLL,
@@ -184,6 +185,10 @@ const FileEntry: FC<FileEntryProps> = ({
   const listView = useMemo(() => view === "list", [view]);
   const detailsView = useMemo(() => view === "details", [view]);
   const fileName = useMemo(() => basename(path), [path]);
+  const isDesktopShortcutDisabled = useMemo(
+    () => isDesktop && NON_INTERACTIVE_DESKTOP_SHORTCUTS.has(fileName),
+    [fileName, isDesktop]
+  );
   const urlExt = useMemo(
     () => (isDirectory ? "" : getExtension(url)),
     [isDirectory, url]
@@ -281,6 +286,8 @@ const FileEntry: FC<FileEntryProps> = ({
   ]);
   const [tooltip, setTooltip] = useState<string>();
   const doubleClickHandler = useCallback(() => {
+    if (isDesktopShortcutDisabled) return;
+
     if (
       openInFileExplorer &&
       fileManagerId &&
@@ -303,10 +310,24 @@ const FileEntry: FC<FileEntryProps> = ({
     listView,
     openFile,
     openInFileExplorer,
+    isDesktopShortcutDisabled,
     pid,
     url,
     urlExt,
   ]);
+  const doubleClickEvents = useDoubleClick(doubleClickHandler, listView);
+  const fileContextMenuHandlers = useFileContextMenu(
+    url,
+    pid,
+    path,
+    setRenaming,
+    fileActions,
+    focusFunctions,
+    focusedEntries,
+    stats,
+    fileManagerId,
+    readOnly
+  );
   const showColumn = useMemo(
     () => isVisible && columns !== undefined && detailsView,
     [columns, detailsView, isVisible]
@@ -586,23 +607,14 @@ const FileEntry: FC<FileEntryProps> = ({
       <Button
         ref={buttonRef}
         aria-label={name}
+        disabled={isDesktopShortcutDisabled}
         onMouseOverCapture={onMouseOverButton}
+        tabIndex={isDesktopShortcutDisabled ? -1 : undefined}
         title={tooltip}
         {...(listView && { ...LIST_VIEW_ANIMATION, as: motion.button })}
-        {...useDoubleClick(doubleClickHandler, listView)}
-        {...(openInFileExplorer && fileDrop)}
-        {...useFileContextMenu(
-          url,
-          pid,
-          path,
-          setRenaming,
-          fileActions,
-          focusFunctions,
-          focusedEntries,
-          stats,
-          fileManagerId,
-          readOnly
-        )}
+        {...(!isDesktopShortcutDisabled ? doubleClickEvents : {})}
+        {...(!isDesktopShortcutDisabled && openInFileExplorer ? fileDrop : {})}
+        {...(!isDesktopShortcutDisabled ? fileContextMenuHandlers : {})}
       >
         <StyledFigure
           ref={useCallback(

@@ -230,6 +230,11 @@ export const AI_WINDOW_ID = "ai-chat-window";
 
 export const SYSTEM_SHORTCUT_DIRECTORIES = new Set([DESKTOP_PATH]);
 
+export const NON_INTERACTIVE_DESKTOP_SHORTCUTS = new Set([
+  "My PC.url",
+  "Public.url",
+]);
+
 export const TRANSITIONS_IN_MILLISECONDS = {
   DOUBLE_CLICK: 500,
   LONG_PRESS: 500,
