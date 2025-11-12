@@ -81,8 +81,8 @@ const WelcomeModal: FC = () => {
         </CloseButton>
         <Heading>Welcome!</Heading>
         <Copy>
-          This is Andrew Gu&apos;s personal website showcasing projects and
-          apps that I have created.
+          Welcome to my site! Here, I showcase projects that I&apos;ve worked
+          on, apps that I made, and more about me!
         </Copy>
       </Modal>
     </Overlay>
