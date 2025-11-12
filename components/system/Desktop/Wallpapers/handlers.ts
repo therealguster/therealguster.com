@@ -22,7 +22,7 @@ const chopinWallpaper: WallpaperHandler = () => ({
   fallbackBackground: "",
   newWallpaperFit: "fill",
   updateTimeout: MILLISECONDS_IN_DAY,
-  wallpaperUrl: "/System/Wallpapers/chopinguwallpaper.jpg",
+  wallpaperUrl: "/System/Wallpapers/andrewgu.png",
 });
 
 export const wallpaperHandler: Record<string, WallpaperHandler> = {
