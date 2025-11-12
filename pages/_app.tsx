@@ -3,6 +3,7 @@ import { memo, useEffect } from "react";
 import { ErrorBoundary } from "components/pages/ErrorBoundary";
 import Metadata from "components/pages/Metadata";
 import StyledApp from "components/pages/StyledApp";
+import WelcomeModal from "components/pages/WelcomeModal";
 import { FileSystemProvider } from "contexts/fileSystem";
 import { MenuProvider } from "contexts/menu";
 import { ProcessProvider } from "contexts/process";
@@ -33,6 +34,7 @@ const App = ({ Component: Index, pageProps }: AppProps): React.ReactElement => {
                 <MenuProvider>
                   <Index {...pageProps} />
                 </MenuProvider>
+                <WelcomeModal />
               </StyledApp>
             </ErrorBoundary>
           </SessionProvider>
