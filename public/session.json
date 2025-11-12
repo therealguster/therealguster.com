@@ -1,1 +1,58 @@
-{"wallpaperImage":"CHOPIN_GU","wallpaperFit":"fill","iconPositions":{"/Users/Public/Desktop/My PC.url":{"gridColumnStart":1,"gridRowStart":1},"/Users/Public/Desktop/Public.url":{"gridColumnStart":1,"gridRowStart":2},"/Users/Public/Desktop/Games":{"gridColumnStart":1,"gridRowStart":3},"/Users/Public/Desktop/scarbo-andrew gu.mp4":{"gridColumnStart":2,"gridRowStart":1}}}
+{
+  "wallpaperImage": "CHOPIN_GU",
+  "wallpaperFit": "fill",
+  "iconPositions": {
+    "/Users/Public/Desktop/My PC.url": {
+      "gridColumnStart": 1,
+      "gridRowStart": 1
+    },
+    "/Users/Public/Desktop/Public.url": {
+      "gridColumnStart": 1,
+      "gridRowStart": 2
+    },
+    "/Users/Public/Desktop/Games": {
+      "gridColumnStart": 1,
+      "gridRowStart": 3
+    },
+    "/Users/Public/Desktop/Klangers.url": {
+      "gridColumnStart": 1,
+      "gridRowStart": 4
+    },
+    "/Users/Public/Desktop/Competopia.url": {
+      "gridColumnStart": 1,
+      "gridRowStart": 5
+    },
+    "/Users/Public/Desktop/SFIPC.url": {
+      "gridColumnStart": 1,
+      "gridRowStart": 6
+    },
+    "/Users/Public/Desktop/$14.3k+ DCF.url": {
+      "gridColumnStart": 1,
+      "gridRowStart": 7
+    },
+    "/Users/Public/Desktop/essay.pdf": {
+      "gridColumnStart": 1,
+      "gridRowStart": 8
+    },
+    "/Users/Public/Desktop/scarbo-andrew gu.mp4": {
+      "gridColumnStart": 2,
+      "gridRowStart": 1
+    },
+    "/Users/Public/Desktop/The": {
+      "gridColumnStart": 2,
+      "gridRowStart": 2
+    },
+    "/Users/Public/Desktop/LinkedIn.url": {
+      "gridColumnStart": 3,
+      "gridRowStart": 1
+    },
+    "/Users/Public/Desktop/YouTube.url": {
+      "gridColumnStart": 3,
+      "gridRowStart": 2
+    },
+    "/Users/Public/Desktop/Yova.url": {
+      "gridColumnStart": 3,
+      "gridRowStart": 3
+    }
+  }
+}
