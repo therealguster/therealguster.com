@@ -43,16 +43,16 @@
       "gridRowStart": 2
     },
     "/Users/Public/Desktop/LinkedIn.url": {
-      "gridColumnStart": 3,
+      "gridColumnStart": 5,
       "gridRowStart": 1
     },
     "/Users/Public/Desktop/YouTube.url": {
-      "gridColumnStart": 3,
+      "gridColumnStart": 5,
       "gridRowStart": 2
     },
     "/Users/Public/Desktop/Yova.url": {
-      "gridColumnStart": 3,
-      "gridRowStart": 3
+      "gridColumnStart": 1,
+      "gridRowStart": 9
     }
   }
 }
