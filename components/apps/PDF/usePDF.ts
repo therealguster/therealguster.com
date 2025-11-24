@@ -136,6 +136,8 @@ const usePDF = (
 
             abortControllerRef.current = new AbortController();
 
+            const renderedPages: HTMLCanvasElement[] = [];
+
             for (let i = 0; i < doc.numPages; i += 1) {
               if (
                 abortControllerRef.current.signal.aborted ||
@@ -154,8 +156,10 @@ const usePDF = (
                 break;
               }
 
-              setPages((currentPages) => [...currentPages, page]);
+              renderedPages.push(page);
             }
+
+            setPages(renderedPages);
 
             argument(id, "rendering", false);
             renderingRef.current = false;
