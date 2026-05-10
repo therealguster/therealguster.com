@@ -383,9 +383,8 @@ const Collection = styled.div`
   grid-auto-flow: dense;
   grid-template-columns: repeat(12, 1fr);
   margin: 0 auto 64px;
-  max-width: 1320px;
-  padding: 0 16px;
   position: relative;
+  width: 100%;
 
   @media (width <= 800px) {
     grid-template-columns: repeat(6, 1fr);
