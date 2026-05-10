@@ -1,4 +1,5 @@
-import { memo, useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState, type FC } from "react";
+import { useRouter } from "next/router";
 import styled from "styled-components";
 
 const WELCOME_STORAGE_KEY = "welcome-modal-dismissed";
@@ -50,9 +51,17 @@ const Copy = styled.p`
 `;
 
 const WelcomeModal: FC = () => {
+  const { pathname } = useRouter();
   const [visible, setVisible] = useState(false);
+  const shouldShow =
+    !pathname.startsWith("/photography") && !pathname.startsWith("/yovaai");
 
   useEffect(() => {
+    if (!shouldShow) {
+      setVisible(false);
+      return;
+    }
+
     try {
       if (!localStorage.getItem(WELCOME_STORAGE_KEY)) {
         setVisible(true);
@@ -60,7 +69,7 @@ const WelcomeModal: FC = () => {
     } catch {
       // localStorage unavailable, ignore
     }
-  }, []);
+  }, [shouldShow]);
 
   const dismiss = useCallback(() => {
     try {
@@ -71,7 +80,7 @@ const WelcomeModal: FC = () => {
     setVisible(false);
   }, []);
 
-  if (!visible) return null;
+  if (!visible || !shouldShow) return false;
 
   return (
     <Overlay>
