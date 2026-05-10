@@ -1,189 +1,199 @@
 import Head from "next/head";
 import Link from "next/link";
-import { type ReactElement, useEffect, useMemo, useState } from "react";
+import { type ReactElement, useEffect, useState } from "react";
 import styled, { createGlobalStyle } from "styled-components";
 
-type Filter = "all" | "streets" | "portraits" | "nature";
+type SectionId = "street" | "people" | "nature";
 
 type Photo = {
   alt: string;
   camera: string;
   filename: string;
   height: number;
-  location: string;
-  mood: Filter;
+  section: SectionId;
   title: string;
   width: number;
 };
 
+type Section = {
+  description: string;
+  id: SectionId;
+  title: string;
+};
+
+const cover = {
+  alt: "Neon-lit Korean street corner at night",
+  filename: "DSC02083.jpg",
+  height: 1365,
+  width: 2048,
+};
+
+const sections: Section[] = [
+  {
+    description:
+      "Night corners, crossings, storefronts, and the frames where the city does most of the work.",
+    id: "street",
+    title: "Street",
+  },
+  {
+    description:
+      "Performances and passing figures, sorted away from the city studies so the human moments hold together.",
+    id: "people",
+    title: "People",
+  },
+  {
+    description:
+      "Flowers, gardens, coast light, and slower scenes with softer edges.",
+    id: "nature",
+    title: "Nature",
+  },
+];
+
 const photos: Photo[] = [
   {
-    alt: "Gallery photo DSC00060",
+    alt: "People crossing a bright city street in daylight",
     camera: "Sony ILCE-7M5",
     filename: "DSC00060.jpg",
     height: 1365,
-    location: "Gallery",
-    mood: "streets",
+    section: "street",
     title: "DSC00060",
     width: 2048,
   },
   {
-    alt: "Gallery photo DSC00232",
+    alt: "Miniature street scene lit in warm yellow light",
     camera: "Sony ILCE-7M5",
     filename: "DSC00232.jpg",
     height: 1365,
-    location: "Gallery",
-    mood: "nature",
+    section: "nature",
     title: "DSC00232",
     width: 2048,
   },
   {
-    alt: "Gallery photo DSC00568",
+    alt: "Vertical night street with neon signs and cars",
     camera: "Sony ILCE-7M5",
     filename: "DSC00568.jpg",
     height: 2048,
-    location: "Gallery",
-    mood: "streets",
+    section: "street",
     title: "DSC00568",
     width: 1365,
   },
   {
-    alt: "Gallery photo DSC00611-2",
+    alt: "Dark neon street scene with people near parked scooters",
     camera: "Sony ILCE-7M5",
     filename: "DSC00611-2.jpg",
     height: 2048,
-    location: "Gallery",
-    mood: "streets",
+    section: "street",
     title: "DSC00611-2",
     width: 1365,
   },
   {
-    alt: "Gallery photo DSC01059",
+    alt: "Orange sunset over a quiet shoreline",
     camera: "Sony ILCE-7M5",
     filename: "DSC01059.jpg",
     height: 1365,
-    location: "Gallery",
-    mood: "nature",
+    section: "nature",
     title: "DSC01059",
     width: 2048,
   },
   {
-    alt: "Gallery photo DSC01337",
+    alt: "Traditional palace performer framed beside a colorful drum",
     camera: "Sony ILCE-7M5",
     filename: "DSC01337.jpg",
     height: 1365,
-    location: "Gallery",
-    mood: "portraits",
+    section: "people",
     title: "DSC01337",
     width: 2048,
   },
   {
-    alt: "Gallery photo DSC01494",
+    alt: "Ceremonial guard standing in a palace courtyard",
     camera: "Sony ILCE-7M5",
     filename: "DSC01494.jpg",
     height: 2048,
-    location: "Gallery",
-    mood: "streets",
+    section: "people",
     title: "DSC01494",
     width: 1365,
   },
   {
-    alt: "Gallery photo DSC01502",
+    alt: "Two ceremonial guards carrying flags in a palace courtyard",
     camera: "Sony ILCE-7M5",
     filename: "DSC01502.jpg",
     height: 2048,
-    location: "Gallery",
-    mood: "streets",
+    section: "people",
     title: "DSC01502",
     width: 1365,
   },
   {
-    alt: "Gallery photo DSC02083-2",
+    alt: "Wide neon Korean restaurant corner at night",
     camera: "Sony ILCE-7M5",
     filename: "DSC02083-2.jpg",
     height: 1365,
-    location: "Gallery",
-    mood: "streets",
+    section: "street",
     title: "DSC02083-2",
     width: 2048,
   },
   {
-    alt: "Gallery photo DSC02130",
+    alt: "Pink tulips photographed from below in bright daylight",
     camera: "Sony ILCE-7M5",
     filename: "DSC02130.jpg",
     height: 1365,
-    location: "Gallery",
-    mood: "streets",
+    section: "nature",
     title: "DSC02130",
     width: 2048,
   },
   {
-    alt: "Gallery photo DSCF0995-2",
+    alt: "Small garden bridge surrounded by green foliage",
     camera: "Camera",
     filename: "DSCF0995-2.jpg",
     height: 2048,
-    location: "Gallery",
-    mood: "portraits",
+    section: "nature",
     title: "DSCF0995-2",
     width: 1365,
   },
   {
-    alt: "Gallery photo L1006725-2",
+    alt: "Lion dance performer beside firecracker smoke",
     camera: "Camera",
     filename: "L1006725-2.jpg",
     height: 1360,
-    location: "Gallery",
-    mood: "streets",
+    section: "people",
     title: "L1006725-2",
     width: 2048,
   },
   {
-    alt: "Gallery photo L1008345-2",
+    alt: "Hillside city view at golden hour",
     camera: "Camera",
     filename: "L1008345-2.jpg",
     height: 2048,
-    location: "Gallery",
-    mood: "portraits",
+    section: "nature",
     title: "L1008345-2",
     width: 1365,
   },
   {
-    alt: "Gallery photo L1009385",
+    alt: "Bird of paradise flower in warm backlight",
     camera: "Leica M10-P",
     filename: "L1009385.jpg",
     height: 1365,
-    location: "Gallery",
-    mood: "nature",
+    section: "nature",
     title: "L1009385",
     width: 2048,
   },
   {
-    alt: "Gallery photo best photo",
+    alt: "Blue neon city street with vertical signs",
     camera: "Sony ILCE-7M5",
     filename: "best photo.jpg",
     height: 2048,
-    location: "Gallery",
-    mood: "streets",
+    section: "street",
     title: "Best Photo",
     width: 1461,
   },
   {
-    alt: "Gallery photo sakura close up",
+    alt: "Soft close-up of pale pink sakura blossoms",
     camera: "Nikon D3200",
     filename: "sakura close up.jpg",
     height: 1362,
-    location: "Gallery",
-    mood: "nature",
+    section: "nature",
     title: "Sakura Close Up",
     width: 2048,
   },
-];
-
-const filters: { label: string; value: Filter }[] = [
-  { label: "All", value: "all" },
-  { label: "Streets", value: "streets" },
-  { label: "Portraits", value: "portraits" },
-  { label: "Nature", value: "nature" },
 ];
 
 const getPhotoSource = (filename: string): string =>
@@ -192,7 +202,7 @@ const getPhotoSource = (filename: string): string =>
 const PhotographyRouteReset = createGlobalStyle`
   html[data-photography='true'],
   body[data-photography='true'] {
-    background: #f6f2ea;
+    background: #121313;
     height: auto;
     min-height: 100%;
     overflow: hidden auto;
@@ -213,232 +223,221 @@ const PhotographyRouteReset = createGlobalStyle`
 `;
 
 const Page = styled.main`
-  background: #f6f2ea;
-  color: #181512;
-  font-family: "Instrument Sans", Inter, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  --background: #121313;
+  --disabled: rgb(192 192 192 / 20%);
+  --foreground: #f2f3f5;
+  --regular-text: rgb(242 243 245 / 60%);
+  --tag-color: #888;
+  --transition: 150ms cubic-bezier(0.4, 0, 0.2, 1) 0s;
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "San Francisco", Ubuntu,
+    "Google Sans", Roboto, Noto, "Segoe UI", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.3;
   min-height: 100vh;
 `;
 
-const Shell = styled.div`
-  margin: 0 auto;
-  padding: 28px 24px 64px;
-  width: min(100%, 1440px);
+const Header = styled.header`
+  height: 85vh;
+  margin-bottom: 32px;
+  position: relative;
+  width: 100%;
+`;
 
-  @media (width <= 760px) {
-    padding: 18px 14px 44px;
+const Cover = styled.div`
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+
+  picture {
+    display: block;
+    height: 85vh;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  img {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
   }
 `;
 
-const Nav = styled.nav`
-  align-items: center;
-  border-bottom: 1px solid rgb(24 21 18 / 14%);
-  display: flex;
-  gap: 18px;
-  justify-content: space-between;
-  padding-bottom: 18px;
-`;
-
-const Brand = styled(Link)`
-  color: inherit;
-  font-size: 18px;
-  font-weight: 720;
-  text-decoration: none;
-`;
-
-const NavLinks = styled.div`
+const Profile = styled.section`
   align-items: center;
   display: flex;
-  font-size: 14px;
-  gap: 14px;
+  flex-flow: column;
+  padding: 0 32px 32px;
+  text-align: center;
+`;
+
+const AvatarButton = styled.button`
+  background: transparent;
+  border: 0;
+  font-size: 0;
+  margin: -98px 0 20px;
+  padding: 0;
+
+  img {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    height: 150px;
+    object-fit: cover;
+    transition: all var(--transition);
+    width: 150px;
+  }
+
+  &:hover img {
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 20%),
+      0 2px 6px 2px rgb(0 0 0 / 10%);
+  }
+`;
+
+const ProfileName = styled.h2`
+  color: var(--foreground);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1;
+  margin: 4px 0 8px;
+`;
+
+const ProfileBio = styled.p`
+  color: var(--regular-text);
+  font-size: 16px;
+  font-weight: 400;
+  margin: 0 0 20px;
+`;
+
+const Social = styled.div`
+  align-items: center;
+  display: flex;
+  justify-content: center;
 
   a {
-    color: rgb(24 21 18 / 72%);
-    text-decoration: none;
+    color: #555;
+    line-height: 0;
+    margin: 0 8px;
+    transition: color var(--transition);
   }
 
   a:hover {
-    color: #181512;
+    color: var(--foreground);
+  }
+
+  svg {
+    fill: none;
+    stroke: currentcolor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
   }
 `;
 
-const Hero = styled.section`
-  align-items: end;
-  display: grid;
-  gap: clamp(28px, 5vw, 72px);
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr);
-  padding: clamp(54px, 8vw, 110px) 0 clamp(34px, 5vw, 72px);
+const ContentWrap = styled.section`
+  margin: 0 auto 64px;
+  max-width: 800px;
+  padding: 0 32px;
+  text-align: left;
+  width: 100%;
 
-  @media (width <= 900px) {
-    align-items: start;
-    grid-template-columns: 1fr;
+  h1,
+  h2 {
+    color: var(--foreground);
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.25;
+    margin: 0 0 16px;
   }
-`;
-
-const Kicker = styled.p`
-  color: rgb(24 21 18 / 58%);
-  font-size: 13px;
-  font-weight: 680;
-  margin-bottom: 18px;
-  text-transform: uppercase;
-`;
-
-const Title = styled.h1`
-  font-family: "Instrument Serif", Georgia, serif;
-  font-size: clamp(54px, 9vw, 118px);
-  font-weight: 400;
-  line-height: 0.92;
-`;
-
-const Intro = styled.div`
-  max-width: 620px;
 
   p {
-    color: rgb(24 21 18 / 76%);
-    font-size: clamp(18px, 2.2vw, 28px);
-    line-height: 1.2;
+    color: var(--regular-text);
+    font-size: 18px;
+    line-height: 1.5;
+    margin: 0 0 20px;
   }
 `;
 
-const MetaStrip = styled.div`
-  background: rgb(24 21 18 / 13%);
-  border: 1px solid rgb(24 21 18 / 13%);
-  display: grid;
-  gap: 1px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-bottom: 34px;
-
-  @media (width <= 760px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-`;
-
-const MetaCell = styled.div`
-  background: #f6f2ea;
-  padding: 16px;
-
-  span {
-    color: rgb(24 21 18 / 52%);
-    display: block;
-    font-size: 12px;
-    font-weight: 680;
-    margin-bottom: 6px;
-    text-transform: uppercase;
-  }
-
-  strong {
-    font-size: 17px;
-    font-weight: 620;
-  }
-`;
-
-const Toolbar = styled.div`
-  align-items: center;
-  display: flex;
-  gap: 18px;
-  justify-content: space-between;
-  margin: 0 0 22px;
-
-  @media (width <= 760px) {
-    align-items: stretch;
-    flex-direction: column;
-  }
-`;
-
-const FilterGroup = styled.div`
-  display: flex;
+const Tags = styled.div`
+  display: inline-flex;
   flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+`;
+
+const Tag = styled.span`
+  background: rgb(255 255 255 / 6%);
+  border-radius: 5px;
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 4%),
+    0 2px 6px 2px rgb(0 0 0 / 8%);
+  color: var(--tag-color);
+  padding: 6px 12px;
+`;
+
+const Collection = styled.div`
+  display: grid;
   gap: 8px;
-`;
+  grid-auto-flow: dense;
+  grid-template-columns: repeat(12, 1fr);
+  margin: 0 auto 64px;
+  max-width: 1160px;
+  padding: 0 16px;
+  position: relative;
 
-const FilterButton = styled.button<{ $active: boolean }>`
-  background: ${({ $active }) => ($active ? "#181512" : "transparent")};
-  border: 1px solid rgba(24, 21, 18, ${({ $active }) => ($active ? 1 : 0.18)});
-  border-radius: 999px;
-  color: ${({ $active }) => ($active ? "#f6f2ea" : "rgba(24, 21, 18, 0.72)")};
-  font: inherit;
-  font-size: 14px;
-  min-height: 38px;
-  padding: 0 14px;
-  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+  @media (width <= 800px) {
+    grid-template-columns: repeat(6, 1fr);
+  }
 
-  &:hover {
-    border-color: rgb(24 21 18 / 72%);
-    color: ${({ $active }) => ($active ? "#f6f2ea" : "#181512")};
+  @media (width <= 520px) {
+    display: block;
   }
 `;
 
-const SourceNote = styled.p`
-  color: rgb(24 21 18 / 58%);
-  font-size: 13px;
-  line-height: 1.4;
+const Figure = styled.figure<{ $portrait: boolean }>`
+  grid-column: span ${({ $portrait }) => ($portrait ? 4 : 6)};
+  grid-row: span ${({ $portrait }) => ($portrait ? 2 : 1)};
+  margin: 0;
 
-  a {
-    color: #181512;
-  }
-`;
-
-const Gallery = styled.section`
-  column-count: 3;
-  column-gap: 18px;
-
-  @media (width <= 1080px) {
-    column-count: 2;
+  @media (width <= 800px) {
+    grid-column: span ${({ $portrait }) => ($portrait ? 3 : 6)};
   }
 
-  @media (width <= 680px) {
-    column-count: 1;
+  @media (width <= 520px) {
+    margin-bottom: 8px;
   }
-`;
-
-const Figure = styled.figure`
-  break-inside: avoid;
-  margin: 0 0 18px;
 `;
 
 const PhotoButton = styled.button`
-  background: #ede6dc;
-  border: 1px solid rgb(24 21 18 / 11%);
+  aspect-ratio: 4 / 3;
+  background: var(--disabled);
+  border: 0;
   display: block;
+  font-size: 0;
+  height: 100%;
   overflow: hidden;
   padding: 0;
-  position: relative;
   width: 100%;
 
   img {
     display: block;
-    height: auto;
-    transition: filter 180ms ease, transform 180ms ease;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity var(--transition), transform var(--transition);
     width: 100%;
   }
 
   &:hover img {
-    filter: saturate(1.08) contrast(1.02);
+    opacity: 88%;
     transform: scale(1.015);
   }
 `;
 
-const Caption = styled.figcaption`
-  display: flex;
-  gap: 12px;
-  justify-content: space-between;
-  padding: 10px 1px 0;
-
-  strong {
-    font-size: 15px;
-    font-weight: 650;
-  }
-
-  span {
-    color: rgb(24 21 18 / 54%);
-    font-size: 13px;
-    text-align: right;
-  }
-`;
-
 const Lightbox = styled.div`
-  background: rgb(12 10 8 / 92%);
-  color: #f6f2ea;
+  background: rgb(9 10 11 / 94%);
+  color: var(--foreground);
   display: grid;
   inset: 0;
   place-items: center;
@@ -455,7 +454,7 @@ const LightboxInner = styled.div`
 
   img {
     justify-self: center;
-    max-height: min(78vh, 840px);
+    max-height: min(82vh, 860px);
     max-width: 100%;
     object-fit: contain;
   }
@@ -487,39 +486,23 @@ const CloseButton = styled.button`
   background: rgb(246 242 234 / 10%);
   border: 1px solid rgb(246 242 234 / 22%);
   border-radius: 999px;
-  color: #f6f2ea;
+  color: var(--foreground);
   font: inherit;
   min-height: 38px;
   padding: 0 14px;
 `;
 
 const Footer = styled.footer`
-  border-top: 1px solid rgb(24 21 18 / 14%);
-  color: rgb(24 21 18 / 58%);
-  display: flex;
-  flex-wrap: wrap;
-  font-size: 13px;
-  gap: 12px;
-  justify-content: space-between;
-  margin-top: 56px;
-  padding-top: 18px;
-
-  a {
-    color: #181512;
+  p {
+    color: var(--regular-text);
+    margin: 0;
+    padding: 0 16px 64px;
+    text-align: center;
   }
 `;
 
 const Photography = (): ReactElement => {
-  const [filter, setFilter] = useState<Filter>("all");
   const [activePhoto, setActivePhoto] = useState<Photo>();
-
-  const filteredPhotos = useMemo(
-    () =>
-      filter === "all"
-        ? photos
-        : photos.filter((photo) => photo.mood === filter),
-    [filter]
-  );
 
   useEffect(() => {
     document.documentElement.dataset.photography = "true";
@@ -546,119 +529,129 @@ const Photography = (): ReactElement => {
   return (
     <Page>
       <Head>
-        <title>Photography - therealguster</title>
+        <title>Photography by therealguster</title>
         <meta
-          content="A minimalist photography portfolio built as a subpage inside therealguster.com."
+          content="A Moul-inspired photography collection by therealguster."
           name="description"
         />
+        <meta content="Moul-inspired photography collection" name="generator" />
+        <meta content={getPhotoSource(cover.filename)} property="og:image" />
       </Head>
 
       <PhotographyRouteReset />
 
-      <Shell>
-        <Nav aria-label="Photography navigation">
-          <Brand href="/photography">therealguster.photo</Brand>
-          <NavLinks>
-            <Link href="/">Desktop</Link>
-            <a
-              href="https://github.com/moul-co/moul"
-              rel="noreferrer"
-              target="_blank"
-            >
-              Moul
-            </a>
-          </NavLinks>
-        </Nav>
+      <Header>
+        <Cover>
+          <picture>
+            <img
+              alt={cover.alt}
+              height={cover.height}
+              src={getPhotoSource(cover.filename)}
+              width={cover.width}
+            />
+          </picture>
+        </Cover>
+      </Header>
 
-        <Hero>
-          <div>
-            <Kicker>Photography collection</Kicker>
-            <Title>Light, streets, memory.</Title>
+      <Profile>
+        <AvatarButton
+          aria-label="Open cover photo"
+          onClick={() =>
+            setActivePhoto({
+              alt: cover.alt,
+              camera: "Sony ILCE-7M5",
+              filename: cover.filename,
+              height: cover.height,
+              section: "street",
+              title: "DSC02083",
+              width: cover.width,
+            })
+          }
+          type="button"
+        >
+          <img
+            alt="therealguster avatar"
+            height={cover.height}
+            src={getPhotoSource(cover.filename)}
+            width={cover.width}
+          />
+        </AvatarButton>
+        <ProfileName>therealguster</ProfileName>
+        <ProfileBio>The minimalist publishing page for photographs</ProfileBio>
+        <Social aria-label="Photography links">
+          <Link href="/" title="Desktop">
+            <svg height="24" viewBox="0 0 24 24" width="24">
+              <path d="M3 4h18v12H3z" />
+              <path d="M8 20h8" />
+              <path d="M12 16v4" />
+            </svg>
+          </Link>
+          <a
+            href="https://github.com/moul-co/moul"
+            rel="noreferrer"
+            target="_blank"
+            title="Moul"
+          >
+            <svg height="24" viewBox="0 0 24 24" width="24">
+              <path d="M9 19c-5 1.5-5-2.5-7-3" />
+              <path d="M14 22v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 18 4.77 5.07 5.07 0 0 0 17.91 1S16.73.65 14 2.48a13.38 13.38 0 0 0-7 0C4.27.65 3.09 1 3.09 1A5.07 5.07 0 0 0 3 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 7 18.13V22" />
+            </svg>
+          </a>
+        </Social>
+      </Profile>
+
+      <ContentWrap>
+        <h1>Night color, palace light, and quiet bloom</h1>
+        <Tags>
+          <Tag>Street</Tag>
+          <Tag>People</Tag>
+          <Tag>Nature</Tag>
+        </Tags>
+        <p>
+          A selected collection sorted from the Downloads gallery into Moul-style
+          sections. The cover uses the landscape frame from DSC02083.
+        </p>
+      </ContentWrap>
+
+      {sections.map((section) => {
+        const sectionPhotos = photos.filter((photo) => photo.section === section.id);
+
+        return (
+          <div key={section.id}>
+            <ContentWrap>
+              <h2>{section.title}</h2>
+              <p>{section.description}</p>
+            </ContentWrap>
+            <Collection>
+              {sectionPhotos.map((photo) => {
+                const portrait = photo.height > photo.width;
+
+                return (
+                  <Figure key={photo.filename} $portrait={portrait}>
+                    <PhotoButton
+                      aria-label={`Open ${photo.title}`}
+                      onClick={() => setActivePhoto(photo)}
+                      type="button"
+                    >
+                      <img
+                        alt={photo.alt}
+                        height={photo.height}
+                        loading="lazy"
+                        src={getPhotoSource(photo.filename)}
+                        width={photo.width}
+                      />
+                    </PhotoButton>
+                  </Figure>
+                );
+              })}
+            </Collection>
           </div>
-          <Intro>
-            <p>
-              A quiet sub-site for selected photos, shaped after Moul&apos;s simple
-              photographer-first publishing style and hosted inside the main
-              therealguster.com site.
-            </p>
-          </Intro>
-        </Hero>
+        );
+      })}
 
-        <MetaStrip aria-label="Collection summary">
-          <MetaCell>
-            <span>Frames</span>
-            <strong>{photos.length}</strong>
-          </MetaCell>
-          <MetaCell>
-            <span>Route</span>
-            <strong>/photography</strong>
-          </MetaCell>
-          <MetaCell>
-            <span>Layout</span>
-            <strong>Masonry</strong>
-          </MetaCell>
-          <MetaCell>
-            <span>Source</span>
-            <strong>Local photos</strong>
-          </MetaCell>
-        </MetaStrip>
-
-        <Toolbar>
-          <FilterGroup aria-label="Photo filters">
-            {filters.map(({ label, value }) => (
-              <FilterButton
-                key={value}
-                $active={filter === value}
-                aria-pressed={filter === value}
-                onClick={() => setFilter(value)}
-                type="button"
-              >
-                {label}
-              </FilterButton>
-            ))}
-          </FilterGroup>
-          <SourceNote>
-            Inspired by{" "}
-            <a
-              href="https://github.com/moul-co/moul"
-              rel="noreferrer"
-              target="_blank"
-            >
-              moul-co/moul
-            </a>
-            .
-          </SourceNote>
-        </Toolbar>
-
-        <Gallery aria-live="polite">
-          {filteredPhotos.map((photo) => (
-            <Figure key={photo.filename}>
-              <PhotoButton
-                aria-label={`Open ${photo.title}`}
-                onClick={() => setActivePhoto(photo)}
-                type="button"
-              >
-                <img
-                  alt={photo.alt}
-                  height={photo.height}
-                  loading="lazy"
-                  src={getPhotoSource(photo.filename)}
-                  width={photo.width}
-                />
-              </PhotoButton>
-              <Caption>
-                <strong>{photo.title}</strong>
-                <span>{photo.location}</span>
-              </Caption>
-            </Figure>
-          ))}
-        </Gallery>
-
-        <Footer>
-          <span>therealguster.com/photography</span>
-          <Link href="/">Return to the desktop site</Link>
-        </Footer>
-      </Shell>
+      <Footer>
+        <p>Copyright © therealguster. All Rights Reserved.</p>
+      </Footer>
 
       {activePhoto && (
         <Lightbox
@@ -670,9 +663,7 @@ const Photography = (): ReactElement => {
             <LightboxTop>
               <LightboxTitle>
                 <strong>{activePhoto.title}</strong>
-                <span>
-                  {activePhoto.location} / {activePhoto.camera}
-                </span>
+                <span>{activePhoto.camera}</span>
               </LightboxTitle>
               <CloseButton
                 onClick={() => setActivePhoto(undefined)}
