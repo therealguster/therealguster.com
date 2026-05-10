@@ -271,7 +271,7 @@ const Profile = styled.section`
   align-items: center;
   display: flex;
   flex-flow: column;
-  padding: 0 32px 32px;
+  padding: 0 32px 44px;
   text-align: center;
 `;
 
@@ -279,7 +279,7 @@ const AvatarButton = styled.button`
   background: transparent;
   border: 0;
   font-size: 0;
-  margin: -98px 0 20px;
+  margin: 0 0 20px;
   padding: 0;
 
   img {
@@ -383,7 +383,7 @@ const Collection = styled.div`
   grid-auto-flow: dense;
   grid-template-columns: repeat(12, 1fr);
   margin: 0 auto 64px;
-  max-width: 1160px;
+  max-width: 1320px;
   padding: 0 16px;
   position: relative;
 
