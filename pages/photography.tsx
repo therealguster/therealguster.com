@@ -378,34 +378,28 @@ const Tag = styled.span`
 `;
 
 const Collection = styled.div`
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  grid-auto-flow: dense;
-  grid-template-columns: repeat(12, 1fr);
   margin: 0 auto 64px;
   position: relative;
   width: 100%;
-
-  @media (width <= 800px) {
-    grid-template-columns: repeat(6, 1fr);
-  }
-
-  @media (width <= 520px) {
-    display: block;
-  }
 `;
 
 const Figure = styled.figure<{ $portrait: boolean }>`
-  grid-column: span ${({ $portrait }) => ($portrait ? 4 : 6)};
-  grid-row: span ${({ $portrait }) => ($portrait ? 2 : 1)};
+  flex: ${({ $portrait }) => ($portrait ? "1 1 24%" : "1 1 38%")};
   margin: 0;
+  min-width: ${({ $portrait }) => ($portrait ? "260px" : "380px")};
 
   @media (width <= 800px) {
-    grid-column: span ${({ $portrait }) => ($portrait ? 3 : 6)};
+    flex-basis: ${({ $portrait }) => ($portrait ? "38%" : "100%")};
+    min-width: 240px;
   }
 
   @media (width <= 520px) {
+    flex-basis: 100%;
     margin-bottom: 8px;
+    min-width: 100%;
   }
 `;
 
