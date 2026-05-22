@@ -1,199 +1,209 @@
 import Head from "next/head";
 import Link from "next/link";
-import { type ReactElement, useEffect, useState } from "react";
-import styled, { createGlobalStyle } from "styled-components";
+import { type ReactElement, useEffect, useMemo } from "react";
+import styled, { createGlobalStyle, keyframes } from "styled-components";
 
-type SectionId = "street" | "people" | "nature";
+type CategoryId =
+  | "ai"
+  | "macro"
+  | "portraits"
+  | "product"
+  | "scenics"
+  | "sports";
 
 type Photo = {
   alt: string;
-  camera: string;
+  category: CategoryId;
   filename: string;
   height: number;
-  section: SectionId;
   title: string;
   width: number;
 };
 
-type Section = {
+type Category = {
   description: string;
-  id: SectionId;
-  title: string;
+  id: CategoryId;
+  label: string;
 };
 
-const cover = {
-  alt: "Neon-lit Korean street corner at night",
-  filename: "DSC02083.jpg",
-  height: 1365,
-  width: 2048,
-};
-
-const sections: Section[] = [
+const categories: Category[] = [
   {
-    description:
-      "Night corners, crossings, storefronts, and the frames where the city does most of the work.",
-    id: "street",
-    title: "Street",
+    description: "Landscapes, city views, gardens, and wider environmental frames.",
+    id: "scenics",
+    label: "Scenics",
   },
   {
-    description:
-      "Performances and passing figures, sorted away from the city studies so the human moments hold together.",
-    id: "people",
-    title: "People",
+    description: "People, performance, expression, and human-centered frames.",
+    id: "portraits",
+    label: "Portraits",
   },
   {
-    description:
-      "Flowers, gardens, coast light, and slower scenes with softer edges.",
-    id: "nature",
-    title: "Nature",
+    description: "Photos I took and then enhanced with AI-assisted editing.",
+    id: "ai",
+    label: "AI Shots",
+  },
+  {
+    description: "Motion, vehicles, street machines, and action-adjacent subjects.",
+    id: "sports",
+    label: "Sports/Cars",
+  },
+  {
+    description: "Close-up color, flowers, texture, and small subjects.",
+    id: "macro",
+    label: "Macro Shots",
+  },
+  {
+    description: "Commercial-looking signage, storefronts, objects, and display work.",
+    id: "product",
+    label: "Product Shots",
   },
 ];
 
 const photos: Photo[] = [
   {
-    alt: "People crossing a bright city street in daylight",
-    camera: "Sony ILCE-7M5",
-    filename: "DSC00060.jpg",
-    height: 1365,
-    section: "street",
-    title: "DSC00060",
-    width: 2048,
-  },
-  {
-    alt: "Miniature street scene lit in warm yellow light",
-    camera: "Sony ILCE-7M5",
-    filename: "DSC00232.jpg",
-    height: 1365,
-    section: "nature",
-    title: "DSC00232",
-    width: 2048,
-  },
-  {
-    alt: "Vertical night street with neon signs and cars",
-    camera: "Sony ILCE-7M5",
-    filename: "DSC00568.jpg",
-    height: 2048,
-    section: "street",
-    title: "DSC00568",
-    width: 1365,
-  },
-  {
-    alt: "Dark neon street scene with people near parked scooters",
-    camera: "Sony ILCE-7M5",
-    filename: "DSC00611-2.jpg",
-    height: 2048,
-    section: "street",
-    title: "DSC00611-2",
-    width: 1365,
-  },
-  {
     alt: "Orange sunset over a quiet shoreline",
-    camera: "Sony ILCE-7M5",
+    category: "scenics",
     filename: "DSC01059.jpg",
     height: 1365,
-    section: "nature",
-    title: "DSC01059",
-    width: 2048,
-  },
-  {
-    alt: "Traditional palace performer framed beside a colorful drum",
-    camera: "Sony ILCE-7M5",
-    filename: "DSC01337.jpg",
-    height: 1365,
-    section: "people",
-    title: "DSC01337",
-    width: 2048,
-  },
-  {
-    alt: "Ceremonial guard standing in a palace courtyard",
-    camera: "Sony ILCE-7M5",
-    filename: "DSC01494.jpg",
-    height: 2048,
-    section: "people",
-    title: "DSC01494",
-    width: 1365,
-  },
-  {
-    alt: "Two ceremonial guards carrying flags in a palace courtyard",
-    camera: "Sony ILCE-7M5",
-    filename: "DSC01502.jpg",
-    height: 2048,
-    section: "people",
-    title: "DSC01502",
-    width: 1365,
-  },
-  {
-    alt: "Wide neon Korean restaurant corner at night",
-    camera: "Sony ILCE-7M5",
-    filename: "DSC02083-2.jpg",
-    height: 1365,
-    section: "street",
-    title: "DSC02083-2",
-    width: 2048,
-  },
-  {
-    alt: "Pink tulips photographed from below in bright daylight",
-    camera: "Sony ILCE-7M5",
-    filename: "DSC02130.jpg",
-    height: 1365,
-    section: "nature",
-    title: "DSC02130",
-    width: 2048,
-  },
-  {
-    alt: "Small garden bridge surrounded by green foliage",
-    camera: "Camera",
-    filename: "DSCF0995-2.jpg",
-    height: 2048,
-    section: "nature",
-    title: "DSCF0995-2",
-    width: 1365,
-  },
-  {
-    alt: "Lion dance performer beside firecracker smoke",
-    camera: "Camera",
-    filename: "L1006725-2.jpg",
-    height: 1360,
-    section: "people",
-    title: "L1006725-2",
+    title: "Bay Sunset",
     width: 2048,
   },
   {
     alt: "Hillside city view at golden hour",
-    camera: "Camera",
+    category: "scenics",
     filename: "L1008345-2.jpg",
     height: 2048,
-    section: "nature",
-    title: "L1008345-2",
+    title: "Hillside Light",
     width: 1365,
   },
   {
-    alt: "Bird of paradise flower in warm backlight",
-    camera: "Leica M10-P",
-    filename: "L1009385.jpg",
+    alt: "People crossing a bright city street in daylight",
+    category: "scenics",
+    filename: "DSC00060.jpg",
     height: 1365,
-    section: "nature",
-    title: "L1009385",
+    title: "City Crossing",
+    width: 2048,
+  },
+  {
+    alt: "Small garden bridge surrounded by green foliage",
+    category: "scenics",
+    filename: "DSCF0995-2.jpg",
+    height: 2048,
+    title: "Garden Bridge",
+    width: 1365,
+  },
+  {
+    alt: "Traditional palace performer framed beside a colorful drum",
+    category: "portraits",
+    filename: "DSC01337.jpg",
+    height: 1365,
+    title: "Palace Drum",
+    width: 2048,
+  },
+  {
+    alt: "Ceremonial guard standing in a palace courtyard",
+    category: "portraits",
+    filename: "DSC01494.jpg",
+    height: 2048,
+    title: "Ceremonial Guard",
+    width: 1365,
+  },
+  {
+    alt: "Two ceremonial guards carrying flags in a palace courtyard",
+    category: "portraits",
+    filename: "DSC01502.jpg",
+    height: 2048,
+    title: "Flags",
+    width: 1365,
+  },
+  {
+    alt: "Lion dance performer beside firecracker smoke",
+    category: "portraits",
+    filename: "L1006725-2.jpg",
+    height: 1360,
+    title: "Lion Dance",
+    width: 2048,
+  },
+  {
+    alt: "Miniature street scene lit in warm yellow light",
+    category: "ai",
+    filename: "DSC00232.jpg",
+    height: 1365,
+    title: "Miniature Memory",
+    width: 2048,
+  },
+  {
+    alt: "Neon-lit Korean street corner at night",
+    category: "ai",
+    filename: "DSC02083.jpg",
+    height: 1365,
+    title: "Neon Corner",
+    width: 2048,
+  },
+  {
+    alt: "Wide neon Korean restaurant corner at night",
+    category: "product",
+    filename: "DSC02083-2.jpg",
+    height: 1365,
+    title: "Restaurant Front",
     width: 2048,
   },
   {
     alt: "Blue neon city street with vertical signs",
-    camera: "Sony ILCE-7M5",
+    category: "product",
     filename: "best photo.jpg",
     height: 2048,
-    section: "street",
-    title: "Best Photo",
+    title: "Night Signage",
     width: 1461,
   },
   {
+    alt: "Vertical night street with neon signs and cars",
+    category: "sports",
+    filename: "DSC00568.jpg",
+    height: 2048,
+    title: "Night Drive",
+    width: 1365,
+  },
+  {
+    alt: "Dark neon street scene with people near parked scooters",
+    category: "sports",
+    filename: "DSC00611-2.jpg",
+    height: 2048,
+    title: "Street Machine",
+    width: 1365,
+  },
+  {
+    alt: "Pink tulips photographed from below in bright daylight",
+    category: "macro",
+    filename: "DSC02130.jpg",
+    height: 1365,
+    title: "Tulips",
+    width: 2048,
+  },
+  {
+    alt: "Bird of paradise flower in warm backlight",
+    category: "macro",
+    filename: "L1009385.jpg",
+    height: 1365,
+    title: "Bird of Paradise",
+    width: 2048,
+  },
+  {
     alt: "Soft close-up of pale pink sakura blossoms",
-    camera: "Nikon D3200",
+    category: "macro",
     filename: "sakura close up.jpg",
     height: 1362,
-    section: "nature",
     title: "Sakura Close Up",
     width: 2048,
   },
+];
+
+const featuredPhotos = [
+  "DSC01059.jpg",
+  "DSC01337.jpg",
+  "DSC02083.jpg",
+  "DSC00611-2.jpg",
+  "sakura close up.jpg",
 ];
 
 const getPhotoSource = (filename: string): string =>
@@ -202,11 +212,12 @@ const getPhotoSource = (filename: string): string =>
 const PhotographyRouteReset = createGlobalStyle`
   html[data-photography='true'],
   body[data-photography='true'] {
-    background: #121313;
+    background: #0f1114;
     height: auto;
     min-height: 100%;
     overflow: hidden auto;
     position: static;
+    scroll-behavior: smooth;
   }
 
   body[data-photography='true'],
@@ -217,209 +228,311 @@ const PhotographyRouteReset = createGlobalStyle`
 
   body[data-photography='true'] button,
   body[data-photography='true'] a,
+  body[data-photography='true'] summary,
   body[data-photography='true'] [role='button'] {
     cursor: pointer;
   }
 `;
 
+const fade = keyframes`
+  0% {
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  28% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 0;
+  }
+`;
+
 const Page = styled.main`
-  --background: #121313;
-  --disabled: rgb(192 192 192 / 20%);
-  --foreground: #f2f3f5;
-  --regular-text: rgb(242 243 245 / 60%);
-  --tag-color: #888;
-  --transition: 150ms cubic-bezier(0.4, 0, 0.2, 1) 0s;
+  --background: #0f1114;
+  --border: rgb(255 255 255 / 12%);
+  --foreground: #f5f5f2;
+  --muted: rgb(245 245 242 / 68%);
+  --panel: #171a1f;
 
   background: var(--background);
   color: var(--foreground);
   font-family: -apple-system, BlinkMacSystemFont, "San Francisco", Ubuntu,
     "Google Sans", Roboto, Noto, "Segoe UI", Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.3;
   min-height: 100vh;
 `;
 
-const Header = styled.header`
-  height: 85vh;
-  margin-bottom: 32px;
-  position: relative;
-  width: 100%;
-`;
-
-const Cover = styled.div`
-  height: 100%;
-  inset: 0;
-  position: absolute;
-  width: 100%;
-
-  picture {
-    display: block;
-    height: 85vh;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  img {
-    display: block;
-    height: 100%;
-    object-fit: cover;
-    width: 100%;
-  }
-`;
-
-const Profile = styled.section`
+const Nav = styled.nav`
   align-items: center;
+  backdrop-filter: blur(16px);
+  background: rgb(15 17 20 / 82%);
+  border-bottom: 1px solid var(--border);
   display: flex;
-  flex-flow: column;
-  padding: 0 32px 44px;
-  text-align: center;
-`;
-
-const AvatarButton = styled.button`
-  background: transparent;
-  border: 0;
-  font-size: 0;
-  margin: 0 0 20px;
-  padding: 0;
-
-  img {
-    border: 2px solid transparent;
-    border-radius: 999px;
-    height: 150px;
-    object-fit: cover;
-    transition: all var(--transition);
-    width: 150px;
-  }
-
-  &:hover img {
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 20%),
-      0 2px 6px 2px rgb(0 0 0 / 10%);
-  }
-`;
-
-const ProfileName = styled.h2`
-  color: var(--foreground);
-  font-size: 23px;
-  font-weight: 800;
-  line-height: 1;
-  margin: 4px 0 8px;
-`;
-
-const ProfileBio = styled.p`
-  color: var(--regular-text);
-  font-size: 16px;
-  font-weight: 400;
-  margin: 0 0 20px;
-`;
-
-const Social = styled.div`
-  align-items: center;
-  display: flex;
-  justify-content: center;
+  gap: 20px;
+  justify-content: space-between;
+  left: 0;
+  padding: 16px 24px;
+  position: sticky;
+  right: 0;
+  top: 0;
+  z-index: 20;
 
   a {
-    color: #555;
-    line-height: 0;
-    margin: 0 8px;
-    transition: color var(--transition);
+    color: var(--foreground);
+    text-decoration: none;
+  }
+`;
+
+const Brand = styled.a`
+  font-size: 18px;
+  font-weight: 760;
+`;
+
+const NavLinks = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: flex-end;
+
+  a {
+    color: var(--muted);
+    font-size: 14px;
   }
 
   a:hover {
     color: var(--foreground);
   }
+`;
 
-  svg {
-    fill: none;
-    stroke: currentcolor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.5;
+const Section = styled.section`
+  padding: 86px 24px;
+
+  @media (width <= 760px) {
+    padding: 64px 16px;
   }
 `;
 
-const ContentWrap = styled.section`
-  margin: 0 auto 64px;
-  max-width: 800px;
-  padding: 0 32px;
-  text-align: left;
-  width: 100%;
+const HomeSection = styled(Section)`
+  display: grid;
+  gap: 32px;
+  grid-template-columns: minmax(280px, 0.7fr) minmax(0, 1.3fr);
+  min-height: calc(100vh - 62px);
+  padding-top: 54px;
 
-  h1,
-  h2 {
-    color: var(--foreground);
-    font-size: 30px;
-    font-weight: 400;
-    line-height: 1.25;
-    margin: 0 0 16px;
+  @media (width <= 920px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const Intro = styled.div`
+  align-self: center;
+  max-width: 620px;
+
+  span {
+    color: var(--muted);
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(48px, 8vw, 104px);
+    font-weight: 760;
+    line-height: 0.9;
+    margin: 0 0 22px;
   }
 
   p {
-    color: var(--regular-text);
-    font-size: 18px;
-    line-height: 1.5;
-    margin: 0 0 20px;
+    color: var(--muted);
+    font-size: clamp(18px, 2vw, 24px);
+    line-height: 1.35;
+    margin: 0 0 28px;
   }
 `;
 
-const Tags = styled.div`
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
-`;
-
-const Tag = styled.span`
-  background: rgb(255 255 255 / 6%);
-  border-radius: 5px;
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 4%),
-    0 2px 6px 2px rgb(0 0 0 / 8%);
-  color: var(--tag-color);
-  padding: 6px 12px;
-`;
-
-const Collection = styled.div`
+const ButtonRow = styled.div`
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 auto 64px;
-  position: relative;
-  width: 100%;
+  gap: 12px;
 `;
 
-const Figure = styled.figure<{ $portrait: boolean }>`
-  flex: ${({ $portrait }) => ($portrait ? "1 1 24%" : "1 1 38%")};
-  margin: 0;
-  min-width: ${({ $portrait }) => ($portrait ? "260px" : "380px")};
-
-  @media (width <= 800px) {
-    flex-basis: ${({ $portrait }) => ($portrait ? "38%" : "100%")};
-    min-width: 240px;
-  }
-
-  @media (width <= 520px) {
-    flex-basis: 100%;
-    margin-bottom: 8px;
-    min-width: 100%;
-  }
+const ButtonLink = styled.a`
+  align-items: center;
+  background: var(--foreground);
+  border-radius: 999px;
+  color: var(--background);
+  display: inline-flex;
+  font-weight: 720;
+  min-height: 44px;
+  padding: 0 18px;
+  text-decoration: none;
 `;
 
-const PhotoButton = styled.button`
-  aspect-ratio: 4 / 3;
-  background: var(--disabled);
-  border: 0;
-  display: block;
-  font-size: 0;
-  height: 100%;
+const GhostLink = styled.a`
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--foreground);
+  display: inline-flex;
+  min-height: 44px;
+  padding: 0 18px;
+  text-decoration: none;
+`;
+
+const Slideshow = styled.div`
+  align-self: center;
+  aspect-ratio: 16 / 10;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  min-height: 420px;
   overflow: hidden;
-  padding: 0;
-  width: 100%;
+  position: relative;
+
+  @media (width <= 760px) {
+    min-height: 300px;
+  }
+`;
+
+const Slide = styled.figure<{ $index: number }>`
+  animation: ${fade} 25s infinite;
+  animation-delay: ${({ $index }) => `${$index * 5}s`};
+  inset: 0;
+  margin: 0;
+  opacity: 0%;
+  position: absolute;
 
   img {
     display: block;
     height: 100%;
     object-fit: cover;
-    transition: opacity var(--transition), transform var(--transition);
     width: 100%;
+  }
+
+  figcaption {
+    background: linear-gradient(transparent, rgb(0 0 0 / 72%));
+    bottom: 0;
+    color: var(--foreground);
+    font-size: 14px;
+    font-weight: 700;
+    left: 0;
+    padding: 72px 18px 18px;
+    position: absolute;
+    right: 0;
+  }
+`;
+
+const SectionHeader = styled.div`
+  margin: 0 auto 34px;
+  max-width: 900px;
+  text-align: center;
+
+  h2 {
+    font-size: clamp(34px, 5vw, 56px);
+    line-height: 1;
+    margin: 0 0 14px;
+  }
+
+  p {
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.5;
+    margin: 0;
+  }
+`;
+
+const GalleryList = styled.div`
+  display: grid;
+  gap: 16px;
+  margin: 0 auto;
+  max-width: 1320px;
+`;
+
+const CategoryPanel = styled.details`
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+
+  summary {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    list-style: none;
+    padding: 18px 20px;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    color: var(--muted);
+    content: "+";
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  &[open] summary::after {
+    content: "-";
+  }
+`;
+
+const CategoryTitle = styled.div`
+  strong {
+    display: block;
+    font-size: 22px;
+  }
+
+  span {
+    color: var(--muted);
+    display: block;
+    font-size: 14px;
+    margin-top: 5px;
+  }
+`;
+
+const PhotoGrid = styled.div`
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  padding: 0 8px 8px;
+`;
+
+const PhotoCard = styled.figure`
+  aspect-ratio: 4 / 3;
+  background: #050607;
+  margin: 0;
+  overflow: hidden;
+  position: relative;
+
+  img {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 150ms ease, transform 150ms ease;
+    width: 100%;
+  }
+
+  figcaption {
+    background: linear-gradient(transparent, rgb(0 0 0 / 74%));
+    bottom: 0;
+    font-size: 13px;
+    font-weight: 700;
+    left: 0;
+    padding: 52px 12px 12px;
+    position: absolute;
+    right: 0;
   }
 
   &:hover img {
@@ -428,74 +541,89 @@ const PhotoButton = styled.button`
   }
 `;
 
-const Lightbox = styled.div`
-  background: rgb(9 10 11 / 94%);
-  color: var(--foreground);
+const AboutGrid = styled.div`
+  align-items: center;
   display: grid;
-  inset: 0;
-  place-items: center;
-  position: fixed;
-  z-index: 9999;
-`;
+  gap: 34px;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.2fr);
+  margin: 0 auto;
+  max-width: 1080px;
 
-const LightboxInner = styled.div`
-  display: grid;
-  gap: 18px;
-  max-height: 100vh;
-  padding: 22px;
-  width: min(100%, 1180px);
-
-  img {
-    justify-self: center;
-    max-height: min(82vh, 860px);
-    max-width: 100%;
-    object-fit: contain;
+  @media (width <= 860px) {
+    grid-template-columns: 1fr;
   }
 `;
 
-const LightboxTop = styled.div`
-  display: flex;
-  gap: 18px;
-  justify-content: space-between;
+const Portrait = styled.img`
+  aspect-ratio: 4 / 5;
+  display: block;
+  height: auto;
+  object-fit: cover;
+  width: 100%;
 `;
 
-const LightboxTitle = styled.div`
-  strong {
-    display: block;
-    font-size: 17px;
-    font-weight: 680;
+const Statement = styled.div`
+  h2 {
+    font-size: clamp(34px, 5vw, 56px);
+    line-height: 1;
+    margin: 0 0 18px;
   }
 
-  span {
-    color: rgb(246 242 234 / 66%);
-    display: block;
-    font-size: 13px;
-    margin-top: 4px;
+  p {
+    color: var(--muted);
+    font-size: 19px;
+    line-height: 1.55;
+    margin: 0 0 16px;
   }
 `;
 
-const CloseButton = styled.button`
-  align-self: start;
-  background: rgb(246 242 234 / 10%);
-  border: 1px solid rgb(246 242 234 / 22%);
-  border-radius: 999px;
+const ContactPanel = styled.div`
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 0 auto;
+  max-width: 760px;
+  padding: 34px;
+  text-align: center;
+
+  h2 {
+    font-size: clamp(34px, 5vw, 56px);
+    line-height: 1;
+    margin: 0 0 14px;
+  }
+
+  p {
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.5;
+    margin: 0 0 24px;
+  }
+`;
+
+const EmailLink = styled.a`
   color: var(--foreground);
-  font: inherit;
-  min-height: 38px;
-  padding: 0 14px;
+  font-size: clamp(20px, 4vw, 32px);
+  font-weight: 760;
+  overflow-wrap: anywhere;
 `;
 
 const Footer = styled.footer`
-  p {
-    color: var(--regular-text);
-    margin: 0;
-    padding: 0 16px 64px;
-    text-align: center;
-  }
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  padding: 24px;
+  text-align: center;
 `;
 
 const Photography = (): ReactElement => {
-  const [activePhoto, setActivePhoto] = useState<Photo>();
+  const featured = useMemo(
+    () =>
+      featuredPhotos.flatMap((filename) => {
+        const photo = photos.find((entry) => entry.filename === filename);
+
+        return photo ? [photo] : [];
+      }),
+    []
+  );
 
   useEffect(() => {
     document.documentElement.dataset.photography = "true";
@@ -507,125 +635,82 @@ const Photography = (): ReactElement => {
     };
   }, []);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") setActivePhoto(undefined);
-    };
-
-    if (activePhoto) document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      if (activePhoto) document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [activePhoto]);
-
   return (
     <Page>
       <Head>
-        <title>Photography by therealguster</title>
+        <title>Andrew Gu Photography</title>
         <meta
-          content="A Moul-inspired photography collection by therealguster."
+          content="Photography portfolio by Andrew Gu, featuring scenics, portraits, AI-enhanced photos, sports and cars, macro shots, and product shots."
           name="description"
         />
-        <meta content="Moul-inspired photography collection" name="generator" />
-        <meta content={getPhotoSource(cover.filename)} property="og:image" />
       </Head>
 
       <PhotographyRouteReset />
 
-      <Header>
-        <Cover>
-          <picture>
-            <img
-              alt={cover.alt}
-              height={cover.height}
-              src={getPhotoSource(cover.filename)}
-              width={cover.width}
-            />
-          </picture>
-        </Cover>
-      </Header>
+      <Nav aria-label="Photography site navigation">
+        <Brand href="#home">Andrew Gu</Brand>
+        <NavLinks>
+          <a href="#home">Home</a>
+          <a href="#gallery">Gallery</a>
+          <a href="#about">About Me</a>
+          <a href="#contact">Contact</a>
+          <Link href="/">Main Site</Link>
+        </NavLinks>
+      </Nav>
 
-      <Profile>
-        <AvatarButton
-          aria-label="Open cover photo"
-          onClick={() =>
-            setActivePhoto({
-              alt: cover.alt,
-              camera: "Sony ILCE-7M5",
-              filename: cover.filename,
-              height: cover.height,
-              section: "street",
-              title: "DSC02083",
-              width: cover.width,
-            })
-          }
-          type="button"
-        >
-          <img
-            alt="therealguster avatar"
-            height={cover.height}
-            src={getPhotoSource(cover.filename)}
-            width={cover.width}
-          />
-        </AvatarButton>
-        <ProfileName>therealguster</ProfileName>
-        <ProfileBio>The minimalist publishing page for photographs</ProfileBio>
-        <Social aria-label="Photography links">
-          <Link href="/" title="Desktop">
-            <svg height="24" viewBox="0 0 24 24" width="24">
-              <path d="M3 4h18v12H3z" />
-              <path d="M8 20h8" />
-              <path d="M12 16v4" />
-            </svg>
-          </Link>
-          <a
-            href="https://github.com/moul-co/moul"
-            rel="noreferrer"
-            target="_blank"
-            title="Moul"
-          >
-            <svg height="24" viewBox="0 0 24 24" width="24">
-              <path d="M9 19c-5 1.5-5-2.5-7-3" />
-              <path d="M14 22v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 18 4.77 5.07 5.07 0 0 0 17.91 1S16.73.65 14 2.48a13.38 13.38 0 0 0-7 0C4.27.65 3.09 1 3.09 1A5.07 5.07 0 0 0 3 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 7 18.13V22" />
-            </svg>
-          </a>
-        </Social>
-      </Profile>
+      <HomeSection id="home">
+        <Intro>
+          <span>Photography portfolio</span>
+          <h1>Andrew Gu</h1>
+          <p>
+            A portfolio of scenic work, portraits, AI-enhanced edits, motion,
+            macro detail, and product-style frames.
+          </p>
+          <ButtonRow>
+            <ButtonLink href="#gallery">View Gallery</ButtonLink>
+            <GhostLink href="#contact">Contact Me</GhostLink>
+          </ButtonRow>
+        </Intro>
+        <Slideshow aria-label="Best five image slideshow">
+          {featured.map((photo, index) => (
+            <Slide key={photo.filename} $index={index}>
+              <img
+                alt={photo.alt}
+                height={photo.height}
+                src={getPhotoSource(photo.filename)}
+                width={photo.width}
+              />
+              <figcaption>{photo.title}</figcaption>
+            </Slide>
+          ))}
+        </Slideshow>
+      </HomeSection>
 
-      <ContentWrap>
-        <h1>Night color, palace light, and quiet bloom</h1>
-        <Tags>
-          <Tag>Street</Tag>
-          <Tag>People</Tag>
-          <Tag>Nature</Tag>
-        </Tags>
-        <p>
-          A selected collection sorted from the Downloads gallery into Moul-style
-          sections. The cover uses the landscape frame from DSC02083.
-        </p>
-      </ContentWrap>
+      <Section id="gallery">
+        <SectionHeader>
+          <h2>Gallery</h2>
+          <p>
+            Open each dropdown to view that section of the portfolio. The work
+            is sorted into the required categories.
+          </p>
+        </SectionHeader>
+        <GalleryList>
+          {categories.map((category, index) => {
+            const categoryPhotos = photos.filter(
+              (photo) => photo.category === category.id
+            );
 
-      {sections.map((section) => {
-        const sectionPhotos = photos.filter((photo) => photo.section === section.id);
-
-        return (
-          <div key={section.id}>
-            <ContentWrap>
-              <h2>{section.title}</h2>
-              <p>{section.description}</p>
-            </ContentWrap>
-            <Collection>
-              {sectionPhotos.map((photo) => {
-                const portrait = photo.height > photo.width;
-
-                return (
-                  <Figure key={photo.filename} $portrait={portrait}>
-                    <PhotoButton
-                      aria-label={`Open ${photo.title}`}
-                      onClick={() => setActivePhoto(photo)}
-                      type="button"
-                    >
+            return (
+              <CategoryPanel key={category.id} open={index === 0}>
+                <summary>
+                  <CategoryTitle>
+                    <strong>{category.label}</strong>
+                    <span>{category.description}</span>
+                  </CategoryTitle>
+                </summary>
+                <PhotoGrid>
+                  {categoryPhotos.map((photo) => (
+                    <PhotoCard key={photo.filename}>
                       <img
                         alt={photo.alt}
                         height={photo.height}
@@ -633,47 +718,56 @@ const Photography = (): ReactElement => {
                         src={getPhotoSource(photo.filename)}
                         width={photo.width}
                       />
-                    </PhotoButton>
-                  </Figure>
-                );
-              })}
-            </Collection>
-          </div>
-        );
-      })}
+                      <figcaption>{photo.title}</figcaption>
+                    </PhotoCard>
+                  ))}
+                </PhotoGrid>
+              </CategoryPanel>
+            );
+          })}
+        </GalleryList>
+      </Section>
 
-      <Footer>
-        <p>Copyright © therealguster. All Rights Reserved.</p>
-      </Footer>
+      <Section id="about">
+        <AboutGrid>
+          <Portrait
+            alt="Portrait of Andrew Gu"
+            height={2048}
+            src={getPhotoSource("portrait.JPG")}
+            width={1365}
+          />
+          <Statement>
+            <h2>About Me</h2>
+            <p>
+              My name is Andrew Gu. I&apos;m a pianist, photographer, and startup
+              enthusiast from Orinda, California.
+            </p>
+            <p>
+              My photography is about noticing the energy of a place before it
+              disappears: neon streets, quiet landscapes, performance, small
+              details, and the visual rhythm between people and their
+              surroundings. I approach images the same way I approach music and
+              startups: with attention to timing, composition, emotion, and the
+              small choices that make an idea feel alive.
+            </p>
+          </Statement>
+        </AboutGrid>
+      </Section>
 
-      {activePhoto && (
-        <Lightbox
-          aria-modal="true"
-          onClick={() => setActivePhoto(undefined)}
-          role="dialog"
-        >
-          <LightboxInner onClick={(event) => event.stopPropagation()}>
-            <LightboxTop>
-              <LightboxTitle>
-                <strong>{activePhoto.title}</strong>
-                <span>{activePhoto.camera}</span>
-              </LightboxTitle>
-              <CloseButton
-                onClick={() => setActivePhoto(undefined)}
-                type="button"
-              >
-                Close
-              </CloseButton>
-            </LightboxTop>
-            <img
-              alt={activePhoto.alt}
-              height={activePhoto.height}
-              src={getPhotoSource(activePhoto.filename)}
-              width={activePhoto.width}
-            />
-          </LightboxInner>
-        </Lightbox>
-      )}
+      <Section id="contact">
+        <ContactPanel>
+          <h2>Contact Me</h2>
+          <p>
+            For photography, collaboration, or project inquiries, reach me by
+            email.
+          </p>
+          <EmailLink href="mailto:bosendorferkid@gmail.com">
+            bosendorferkid@gmail.com
+          </EmailLink>
+        </ContactPanel>
+      </Section>
+
+      <Footer>Copyright © Andrew Gu. All Rights Reserved.</Footer>
     </Page>
   );
 };
