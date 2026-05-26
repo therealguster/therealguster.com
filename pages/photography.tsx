@@ -3,7 +3,7 @@ import Link from "next/link";
 import { type ReactElement, useEffect, useState } from "react";
 import styled, { createGlobalStyle } from "styled-components";
 
-type SectionId = "ai" | "street" | "people" | "nature";
+type SectionId = "ai" | "street" | "people" | "nature" | "product";
 
 type Photo = {
   alt: string;
@@ -52,6 +52,12 @@ const sections: Section[] = [
       "Generated and AI-assisted scenes exploring cinematic scale and imagined places.",
     id: "ai",
     title: "AI",
+  },
+  {
+    description:
+      "Still life and commercial studies focused on color, texture, and presentation.",
+    id: "product",
+    title: "Product Shots",
   },
 ];
 
@@ -174,6 +180,15 @@ const photos: Photo[] = [
     width: 2048,
   },
   {
+    alt: "Portrait of Danny Carvalho smiling outdoors in an orange sweater",
+    camera: "Leica M Typ 240",
+    filename: "danny-carvalho.jpg",
+    height: 1368,
+    section: "people",
+    title: "Danny Carvalho",
+    width: 2048,
+  },
+  {
     alt: "Hillside city view at golden hour",
     camera: "Camera",
     filename: "hillside-sunset.jpg",
@@ -217,6 +232,15 @@ const photos: Photo[] = [
     section: "ai",
     title: "Godzilla City",
     width: 1264,
+  },
+  {
+    alt: "Seltzer water can arranged with citrus slices and ice",
+    camera: "Canon EOS 5D Mark IV",
+    filename: "sparkling-water.jpg",
+    height: 1365,
+    section: "product",
+    title: "Sparkling Water",
+    width: 2048,
   },
 ];
 
@@ -722,6 +746,7 @@ const Photography = (): ReactElement => {
           <Tag>Portraits</Tag>
           <Tag>Macro</Tag>
           <Tag>AI</Tag>
+          <Tag>Product Shots</Tag>
         </Tags>
         <p>
           A selected collection sorted from the Downloads gallery into Moul-style
