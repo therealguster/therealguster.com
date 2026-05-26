@@ -3,7 +3,7 @@ import Link from "next/link";
 import { type ReactElement, useEffect, useState } from "react";
 import styled, { createGlobalStyle } from "styled-components";
 
-type SectionId = "street" | "people" | "nature";
+type SectionId = "ai" | "street" | "people" | "nature";
 
 type Photo = {
   alt: string;
@@ -46,6 +46,12 @@ const sections: Section[] = [
       "Flowers, gardens, coast light, and slower scenes with softer edges.",
     id: "nature",
     title: "Nature",
+  },
+  {
+    description:
+      "Generated and AI-assisted scenes exploring cinematic scale and imagined places.",
+    id: "ai",
+    title: "AI",
   },
 ];
 
@@ -202,6 +208,15 @@ const photos: Photo[] = [
     section: "nature",
     title: "Cherry Blossoms",
     width: 2048,
+  },
+  {
+    alt: "A giant illuminated monster rising over a nighttime city skyline",
+    camera: "AI Generated",
+    filename: "godzilla-city.png",
+    height: 842,
+    section: "ai",
+    title: "Godzilla City",
+    width: 1264,
   },
 ];
 
@@ -706,6 +721,7 @@ const Photography = (): ReactElement => {
           <Tag>Scenics</Tag>
           <Tag>Portraits</Tag>
           <Tag>Macro</Tag>
+          <Tag>AI</Tag>
         </Tags>
         <p>
           A selected collection sorted from the Downloads gallery into Moul-style
