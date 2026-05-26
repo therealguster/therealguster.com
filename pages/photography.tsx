@@ -676,6 +676,18 @@ const Photography = (): ReactElement => {
               <path d="M14 22v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 18 4.77 5.07 5.07 0 0 0 17.91 1S16.73.65 14 2.48a13.38 13.38 0 0 0-7 0C4.27.65 3.09 1 3.09 1A5.07 5.07 0 0 0 3 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 7 18.13V22" />
             </svg>
           </a>
+          <a
+            href="https://www.instagram.com/klangersmedia/"
+            rel="noreferrer"
+            target="_blank"
+            title="Instagram @klangersmedia"
+          >
+            <svg height="24" viewBox="0 0 24 24" width="24">
+              <rect height="20" rx="5" width="20" x="2" y="2" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <path d="M17.5 6.5h.01" />
+            </svg>
+          </a>
         </Social>
       </Profile>
 
