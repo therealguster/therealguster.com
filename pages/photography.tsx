@@ -441,6 +441,69 @@ const photos: Photo[] = [
     title: "Chinatown Lion Dance",
     width: 2048,
   },
+  {
+    alt: "Illuminated traditional gate framed by city lights at night",
+    camera: "Leica M10-P",
+    filename: "illuminated-gate.jpg",
+    height: 1365,
+    section: "street",
+    title: "Illuminated Gate",
+    width: 2048,
+  },
+  {
+    alt: "Graffiti sticker fixed to a copper-colored post",
+    camera: "Sony ILCE-7M5",
+    filename: "sticker-study.jpg",
+    height: 2048,
+    section: "macro",
+    title: "Sticker Study",
+    width: 1365,
+  },
+  {
+    alt: "Single padlock attached to a chain-link fence",
+    camera: "Sony ILCE-7M5",
+    filename: "fence-lock.jpg",
+    height: 1533,
+    section: "macro",
+    title: "Fence Lock",
+    width: 2048,
+  },
+  {
+    alt: "Gold-trimmed wooden shrine fence detail in daylight",
+    camera: "Sony ILCE-7M5",
+    filename: "shrine-detail.jpg",
+    height: 2048,
+    section: "street",
+    title: "Shrine Detail",
+    width: 1412,
+  },
+  {
+    alt: "Street fashion group gathered on a city sidewalk at night",
+    camera: "Sony ILCE-7M5",
+    filename: "after-midnight.jpg",
+    height: 1365,
+    section: "street",
+    title: "After Midnight",
+    width: 2048,
+  },
+  {
+    alt: "Pure Life water bottle photographed on a white backdrop",
+    camera: "Nikon D3200",
+    filename: "pure-life-water.jpg",
+    height: 1362,
+    section: "product",
+    title: "Pure Life Water",
+    width: 2048,
+  },
+  {
+    alt: "Pink blossoms glowing in soft backlight",
+    camera: "Nikon D3200",
+    filename: "sunlit-blossoms.jpg",
+    height: 1362,
+    section: "macro",
+    title: "Sunlit Blossoms",
+    width: 2048,
+  },
 ];
 
 const getPhotoSource = (filename: string): string =>
@@ -496,12 +559,14 @@ const SideTabs = styled.nav`
   transform: translateY(-50%);
   z-index: 20;
 
-  a {
+  a,
+  summary {
     backdrop-filter: blur(12px);
     background: rgb(18 19 19 / 72%);
     border: 1px solid rgb(255 255 255 / 10%);
     border-radius: 999px;
     color: var(--foreground);
+    display: block;
     font-size: 13px;
     font-weight: 700;
     min-width: 86px;
@@ -511,7 +576,22 @@ const SideTabs = styled.nav`
     transition: background var(--transition), color var(--transition);
   }
 
-  a:hover {
+  details {
+    position: relative;
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  a:hover,
+  summary:hover,
+  details[open] summary {
     background: var(--foreground);
     color: var(--background);
   }
@@ -525,10 +605,37 @@ const SideTabs = styled.nav`
     padding: 8px;
     transform: none;
 
-    a {
+    a,
+    summary {
       min-width: 0;
       padding: 9px 10px;
     }
+  }
+`;
+
+const GalleryMenu = styled.div`
+  display: grid;
+  gap: 5px;
+  left: calc(100% + 8px);
+  min-width: 164px;
+  position: absolute;
+  top: 0;
+
+  a {
+    border-radius: 6px;
+    font-weight: 500;
+    min-width: 0;
+    padding: 8px 12px;
+    text-align: left;
+  }
+
+  @media (width <= 760px) {
+    background: var(--background);
+    bottom: calc(100% + 9px);
+    left: 50%;
+    padding: 8px;
+    top: auto;
+    transform: translateX(-50%);
   }
 `;
 
@@ -861,7 +968,16 @@ const Photography = (): ReactElement => {
 
       <SideTabs aria-label="Photography page sections">
         <a href="#home">Home</a>
-        <a href="#gallery">Gallery</a>
+        <details>
+          <summary>Gallery</summary>
+          <GalleryMenu>
+            {sections.map((section) => (
+              <a key={section.id} href={`#gallery-${section.id}`}>
+                {section.title}
+              </a>
+            ))}
+          </GalleryMenu>
+        </details>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
       </SideTabs>
@@ -903,7 +1019,7 @@ const Photography = (): ReactElement => {
           />
         </AvatarButton>
         <ProfileName>Andrew Gu</ProfileName>
-        <ProfileBio>Pianist, photographer, and startup enthusiast</ProfileBio>
+        <ProfileBio>@klangersmedia</ProfileBio>
         <Social aria-label="Photography links">
           <Link href="/" title="Desktop">
             <svg height="24" viewBox="0 0 24 24" width="24">
@@ -954,7 +1070,7 @@ const Photography = (): ReactElement => {
         const sectionPhotos = photos.filter((photo) => photo.section === section.id);
 
         return (
-          <div key={section.id}>
+          <div key={section.id} id={`gallery-${section.id}`}>
             <ContentWrap>
               <h2>{section.title}</h2>
               <p>{section.description}</p>
