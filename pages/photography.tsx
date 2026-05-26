@@ -234,6 +234,33 @@ const photos: Photo[] = [
     width: 1264,
   },
   {
+    alt: "A giant monster rising behind the Golden Gate Bridge at night",
+    camera: "AI Generated",
+    filename: "godzilla-2.png",
+    height: 842,
+    section: "ai",
+    title: "Godzilla 2",
+    width: 1264,
+  },
+  {
+    alt: "A giant monster standing in the bay beside the Golden Gate Bridge",
+    camera: "AI Generated",
+    filename: "godzilla-3.png",
+    height: 842,
+    section: "ai",
+    title: "Godzilla 3",
+    width: 1264,
+  },
+  {
+    alt: "A blue dragon facing an illuminated palace at night",
+    camera: "AI Generated",
+    filename: "dragon.png",
+    height: 1112,
+    section: "ai",
+    title: "Dragon",
+    width: 1672,
+  },
+  {
     alt: "Seltzer water can arranged with citrus slices and ice",
     camera: "Canon EOS 5D Mark IV",
     filename: "sparkling-water.jpg",
@@ -748,10 +775,6 @@ const Photography = (): ReactElement => {
           <Tag>AI</Tag>
           <Tag>Product Shots</Tag>
         </Tags>
-        <p>
-          A selected collection sorted from the Downloads gallery into Moul-style
-          sections. The cover uses a neon street corner photographed at night.
-        </p>
       </ContentWrap>
 
       {sections.map((section) => {
