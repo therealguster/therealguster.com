@@ -159,6 +159,15 @@ const photos: Photo[] = [
     width: 2048,
   },
   {
+    alt: "Portrait of Preston Repulles standing outdoors in warm light",
+    camera: "Leica M Typ 240",
+    filename: "preston-repulles.jpg",
+    height: 1368,
+    section: "people",
+    title: "Preston Repulles",
+    width: 2048,
+  },
+  {
     alt: "Hillside city view at golden hour",
     camera: "Camera",
     filename: "hillside-sunset.jpg",
