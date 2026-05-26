@@ -3,7 +3,7 @@ import Link from "next/link";
 import { type ReactElement, useEffect, useState } from "react";
 import styled, { createGlobalStyle } from "styled-components";
 
-type SectionId = "ai" | "street" | "people" | "nature" | "product";
+type SectionId = "ai" | "cars" | "street" | "people" | "nature" | "product";
 
 type Photo = {
   alt: string;
@@ -34,6 +34,12 @@ const sections: Section[] = [
       "Night corners, crossings, storefronts, and the frames where the city does most of the work.",
     id: "street",
     title: "Street",
+  },
+  {
+    description:
+      "Vehicles, reflections, motion, and transport framed against Tokyo streets.",
+    id: "cars",
+    title: "Cars",
   },
   {
     description:
@@ -267,6 +273,69 @@ const photos: Photo[] = [
     height: 1365,
     section: "product",
     title: "Sparkling Water",
+    width: 2048,
+  },
+  {
+    alt: "Antique globe displayed on a classroom table",
+    camera: "Leica M10-P",
+    filename: "classroom-globe.jpg",
+    height: 1365,
+    section: "product",
+    title: "Classroom Globe",
+    width: 2048,
+  },
+  {
+    alt: "Canon camera and lens photographed against a dark surface",
+    camera: "Leica M10-P",
+    filename: "canon-camera.jpg",
+    height: 1263,
+    section: "product",
+    title: "Canon Camera",
+    width: 2048,
+  },
+  {
+    alt: "White van parked outside Akihabara Radio Kaikan",
+    camera: "Sony ILCE-7M5",
+    filename: "radio-van.jpg",
+    height: 1365,
+    section: "cars",
+    title: "Radio Van",
+    width: 2048,
+  },
+  {
+    alt: "Two black taxis passing beneath neon signs at night",
+    camera: "Sony ILCE-7M5",
+    filename: "night-taxi.jpg",
+    height: 2048,
+    section: "cars",
+    title: "Night Taxi",
+    width: 1365,
+  },
+  {
+    alt: "Dark van beside a convenience store with Tokyo Tower in the distance",
+    camera: "Sony ILCE-7M5",
+    filename: "tokyo-tower-drive.jpg",
+    height: 1365,
+    section: "cars",
+    title: "Tokyo Tower Drive",
+    width: 2048,
+  },
+  {
+    alt: "Red Nissan Formula E race car on display",
+    camera: "Sony ILCE-7M5",
+    filename: "nissan-formula-e.jpg",
+    height: 1365,
+    section: "cars",
+    title: "Nissan Formula E",
+    width: 2048,
+  },
+  {
+    alt: "Street grill vendor preparing food inside a compact mobile stall",
+    camera: "Sony ILCE-7M5",
+    filename: "street-grill.jpg",
+    height: 1365,
+    section: "cars",
+    title: "Street Grill",
     width: 2048,
   },
 ];
@@ -774,6 +843,7 @@ const Photography = (): ReactElement => {
           <Tag>Macro</Tag>
           <Tag>AI</Tag>
           <Tag>Product Shots</Tag>
+          <Tag>Cars</Tag>
         </Tags>
       </ContentWrap>
 
