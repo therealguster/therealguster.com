@@ -3,7 +3,14 @@ import Link from "next/link";
 import { type ReactElement, useEffect, useState } from "react";
 import styled, { createGlobalStyle } from "styled-components";
 
-type SectionId = "ai" | "cars" | "street" | "people" | "nature" | "product";
+type SectionId =
+  | "ai"
+  | "cars"
+  | "macro"
+  | "street"
+  | "people"
+  | "nature"
+  | "product";
 
 type Photo = {
   alt: string;
@@ -52,6 +59,12 @@ const sections: Section[] = [
       "Flowers, gardens, coast light, and slower scenes with softer edges.",
     id: "nature",
     title: "Nature",
+  },
+  {
+    description:
+      "Close studies of petals, reflections, textures, and details held in a narrow frame.",
+    id: "macro",
+    title: "Macro Photography",
   },
   {
     description:
@@ -160,7 +173,7 @@ const photos: Photo[] = [
   },
   {
     alt: "Small garden bridge surrounded by green foliage",
-    camera: "Camera",
+    camera: "Leica M11-P",
     filename: "garden-bridge.jpg",
     height: 2048,
     section: "nature",
@@ -169,7 +182,7 @@ const photos: Photo[] = [
   },
   {
     alt: "Lion dance performer beside firecracker smoke",
-    camera: "Camera",
+    camera: "Leica M11-P",
     filename: "lion-dance.jpg",
     height: 1360,
     section: "people",
@@ -196,7 +209,7 @@ const photos: Photo[] = [
   },
   {
     alt: "Hillside city view at golden hour",
-    camera: "Camera",
+    camera: "Leica M11-P",
     filename: "hillside-sunset.jpg",
     height: 2048,
     section: "nature",
@@ -336,6 +349,96 @@ const photos: Photo[] = [
     height: 1365,
     section: "cars",
     title: "Street Grill",
+    width: 2048,
+  },
+  {
+    alt: "Chrome Formula One race car displayed beside a giant sneaker installation",
+    camera: "Leica M10-P",
+    filename: "f1-gentle-monster.jpg",
+    height: 1288,
+    section: "cars",
+    title: "F1 Gentle Monster",
+    width: 2048,
+  },
+  {
+    alt: "Tempura udon set served on a tray",
+    camera: "Sony ILCE-7M5",
+    filename: "tempura-udon.jpg",
+    height: 1365,
+    section: "product",
+    title: "Tempura Udon",
+    width: 2048,
+  },
+  {
+    alt: "Self-portrait of a photographer wearing a racing helmet with round ears",
+    camera: "Leica M10-P",
+    filename: "helmet-selfie.jpg",
+    height: 2048,
+    section: "people",
+    title: "Helmet Selfie",
+    width: 1365,
+  },
+  {
+    alt: "Bright pink rose photographed at close range",
+    camera: "Sony ILCE-7M5",
+    filename: "pink-rose.jpg",
+    height: 1365,
+    section: "macro",
+    title: "Pink Rose",
+    width: 2048,
+  },
+  {
+    alt: "Black-and-white close-up of an eye",
+    camera: "Nikon D3200",
+    filename: "eye-study.jpg",
+    height: 2048,
+    section: "macro",
+    title: "Eye Study",
+    width: 1885,
+  },
+  {
+    alt: "Colorful Korean love locks photographed at close range",
+    camera: "Sony ILCE-7M5",
+    filename: "korean-love-locks.jpg",
+    height: 1365,
+    section: "macro",
+    title: "Korean Love Locks",
+    width: 2048,
+  },
+  {
+    alt: "Rain-covered red berries among glossy leaves",
+    camera: "Nikon D3200",
+    filename: "rain-kissed-berries.jpg",
+    height: 1362,
+    section: "macro",
+    title: "Rain-Kissed Berries",
+    width: 2048,
+  },
+  {
+    alt: "Meta Quest headset presented on a retail display",
+    camera: "Leica M10-P",
+    filename: "meta-quest.jpg",
+    height: 1429,
+    section: "product",
+    title: "Meta Quest",
+    width: 2048,
+  },
+  {
+    alt: "Two people greeting each other during a San Francisco Chinatown celebration",
+    camera: "Leica M11-P",
+    filename: "chinatown-greeting.jpg",
+    height: 1360,
+    section: "street",
+    title: "Chinatown Greeting",
+    width: 2048,
+  },
+  {
+    alt: "Two lion dance costumes meeting above firecrackers in San Francisco Chinatown",
+    camera: "Leica M11-P",
+    filename: "chinatown-lion-dance.jpg",
+    height: 1360,
+    section: "street",
+    title: "Chinatown Lion Dance",
     width: 2048,
   },
 ];
