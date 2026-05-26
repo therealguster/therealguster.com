@@ -23,7 +23,7 @@ type Section = {
 
 const cover = {
   alt: "Neon-lit Korean street corner at night",
-  filename: "DSC02083.jpg",
+  filename: "neon-cover.jpg",
   height: 1365,
   width: 2048,
 };
@@ -53,145 +53,145 @@ const photos: Photo[] = [
   {
     alt: "People crossing a bright city street in daylight",
     camera: "Sony ILCE-7M5",
-    filename: "DSC00060.jpg",
+    filename: "city-crossing.jpg",
     height: 1365,
     section: "street",
-    title: "DSC00060",
+    title: "City Crossing",
     width: 2048,
   },
   {
     alt: "Miniature street scene lit in warm yellow light",
     camera: "Sony ILCE-7M5",
-    filename: "DSC00232.jpg",
+    filename: "miniature-town.jpg",
     height: 1365,
     section: "nature",
-    title: "DSC00232",
+    title: "Miniature Town",
     width: 2048,
   },
   {
     alt: "Vertical night street with neon signs and cars",
     camera: "Sony ILCE-7M5",
-    filename: "DSC00568.jpg",
+    filename: "neon-boulevard.jpg",
     height: 2048,
     section: "street",
-    title: "DSC00568",
+    title: "Neon Boulevard",
     width: 1365,
   },
   {
     alt: "Dark neon street scene with people near parked scooters",
     camera: "Sony ILCE-7M5",
-    filename: "DSC00611-2.jpg",
+    filename: "neon-car-meet.jpg",
     height: 2048,
     section: "street",
-    title: "DSC00611-2",
+    title: "Neon Car Meet",
     width: 1365,
   },
   {
     alt: "Orange sunset over a quiet shoreline",
     camera: "Sony ILCE-7M5",
-    filename: "DSC01059.jpg",
+    filename: "seaside-sunset.jpg",
     height: 1365,
     section: "nature",
-    title: "DSC01059",
+    title: "Seaside Sunset",
     width: 2048,
   },
   {
     alt: "Traditional palace performer framed beside a colorful drum",
     camera: "Sony ILCE-7M5",
-    filename: "DSC01337.jpg",
+    filename: "drum-performance.jpg",
     height: 1365,
     section: "people",
-    title: "DSC01337",
+    title: "Drum Performance",
     width: 2048,
   },
   {
     alt: "Ceremonial guard standing in a palace courtyard",
     camera: "Sony ILCE-7M5",
-    filename: "DSC01494.jpg",
+    filename: "palace-guard.jpg",
     height: 2048,
     section: "people",
-    title: "DSC01494",
+    title: "Palace Guard",
     width: 1365,
   },
   {
     alt: "Two ceremonial guards carrying flags in a palace courtyard",
     camera: "Sony ILCE-7M5",
-    filename: "DSC01502.jpg",
+    filename: "flag-ceremony.jpg",
     height: 2048,
     section: "people",
-    title: "DSC01502",
+    title: "Flag Ceremony",
     width: 1365,
   },
   {
     alt: "Wide neon Korean restaurant corner at night",
     camera: "Sony ILCE-7M5",
-    filename: "DSC02083-2.jpg",
+    filename: "neon-restaurant.jpg",
     height: 1365,
     section: "street",
-    title: "DSC02083-2",
+    title: "Neon Restaurant",
     width: 2048,
   },
   {
     alt: "Pink tulips photographed from below in bright daylight",
     camera: "Sony ILCE-7M5",
-    filename: "DSC02130.jpg",
+    filename: "pink-tulips.jpg",
     height: 1365,
     section: "nature",
-    title: "DSC02130",
+    title: "Pink Tulips",
     width: 2048,
   },
   {
     alt: "Small garden bridge surrounded by green foliage",
     camera: "Camera",
-    filename: "DSCF0995-2.jpg",
+    filename: "garden-bridge.jpg",
     height: 2048,
     section: "nature",
-    title: "DSCF0995-2",
+    title: "Garden Bridge",
     width: 1365,
   },
   {
     alt: "Lion dance performer beside firecracker smoke",
     camera: "Camera",
-    filename: "L1006725-2.jpg",
+    filename: "lion-dance.jpg",
     height: 1360,
     section: "people",
-    title: "L1006725-2",
+    title: "Lion Dance",
     width: 2048,
   },
   {
     alt: "Hillside city view at golden hour",
     camera: "Camera",
-    filename: "L1008345-2.jpg",
+    filename: "hillside-sunset.jpg",
     height: 2048,
     section: "nature",
-    title: "L1008345-2",
+    title: "Hillside Sunset",
     width: 1365,
   },
   {
     alt: "Bird of paradise flower in warm backlight",
     camera: "Leica M10-P",
-    filename: "L1009385.jpg",
+    filename: "bird-of-paradise.jpg",
     height: 1365,
     section: "nature",
-    title: "L1009385",
+    title: "Bird of Paradise",
     width: 2048,
   },
   {
     alt: "Blue neon city street with vertical signs",
     camera: "Sony ILCE-7M5",
-    filename: "best photo.jpg",
+    filename: "neon-alley.jpg",
     height: 2048,
     section: "street",
-    title: "Best Photo",
+    title: "Neon Alley",
     width: 1461,
   },
   {
     alt: "Soft close-up of pale pink sakura blossoms",
     camera: "Nikon D3200",
-    filename: "sakura close up.jpg",
+    filename: "cherry-blossoms.jpg",
     height: 1362,
     section: "nature",
-    title: "Sakura Close Up",
+    title: "Cherry Blossoms",
     width: 2048,
   },
 ];
@@ -642,7 +642,7 @@ const Photography = (): ReactElement => {
               filename: cover.filename,
               height: cover.height,
               section: "street",
-              title: "DSC02083",
+              title: "Neon Cover",
               width: cover.width,
             })
           }
@@ -688,7 +688,7 @@ const Photography = (): ReactElement => {
         </Tags>
         <p>
           A selected collection sorted from the Downloads gallery into Moul-style
-          sections. The cover uses the landscape frame from DSC02083.
+          sections. The cover uses a neon street corner photographed at night.
         </p>
       </ContentWrap>
 
@@ -733,7 +733,7 @@ const Photography = (): ReactElement => {
           alt="Portrait of Andrew Gu"
           height={2048}
           loading="lazy"
-          src={getPhotoSource("portrait.JPG")}
+          src={getPhotoSource("andrew-portrait.jpg")}
           width={1365}
         />
         <div>
