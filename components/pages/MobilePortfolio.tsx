@@ -147,8 +147,8 @@ const Header = styled.header`
   }
 
   h1 {
-    font-size: 21px;
-    letter-spacing: -0.02em;
+    font-size: 34px;
+    letter-spacing: -0.035em;
     line-height: 1;
   }
 
@@ -926,7 +926,7 @@ const NotesFolders = (): React.ReactElement => {
         </Section>
 
         <Section>
-          <h2>Photography</h2>
+          <h2>andrew&apos;s photography</h2>
           <Group>
             <Row onClick={() => setPhotographyOpen(true)} type="button">
               <PhotoIcon />
@@ -938,7 +938,7 @@ const NotesFolders = (): React.ReactElement => {
         </Section>
 
         <Section ref={sharedNotesRef}>
-          <h2>Shared Notes · 24h</h2>
+          <h2>add your own note</h2>
           <LiveNotes>
             {notes.length === 0 ? (
               <EmptyNotes>
@@ -983,7 +983,7 @@ const NotesFolders = (): React.ReactElement => {
             </button>
             <span>{photos.length} Photos</span>
           </header>
-          <h1>Photography</h1>
+          <h1>andrew&apos;s photography</h1>
           <Content>
             <Group>
               {sections.map(({ id, title: sectionTitle }) => (
