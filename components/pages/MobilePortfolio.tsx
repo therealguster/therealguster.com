@@ -147,8 +147,8 @@ const Header = styled.header`
   }
 
   h1 {
-    font-size: 34px;
-    letter-spacing: -0.035em;
+    font-size: 21px;
+    letter-spacing: -0.02em;
     line-height: 1;
   }
 
@@ -587,11 +587,17 @@ const PhotographyFolders = styled(NoteView)`
   z-index: 8;
 
   h1 {
-    font-size: 34px;
-    letter-spacing: -0.035em;
+    font-size: 21px;
+    letter-spacing: -0.02em;
     margin: 0 auto 20px;
     max-width: 620px;
+    text-align: left;
     width: 100%;
+  }
+
+  ${Row} {
+    justify-content: flex-start;
+    text-align: left;
   }
 `;
 
@@ -609,10 +615,13 @@ const PhotoGrid = styled.div`
   display: grid;
   gap: 14px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: start;
   padding-bottom: 30px;
+  text-align: left;
 
   figure {
     min-width: 0;
+    width: 100%;
 
     img {
       background: #1c1c1e;
