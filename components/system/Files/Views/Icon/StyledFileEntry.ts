@@ -80,50 +80,6 @@ const StyledFileEntry = styled.li<StyledFileEntryProps>`
           : undefined};
     }
   }
-
-  @media (width <= 600px), (pointer: coarse) and (width <= 900px) {
-    /* Desktop icon coordinates can contain large row gaps. On phones every
-       shortcut should participate in the compact touch grid instead. */
-    grid-column: auto !important;
-    grid-row: auto !important;
-    background: rgb(10 14 18 / 52%);
-    border: 1px solid rgb(255 255 255 / 14%);
-    border-radius: 14px;
-    min-width: 0;
-    padding: 8px 4px;
-    backdrop-filter: blur(10px);
-
-    button {
-      min-height: 88px;
-      width: 100%;
-
-      figure figcaption {
-        color: #fff;
-        font-size: 12px;
-        font-weight: 600;
-        line-height: 1.25;
-        max-width: 100%;
-        padding-inline: 2px;
-        text-shadow: 0 1px 3px #000;
-      }
-
-      figure picture {
-        height: 52px;
-        width: 52px;
-      }
-    }
-
-    &:hover,
-    &.focus-within {
-      background: rgb(25 40 52 / 72%);
-      outline: none;
-    }
-
-    &:has(button[aria-label="Klangers"]),
-    &:has(button[aria-label="LinkedIn"]) {
-      grid-column: 3 !important;
-    }
-  }
 `;
 
 export default StyledFileEntry;

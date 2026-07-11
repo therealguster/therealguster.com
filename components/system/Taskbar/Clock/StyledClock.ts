@@ -29,10 +29,6 @@ const StyledClock = styled.div<StyledClockProps>`
   &:active {
     background-color: ${({ theme }) => theme.colors.taskbar.foreground};
   }
-
-  @media (width <= 600px), (pointer: coarse) and (width <= 900px) {
-    display: none;
-  }
 `;
 
 export default StyledClock;

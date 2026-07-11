@@ -22,13 +22,6 @@ const StyledTaskbar = styled.nav`
     width: 100%;
     z-index: -${TASKBAR_Z_INDEX};
   }
-
-  @media (width <= 600px), (pointer: coarse) and (width <= 900px) {
-    backdrop-filter: blur(18px);
-    bottom: 0;
-    height: calc(58px + env(safe-area-inset-bottom));
-    padding-bottom: env(safe-area-inset-bottom);
-  }
 `;
 
 export default StyledTaskbar;

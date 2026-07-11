@@ -98,25 +98,6 @@ const StyledTaskbarEntry = styled(motion.li)<StyledTaskbarEntryProps>`
       width: 100%;
     }
   }
-
-  @media (width <= 600px), (pointer: coarse) and (width <= 900px) {
-    flex: 0 0 58px;
-    width: 58px;
-
-    figure {
-      margin-left: 0;
-      padding: 10px;
-
-      figcaption {
-        display: none;
-      }
-
-      picture {
-        height: 26px;
-        width: 26px;
-      }
-    }
-  }
 `;
 
 export default StyledTaskbarEntry;

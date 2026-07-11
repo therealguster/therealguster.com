@@ -65,7 +65,7 @@ const RndWindow: FC<RndWindowProps> = ({ children, id, zIndex }) => {
   }, [maximized]);
 
   return (
-    <Rnd className="app-window" ref={linkComponentWindow} style={style} {...rndProps}>
+    <Rnd ref={linkComponentWindow} style={style} {...rndProps}>
       {children}
     </Rnd>
   );

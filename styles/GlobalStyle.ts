@@ -27,21 +27,6 @@ const GlobalStyle = styled.createGlobalStyle`
     overflow: hidden;
     position: fixed;
     text-size-adjust: none;
-    width: 100%;
-  }
-
-  @media (width <= 600px), (pointer: coarse) and (width <= 900px) {
-    button,
-    [role="button"],
-    a {
-      touch-action: manipulation;
-    }
-
-    body,
-    html {
-      height: 100dvh;
-      min-height: -webkit-fill-available;
-    }
   }
 
   html {
