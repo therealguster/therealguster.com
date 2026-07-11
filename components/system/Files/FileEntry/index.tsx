@@ -315,7 +315,14 @@ const FileEntry: FC<FileEntryProps> = ({
     url,
     urlExt,
   ]);
-  const doubleClickEvents = useDoubleClick(doubleClickHandler, listView);
+  // Touch interfaces should open icons with one deliberate tap. Requiring a
+  // desktop-style double click on an iPhone makes shortcuts feel unresponsive.
+  const opensWithSingleClick =
+    listView || (typeof window !== "undefined" && !hasFinePointer());
+  const doubleClickEvents = useDoubleClick(
+    doubleClickHandler,
+    opensWithSingleClick
+  );
   const fileContextMenuHandlers = useFileContextMenu(
     url,
     pid,

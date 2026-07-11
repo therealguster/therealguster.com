@@ -28,6 +28,25 @@ const StyledFileManager = styled.ol<StyledFileManagerProps>`
     overflow: visible;
     padding-bottom: 21px;
   }
+
+  @media (width <= 600px), (pointer: coarse) and (width <= 900px) {
+    main > & {
+      align-content: start;
+      gap: 10px;
+      grid-auto-flow: row;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: none;
+      height: calc(100% - 58px - env(safe-area-inset-bottom));
+      overflow-y: auto;
+      padding: max(16px, env(safe-area-inset-top)) 12px 28px;
+      scrollbar-width: none;
+      width: 100%;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+  }
 `;
 
 export default StyledFileManager;

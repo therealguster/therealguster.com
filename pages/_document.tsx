@@ -42,7 +42,13 @@ class Document extends NextDocument {
   public override render(): React.JSX.Element {
     return (
       <Html lang={DEFAULT_LOCALE}>
-        <Head />
+        <Head>
+          <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+          />
+          <meta name="theme-color" content="#101827" />
+        </Head>
         <body>
           <Main />
           <NextScript />

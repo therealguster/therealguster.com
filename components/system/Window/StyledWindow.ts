@@ -35,6 +35,11 @@ const StyledWindow = styled(motion.section)<StyledWindowProps>`
     backdrop-filter: ${({ $backgroundBlur }) =>
       $backgroundBlur ? `blur(${$backgroundBlur})` : undefined};
   }
+
+  @media (width <= 600px), (pointer: coarse) and (width <= 900px) {
+    border-radius: 12px 12px 0 0;
+    outline: 0;
+  }
 `;
 
 export default StyledWindow;

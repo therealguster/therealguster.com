@@ -36,6 +36,17 @@ const StyledDesktop = styled.main`
     width: 100%;
     z-index: -1;
   }
+
+  @media (width <= 600px), (pointer: coarse) and (width <= 900px) {
+    .app-window {
+      height: calc(100dvh - 58px - env(safe-area-inset-bottom)) !important;
+      left: 0 !important;
+      max-height: none !important;
+      top: 0 !important;
+      transform: none !important;
+      width: 100vw !important;
+    }
+  }
 `;
 
 export default StyledDesktop;

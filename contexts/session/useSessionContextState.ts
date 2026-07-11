@@ -49,6 +49,7 @@ const DEFAULT_SESSION = (
 ) as SessionData;
 
 const KEEP_RECENT_FILES_LIST_COUNT = 10;
+const REMOVED_DESKTOP_FILES = [`${DESKTOP_PATH}/physics notes.pdf`];
 
 const useSessionContextState = (): SessionContextState => {
   const { deletePath, readdir, readFile, rootFs, writeFile, lstat } =
@@ -294,6 +295,10 @@ const useSessionContextState = (): SessionContextState => {
     if (!initializedSession.current && rootFs) {
       const initSession = async (): Promise<void> => {
         initializedSession.current = true;
+
+        // The browser filesystem persists between deployments. Remove retired
+        // default desktop files for returning visitors as well as fresh ones.
+        await Promise.all(REMOVED_DESKTOP_FILES.map(deletePath));
 
         try {
           let session: SessionData;

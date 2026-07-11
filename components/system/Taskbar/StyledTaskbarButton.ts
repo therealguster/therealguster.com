@@ -45,6 +45,17 @@ const StyledTaskbarButton = styled(Button)<StyledTaskbarButtonProps>`
         $highlight ? "hsla(207, 100%, 60%, 80%)" : undefined};
     }
   }
+
+  @media (width <= 600px), (pointer: coarse) and (width <= 900px) {
+    && {
+      width: 58px;
+    }
+
+    svg {
+      height: 24px;
+      width: 24px;
+    }
+  }
 `;
 
 export default StyledTaskbarButton;

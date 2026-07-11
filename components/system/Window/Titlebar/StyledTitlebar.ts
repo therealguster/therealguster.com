@@ -125,6 +125,22 @@ const StyledTitlebar = styled.header<StyledTitlebarProps>`
       }
     }
   }
+
+  @media (width <= 600px), (pointer: coarse) and (width <= 900px) {
+    height: 48px;
+
+    > button {
+      font-size: 14px;
+    }
+
+    nav button {
+      width: 48px;
+    }
+
+    & + * {
+      height: calc(100% - 48px) !important;
+    }
+  }
 `;
 
 export default StyledTitlebar;
