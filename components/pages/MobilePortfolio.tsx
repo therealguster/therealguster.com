@@ -20,15 +20,48 @@ const NOTE_KIND = 1;
 const PRIVATE_KEY_STORAGE = "therealguster_note_key";
 
 const folders = [
-  { href: "https://www.instagram.com/klangersmedia/", label: "Instagram" },
-  { href: "https://www.youtube.com/@andrewg6031", label: "YouTube" },
   {
+    description:
+      "I share my photography, visual experiments, and moments from the projects and places I am exploring.",
+    href: "https://www.instagram.com/klangersmedia/",
+    label: "Instagram",
+    linkLabel: "Open @klangersmedia on Instagram",
+  },
+  {
+    description:
+      "I publish videos about projects I am building, creative work, and ideas I want to document in more depth.",
+    href: "https://www.youtube.com/@andrewg6031",
+    label: "YouTube",
+    linkLabel: "Watch my YouTube channel",
+  },
+  {
+    description:
+      "I keep my professional experience, education, current work, and career updates together on LinkedIn.",
     href: "https://www.linkedin.com/in/andrew-gu-b32348372/",
     label: "LinkedIn",
+    linkLabel: "View my LinkedIn profile",
   },
-  { href: "https://competopia.ai", label: "Competopia" },
-  { href: "https://theklangers.com", label: "Klangers" },
-  { href: "mailto:klangersmedia@gmail.com", label: "Email" },
+  {
+    description:
+      "I work on Competopia, a platform centered on competitive gaming, community, and better ways to connect players.",
+    href: "https://competopia.ai",
+    label: "Competopia",
+    linkLabel: "Visit Competopia",
+  },
+  {
+    description:
+      "Klangers is where I collect creative projects, experiments, and work developed with the Klangers team.",
+    href: "https://theklangers.com",
+    label: "Klangers",
+    linkLabel: "Visit Klangers",
+  },
+  {
+    description:
+      "For collaborations, questions, photography inquiries, or anything else, email is the best way to reach me.",
+    href: "mailto:klangersmedia@gmail.com",
+    label: "Email",
+    linkLabel: "Email klangersmedia@gmail.com",
+  },
 ];
 
 type SharedNote = {
@@ -129,15 +162,19 @@ const Group = styled.div`
   padding: 0 14px;
 `;
 
-const Row = styled.a`
+const Row = styled.button`
   align-items: center;
+  background: transparent;
   color: #f5f5f7;
   display: flex;
+  font: inherit;
   gap: 12px;
   min-height: 55px;
   position: relative;
+  text-align: left;
   text-decoration: none;
   touch-action: manipulation;
+  width: 100%;
 
   &:not(:last-child)::after {
     background: #38383a;
@@ -310,6 +347,78 @@ const Toolbar = styled.footer`
   }
 `;
 
+const NoteView = styled.section`
+  background: #000;
+  color: #f5f5f7;
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  overflow-y: auto;
+  padding: max(14px, env(safe-area-inset-top)) 18px
+    max(28px, env(safe-area-inset-bottom));
+  position: fixed;
+  z-index: 8;
+
+  header {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin: 0 auto 28px;
+    max-width: 620px;
+    width: 100%;
+
+    button {
+      background: transparent;
+      color: #e0aa00;
+      font: inherit;
+      font-size: 16px;
+
+      &::before {
+        content: "‹";
+        font-size: 32px;
+        line-height: 0;
+        margin-right: 4px;
+        position: relative;
+        top: 2px;
+      }
+    }
+
+    span {
+      color: #8e8e93;
+      font-size: 12px;
+    }
+  }
+
+  article {
+    margin: 0 auto;
+    max-width: 620px;
+    width: 100%;
+
+    h2 {
+      font-size: 28px;
+      letter-spacing: -0.025em;
+      margin-bottom: 18px;
+    }
+
+    p {
+      color: #e5e5ea;
+      font-size: 16px;
+      line-height: 1.55;
+      margin-bottom: 26px;
+      user-select: text;
+    }
+
+    a {
+      border-bottom: 1px solid #8a6900;
+      color: #e0aa00;
+      display: inline-block;
+      font-size: 16px;
+      padding-bottom: 3px;
+      text-decoration: none;
+    }
+  }
+`;
+
 const Composer = styled.div`
   background: rgb(0 0 0 / 70%);
   display: grid;
@@ -404,6 +513,9 @@ const getSigningKey = (): string => {
 const NotesFolders = (): React.ReactElement => {
   const { connectedRelays, publish } = useNostr();
   const [composerOpen, setComposerOpen] = useState(false);
+  const [selectedFolder, setSelectedFolder] = useState<
+    (typeof folders)[number] | undefined
+  >();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
@@ -508,15 +620,14 @@ const NotesFolders = (): React.ReactElement => {
         <Section>
           <h2>iCloud</h2>
           <Group>
-            {folders.map(({ href, label }) => (
+            {folders.map((folder) => (
               <Row
-                key={label}
-                href={href}
-                rel={href.startsWith("mailto:") ? undefined : "noreferrer"}
-                target={href.startsWith("mailto:") ? undefined : "_blank"}
+                key={folder.label}
+                onClick={() => setSelectedFolder(folder)}
+                type="button"
               >
                 <FolderIcon />
-                <strong>{label}</strong>
+                <strong>{folder.label}</strong>
                 <small>1</small>
                 <span>›</span>
               </Row>
@@ -561,6 +672,36 @@ const NotesFolders = (): React.ReactElement => {
           □
         </button>
       </Toolbar>
+
+      {selectedFolder && (
+        <NoteView aria-label={`${selectedFolder.label} note`}>
+          <header>
+            <button onClick={() => setSelectedFolder(undefined)} type="button">
+              Folders
+            </button>
+            <span>Just now</span>
+          </header>
+          <article>
+            <h2>{selectedFolder.label}</h2>
+            <p>{selectedFolder.description}</p>
+            <a
+              href={selectedFolder.href}
+              rel={
+                selectedFolder.href.startsWith("mailto:")
+                  ? undefined
+                  : "noreferrer"
+              }
+              target={
+                selectedFolder.href.startsWith("mailto:")
+                  ? undefined
+                  : "_blank"
+              }
+            >
+              {selectedFolder.linkLabel}
+            </a>
+          </article>
+        </NoteView>
+      )}
 
       {composerOpen && (
         <Composer role="dialog" aria-label="Create a shared note" aria-modal>
