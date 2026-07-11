@@ -31,43 +31,49 @@ const folders = [
     description:
       "I share my photography, visual experiments, and moments from the projects and places I am exploring.",
     href: "https://www.instagram.com/klangersmedia/",
-    label: "Instagram",
+    label: "andrew's instagram",
     linkLabel: "Open @klangersmedia on Instagram",
+    service: "Instagram",
   },
   {
     description:
       "I publish videos about projects I am building, creative work, and ideas I want to document in more depth.",
     href: "https://www.youtube.com/@andrewg6031",
-    label: "YouTube",
+    label: "andrew's youtube",
     linkLabel: "Watch my YouTube channel",
+    service: "YouTube",
   },
   {
     description:
       "I keep my professional experience, education, current work, and career updates together on LinkedIn.",
     href: "https://www.linkedin.com/in/andrew-gu-b32348372/",
-    label: "LinkedIn",
+    label: "andrew's linkedin",
     linkLabel: "View my LinkedIn profile",
+    service: "LinkedIn",
   },
   {
     description:
       "I work on Competopia, a platform centered on competitive gaming, community, and better ways to connect players.",
     href: "https://competopia.ai",
-    label: "Competopia",
+    label: "competopia",
     linkLabel: "Visit Competopia",
+    service: undefined,
   },
   {
     description:
       "Klangers is where I collect creative projects, experiments, and work developed with the Klangers team.",
     href: "https://theklangers.com",
-    label: "Klangers",
+    label: "klangers",
     linkLabel: "Visit Klangers",
+    service: undefined,
   },
   {
     description:
       "For collaborations, questions, photography inquiries, or anything else, email is the best way to reach me.",
     href: "mailto:klangersmedia@gmail.com",
-    label: "Email",
+    label: "email",
     linkLabel: "Email klangersmedia@gmail.com",
+    service: undefined,
   },
 ];
 
@@ -148,8 +154,8 @@ const Header = styled.header`
 
   p {
     color: #f5f5f7;
-    font-size: 16px;
-    font-weight: 600;
+    font-size: 21px;
+    font-weight: 700;
     letter-spacing: -0.01em;
     margin-right: auto;
   }
@@ -896,10 +902,8 @@ const NotesFolders = (): React.ReactElement => {
                 onClick={() => setSelectedFolder(folder)}
                 type="button"
               >
-                {["Instagram", "YouTube", "LinkedIn"].includes(
-                  folder.label
-                ) ? (
-                  <ServiceIcon $service={folder.label} />
+                {folder.service ? (
+                  <ServiceIcon $service={folder.service} />
                 ) : (
                   <FolderIcon />
                 )}
