@@ -138,6 +138,14 @@ const Header = styled.header`
     letter-spacing: -0.035em;
     line-height: 1;
   }
+
+  p {
+    color: #e0aa00;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    margin-bottom: 7px;
+  }
 `;
 
 const Content = styled.div`
@@ -252,13 +260,14 @@ const SharedIcon = styled.span`
 
   &::after {
     background: #e0aa00;
-    border-radius: 50% 50% 42% 42%;
+    border-radius: 50%;
     content: "";
-    height: 10px;
-    left: 4px;
+    height: 11px;
+    left: 50%;
     position: absolute;
-    top: 6px;
-    width: 12px;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 11px;
   }
 `;
 
@@ -653,10 +662,11 @@ const NotesFolders = (): React.ReactElement => {
             onClick={() => setComposerOpen(true)}
             type="button"
           >
-            ▣
+            <ComposeGlyph />
           </button>
           <button type="button">Edit</button>
         </nav>
+        <p>Andrew Gu</p>
         <h1>Folders</h1>
       </Header>
 
