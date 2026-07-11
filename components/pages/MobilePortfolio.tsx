@@ -1,5 +1,6 @@
 import styled from "styled-components";
-import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   generatePrivateKey,
   getEventHash,
@@ -13,6 +14,12 @@ import {
   useNostr,
 } from "components/apps/Messenger/NostrContext";
 import { useNostrEvents } from "components/apps/Messenger/hooks";
+import {
+  getPhotoSource,
+  photos,
+  sections,
+  type SectionId,
+} from "pages/photography";
 
 const NOTE_LIFETIME_SECONDS = 24 * 60 * 60;
 const NOTE_TAG = "therealguster-live-note";
@@ -140,11 +147,11 @@ const Header = styled.header`
   }
 
   p {
-    color: #e0aa00;
-    font-size: 13px;
+    color: #f5f5f7;
+    font-size: 16px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    margin-bottom: 7px;
+    letter-spacing: -0.01em;
+    margin-right: auto;
   }
 `;
 
@@ -217,7 +224,7 @@ const Row = styled.button`
   }
 `;
 
-const StaticRow = styled(Row).attrs({ as: "div" })``;
+const StaticRow = styled(Row)``;
 
 const FolderIcon = styled.span`
   border: 2px solid #e0aa00;
@@ -236,6 +243,106 @@ const FolderIcon = styled.span`
     position: absolute;
     top: -6px;
     width: 10px;
+  }
+`;
+
+const ServiceIcon = styled.span<{ $service: string }>`
+  border: 2px solid #e0aa00;
+  color: #e0aa00;
+  flex: 0 0 25px;
+  height: 24px;
+  position: relative;
+  width: 25px;
+
+  ${({ $service }) =>
+    $service === "Instagram"
+      ? `
+        border-radius: 7px;
+
+        &::before {
+          border: 2px solid #e0aa00;
+          border-radius: 50%;
+          content: "";
+          height: 8px;
+          left: 50%;
+          position: absolute;
+          top: 50%;
+          transform: translate(-50%, -50%);
+          width: 8px;
+        }
+
+        &::after {
+          background: #e0aa00;
+          border-radius: 50%;
+          content: "";
+          height: 3px;
+          position: absolute;
+          right: 4px;
+          top: 4px;
+          width: 3px;
+        }
+      `
+      : ""}
+
+  ${({ $service }) =>
+    $service === "YouTube"
+      ? `
+        border-radius: 6px;
+
+        &::after {
+          border-bottom: 5px solid transparent;
+          border-left: 8px solid #e0aa00;
+          border-top: 5px solid transparent;
+          content: "";
+          left: 9px;
+          position: absolute;
+          top: 5px;
+        }
+      `
+      : ""}
+
+  ${({ $service }) =>
+    $service === "LinkedIn"
+      ? `
+        border: 0;
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 24px;
+
+        &::after {
+          content: "in";
+        }
+      `
+      : ""}
+`;
+
+const PhotoIcon = styled.span`
+  border: 2px solid #e0aa00;
+  border-radius: 3px;
+  flex: 0 0 25px;
+  height: 21px;
+  position: relative;
+  width: 27px;
+
+  &::before {
+    border: 2px solid #e0aa00;
+    border-radius: 50%;
+    content: "";
+    height: 7px;
+    left: 4px;
+    position: absolute;
+    top: 4px;
+    width: 7px;
+  }
+
+  &::after {
+    border-bottom: 7px solid #e0aa00;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    bottom: 2px;
+    content: "";
+    position: absolute;
+    right: 2px;
   }
 `;
 
@@ -452,6 +559,55 @@ const NoteView = styled.section`
   }
 `;
 
+const PhotographyFolders = styled(NoteView)`
+  z-index: 8;
+
+  h1 {
+    font-size: 34px;
+    letter-spacing: -0.035em;
+    margin: 0 auto 20px;
+    max-width: 620px;
+    width: 100%;
+  }
+`;
+
+const GalleryView = styled(NoteView)`
+  z-index: 9;
+
+  article {
+    > a {
+      margin-bottom: 24px;
+    }
+  }
+`;
+
+const PhotoGrid = styled.div`
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-bottom: 30px;
+
+  figure {
+    min-width: 0;
+
+    img {
+      background: #1c1c1e;
+      border-radius: 8px;
+      display: block;
+      height: 150px;
+      object-fit: cover;
+      width: 100%;
+    }
+
+    figcaption {
+      color: #c7c7cc;
+      font-size: 12px;
+      line-height: 1.25;
+      margin-top: 6px;
+    }
+  }
+`;
+
 const Composer = styled.div`
   background: #1c1c1e;
   inset: 0;
@@ -577,12 +733,17 @@ const getSigningKey = (): string => {
 const NotesFolders = (): React.ReactElement => {
   const { connectedRelays, publish } = useNostr();
   const [composerOpen, setComposerOpen] = useState(false);
+  const [photographyOpen, setPhotographyOpen] = useState(false);
+  const [selectedPhotoSection, setSelectedPhotoSection] = useState<
+    SectionId | undefined
+  >();
   const [selectedFolder, setSelectedFolder] = useState<
     (typeof folders)[number] | undefined
   >();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  const sharedNotesRef = useRef<HTMLElement | null>(null);
   const filter = useMemo(
     () => [
       {
@@ -606,6 +767,16 @@ const NotesFolders = (): React.ReactElement => {
         .sort((a, b) => b.createdAt - a.createdAt),
     [events, now]
   );
+  const activePhotoSection = useMemo(
+    () => sections.find(({ id }) => id === selectedPhotoSection),
+    [selectedPhotoSection]
+  );
+  const activePhotos = useMemo(
+    () => photos.filter(({ section }) => section === selectedPhotoSection),
+    [selectedPhotoSection]
+  );
+  const showSharedNotes = (): void =>
+    sharedNotesRef.current?.scrollIntoView({ behavior: "smooth" });
 
   useEffect(() => {
     const interval = window.setInterval(
@@ -657,6 +828,7 @@ const NotesFolders = (): React.ReactElement => {
     <MobilePage aria-label="Andrew Gu mobile portfolio">
       <Header>
         <nav aria-label="Folder actions">
+          <p>Andrew Gu</p>
           <button
             aria-label="Create shared note"
             onClick={() => setComposerOpen(true)}
@@ -666,20 +838,19 @@ const NotesFolders = (): React.ReactElement => {
           </button>
           <button type="button">Edit</button>
         </nav>
-        <p>Andrew Gu</p>
         <h1>Folders</h1>
       </Header>
 
       <Content>
         <Section aria-label="Pinned folders">
           <Group>
-            <StaticRow>
+            <StaticRow onClick={showSharedNotes} type="button">
               <QuickIcon>⌁</QuickIcon>
               <strong>Quick Notes</strong>
               <small>{notes.length}</small>
               <span>›</span>
             </StaticRow>
-            <StaticRow>
+            <StaticRow onClick={showSharedNotes} type="button">
               <SharedIcon />
               <strong>Shared</strong>
               <small>{notes.length}</small>
@@ -697,7 +868,13 @@ const NotesFolders = (): React.ReactElement => {
                 onClick={() => setSelectedFolder(folder)}
                 type="button"
               >
-                <FolderIcon />
+                {["Instagram", "YouTube", "LinkedIn"].includes(
+                  folder.label
+                ) ? (
+                  <ServiceIcon $service={folder.label} />
+                ) : (
+                  <FolderIcon />
+                )}
                 <strong>{folder.label}</strong>
                 <small>1</small>
                 <span>›</span>
@@ -707,6 +884,18 @@ const NotesFolders = (): React.ReactElement => {
         </Section>
 
         <Section>
+          <h2>Photography</h2>
+          <Group>
+            <Row onClick={() => setPhotographyOpen(true)} type="button">
+              <PhotoIcon />
+              <strong>therealguster.com/photography</strong>
+              <small>{photos.length}</small>
+              <span>›</span>
+            </Row>
+          </Group>
+        </Section>
+
+        <Section ref={sharedNotesRef}>
           <h2>Shared Notes · 24h</h2>
           <LiveNotes>
             {notes.length === 0 ? (
@@ -743,6 +932,77 @@ const NotesFolders = (): React.ReactElement => {
           <ComposeGlyph />
         </button>
       </Toolbar>
+
+      {photographyOpen && (
+        <PhotographyFolders aria-label="Photography folders">
+          <header>
+            <button onClick={() => setPhotographyOpen(false)} type="button">
+              Folders
+            </button>
+            <span>{photos.length} Photos</span>
+          </header>
+          <h1>Photography</h1>
+          <Content>
+            <Group>
+              {sections.map(({ id, title: sectionTitle }) => (
+                <Row
+                  key={id}
+                  onClick={() => setSelectedPhotoSection(id)}
+                  type="button"
+                >
+                  <FolderIcon />
+                  <strong>{sectionTitle}</strong>
+                  <small>
+                    {photos.filter(({ section }) => section === id).length}
+                  </small>
+                  <span>›</span>
+                </Row>
+              ))}
+            </Group>
+          </Content>
+        </PhotographyFolders>
+      )}
+
+      {activePhotoSection && (
+        <GalleryView aria-label={`${activePhotoSection.title} photo note`}>
+          <header>
+            <button
+              onClick={() => setSelectedPhotoSection(undefined)}
+              type="button"
+            >
+              Photography
+            </button>
+            <span>{activePhotos.length} Photos</span>
+          </header>
+          <article>
+            <h2>{activePhotoSection.title}</h2>
+            <p>{activePhotoSection.description}</p>
+            <a
+              href={`https://therealguster.com/photography#${activePhotoSection.id}`}
+              rel="noreferrer"
+              target="_blank"
+            >
+              Open on the photography website
+            </a>
+            <PhotoGrid>
+              {activePhotos.map(
+                ({ filename, height, title: photoTitle, width }) => (
+                  <figure key={filename}>
+                    <Image
+                      alt={photoTitle}
+                      height={height}
+                      sizes="50vw"
+                      src={getPhotoSource(filename)}
+                      width={width}
+                    />
+                    <figcaption>{photoTitle}</figcaption>
+                  </figure>
+                )
+              )}
+            </PhotoGrid>
+          </article>
+        </GalleryView>
+      )}
 
       {selectedFolder && (
         <NoteView aria-label={`${selectedFolder.label} note`}>

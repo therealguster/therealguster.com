@@ -3,7 +3,7 @@ import Link from "next/link";
 import { type ReactElement, useEffect, useState } from "react";
 import styled, { createGlobalStyle } from "styled-components";
 
-type SectionId =
+export type SectionId =
   | "ai"
   | "cars"
   | "macro"
@@ -12,7 +12,7 @@ type SectionId =
   | "nature"
   | "product";
 
-type Photo = {
+export type Photo = {
   alt: string;
   camera: string;
   filename: string;
@@ -22,7 +22,7 @@ type Photo = {
   width: number;
 };
 
-type Section = {
+export type Section = {
   description: string;
   id: SectionId;
   title: string;
@@ -35,7 +35,7 @@ const cover = {
   width: 2048,
 };
 
-const sections: Section[] = [
+export const sections: Section[] = [
   {
     description:
       "Night corners, crossings, storefronts, and the frames where the city does most of the work.",
@@ -80,7 +80,7 @@ const sections: Section[] = [
   },
 ];
 
-const photos: Photo[] = [
+export const photos: Photo[] = [
   {
     alt: "People crossing a bright city street in daylight",
     camera: "Sony ILCE-7M5",
@@ -506,7 +506,7 @@ const photos: Photo[] = [
   },
 ];
 
-const getPhotoSource = (filename: string): string =>
+export const getPhotoSource = (filename: string): string =>
   `/photography/gallery/${encodeURIComponent(filename)}`;
 
 const PhotographyRouteReset = createGlobalStyle`
