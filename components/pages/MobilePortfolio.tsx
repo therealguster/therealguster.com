@@ -35,25 +35,8 @@ const links = [
 ];
 
 const MobilePage = styled.main`
-  background-color: #03070d;
-  background-image: repeating-linear-gradient(
-      90deg,
-      rgb(65 220 255 / 5%) 0,
-      rgb(65 220 255 / 5%) 1px,
-      transparent 1px,
-      transparent 28px
-    ),
-    repeating-linear-gradient(
-      0deg,
-      rgb(65 220 255 / 4%) 0,
-      rgb(65 220 255 / 4%) 1px,
-      transparent 1px,
-      transparent 28px
-    ),
-    linear-gradient(rgb(2 8 17 / 60%), rgb(1 5 12 / 90%)),
-    url("/System/Wallpapers/mobile-portfolio.png");
-  background-position: center;
-  background-size: auto, auto, cover, cover;
+  background: linear-gradient(rgb(7 10 14 / 52%), rgb(7 10 14 / 82%)),
+    url("/System/Wallpapers/mobile-portfolio.png") center / cover no-repeat;
   color: #fff;
   display: none;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI",
@@ -76,21 +59,9 @@ const Intro = styled.header`
   text-align: center;
 
   h1 {
-    color: #f4fbff;
     font-size: clamp(34px, 10vw, 46px);
-    font-weight: 750;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
     line-height: 1;
-    text-shadow: 0 0 22px rgb(42 199 255 / 45%);
-
-    &::after {
-      background: linear-gradient(90deg, transparent, #39d9ff, transparent);
-      content: "";
-      display: block;
-      height: 1px;
-      margin: 16px auto 0;
-      width: min(190px, 52vw);
-    }
   }
 `;
 
@@ -105,18 +76,8 @@ const Links = styled.nav`
   a {
     align-items: center;
     background: #000;
-    border: 1px solid rgb(67 210 255 / 48%);
-    border-radius: 4px;
-    box-shadow: inset 0 0 24px rgb(18 87 132 / 14%),
-      0 8px 28px rgb(0 0 0 / 42%);
-    clip-path: polygon(
-      0 10px,
-      10px 0,
-      100% 0,
-      100% calc(100% - 10px),
-      calc(100% - 10px) 100%,
-      0 100%
-    );
+    border: 1px solid rgb(255 255 255 / 15%);
+    border-radius: 20px;
     color: #fff;
     display: flex;
     flex-direction: column;
@@ -124,20 +85,13 @@ const Links = styled.nav`
     font-weight: 700;
     gap: 12px;
     justify-content: center;
-    letter-spacing: 0.08em;
     min-height: 142px;
     padding: 20px 12px;
     text-decoration: none;
-    text-transform: uppercase;
     touch-action: manipulation;
-    transition: border-color 140ms ease, box-shadow 140ms ease,
-      transform 140ms ease;
 
     &:active {
-      background: #000;
-      border-color: #7ee9ff;
-      box-shadow: inset 0 0 30px rgb(31 163 229 / 28%),
-        0 0 20px rgb(22 186 255 / 32%);
+      background: #151515;
       transform: scale(0.98);
     }
   }
