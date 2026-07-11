@@ -337,13 +337,37 @@ const Toolbar = styled.footer`
   }
 
   button {
+    align-items: center;
     background: #1c1c1e;
     border: 1px solid #2c2c2e;
     border-radius: 50%;
     color: #e0aa00;
-    font-size: 23px;
+    display: flex;
     height: 46px;
+    justify-content: center;
     width: 46px;
+  }
+`;
+
+const ComposeGlyph = styled.span`
+  border: 2px solid #ffd43b;
+  border-radius: 3px;
+  display: block;
+  height: 21px;
+  position: relative;
+  width: 22px;
+
+  &::before {
+    background: #ffd43b;
+    border: 2px solid #1c1c1e;
+    border-radius: 2px;
+    content: "";
+    height: 5px;
+    position: absolute;
+    right: -5px;
+    top: -4px;
+    transform: rotate(-45deg);
+    width: 18px;
   }
 `;
 
@@ -420,81 +444,112 @@ const NoteView = styled.section`
 `;
 
 const Composer = styled.div`
-  background: rgb(0 0 0 / 70%);
-  display: grid;
+  background: #1c1c1e;
   inset: 0;
-  padding: max(22px, env(safe-area-inset-top)) 16px
-    max(22px, env(safe-area-inset-bottom));
-  place-items: center;
+  padding: max(14px, env(safe-area-inset-top)) 14px
+    max(20px, env(safe-area-inset-bottom));
   position: fixed;
   z-index: 10;
 
   form {
-    background: #1c1c1e;
-    border-radius: 18px;
-    max-width: 420px;
-    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin: 0 auto;
+    max-width: 720px;
     width: 100%;
   }
 
   header {
     align-items: center;
     display: flex;
+    gap: 10px;
     justify-content: space-between;
-    margin-bottom: 16px;
+    margin-bottom: 26px;
 
-    h2 {
-      font-size: 20px;
+    button,
+    div {
+      align-items: center;
+      background: #252527;
+      border: 1px solid #3a3a3c;
+      border-radius: 999px;
+      color: #e5e5ea;
+      display: flex;
+      height: 42px;
+      justify-content: center;
     }
 
     button {
-      background: transparent;
-      color: #e0aa00;
-      font: inherit;
+      flex: 0 0 42px;
+
+      &:disabled {
+        opacity: 45%;
+      }
     }
+
+    div {
+      font-size: 18px;
+      gap: 18px;
+      padding: 0 16px;
+
+      &:nth-of-type(2) {
+        gap: 14px;
+      }
+    }
+
+    .format-tools {
+      flex: 1;
+      max-width: 230px;
+    }
+
+    .action-tools {
+      flex: 0 1 auto;
+
+      button {
+        background: transparent;
+        border: 0;
+        flex-basis: auto;
+        font-size: 18px;
+        height: auto;
+        min-width: 28px;
+      }
+    }
+  }
+
+  time {
+    color: #8e8e93;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    text-align: center;
   }
 
   input,
   textarea {
-    background: #2c2c2e;
-    border-radius: 9px;
+    background: transparent;
+    caret-color: #ffd43b;
     color: #fff;
     display: block;
     font: inherit;
-    margin-bottom: 10px;
-    padding: 11px;
+    padding: 0 22px;
     width: 100%;
+
+    &::placeholder {
+      color: #636366;
+    }
+  }
+
+  input {
+    font-size: 23px;
+    font-weight: 650;
+    margin-bottom: 10px;
   }
 
   textarea {
-    min-height: 130px;
+    flex: 1;
+    font-size: 17px;
+    line-height: 1.5;
     resize: none;
-  }
-
-  footer {
-    align-items: center;
-    display: flex;
-    justify-content: space-between;
-    margin-top: 12px;
-
-    small {
-      color: #8e8e93;
-      font-size: 11px;
-      max-width: 190px;
-    }
-
-    button {
-      background: #e0aa00;
-      border-radius: 9px;
-      color: #000;
-      font: inherit;
-      font-weight: 650;
-      padding: 9px 16px;
-    }
-
-    button:disabled {
-      opacity: 40%;
-    }
   }
 `;
 
@@ -557,6 +612,12 @@ const NotesFolders = (): React.ReactElement => {
 
     const cleanTitle = title.trim();
     const cleanBody = body.trim();
+
+    if (!cleanTitle && !cleanBody) {
+      setComposerOpen(false);
+
+      return;
+    }
 
     if (!cleanTitle || !cleanBody || connectedRelays.length === 0) return;
 
@@ -669,7 +730,7 @@ const NotesFolders = (): React.ReactElement => {
           onClick={() => setComposerOpen(true)}
           type="button"
         >
-          □
+          <ComposeGlyph />
         </button>
       </Toolbar>
 
@@ -707,38 +768,49 @@ const NotesFolders = (): React.ReactElement => {
         <Composer role="dialog" aria-label="Create a shared note" aria-modal>
           <form onSubmit={submitNote}>
             <header>
-              <h2>New Shared Note</h2>
-              <button onClick={() => setComposerOpen(false)} type="button">
-                Cancel
+              <button
+                aria-label="Save shared note"
+                disabled={connectedRelays.length === 0}
+                type="submit"
+              >
+                <ComposeGlyph />
               </button>
+              <div className="format-tools" aria-label="Formatting tools">
+                <span>Aa</span>
+                <span>☷</span>
+                <span>▦</span>
+                <span>⌕</span>
+              </div>
+              <div className="action-tools">
+                <span aria-label="Share">⇧</span>
+                <button
+                  aria-label="Close note editor"
+                  onClick={() => setComposerOpen(false)}
+                  type="button"
+                >
+                  •••
+                </button>
+              </div>
             </header>
+            <time dateTime={new Date(now * 1000).toISOString()}>
+              {new Intl.DateTimeFormat(undefined, {
+                dateStyle: "medium",
+                timeStyle: "short",
+              }).format(new Date(now * 1000))}
+            </time>
             <input
+              autoFocus
               maxLength={60}
               onChange={({ target }) => setTitle(target.value)}
               placeholder="Title"
-              required
               value={title}
             />
             <textarea
               maxLength={500}
               onChange={({ target }) => setBody(target.value)}
               placeholder="Write a note…"
-              required
               value={body}
             />
-            <footer>
-              <small>Public to everyone. Hidden automatically after 24 hours.</small>
-              <button
-                disabled={
-                  !title.trim() ||
-                  !body.trim() ||
-                  connectedRelays.length === 0
-                }
-                type="submit"
-              >
-                Add
-              </button>
-            </footer>
           </form>
         </Composer>
       )}
