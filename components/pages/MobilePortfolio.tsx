@@ -22,6 +22,16 @@ const links = [
     icon: "/System/Icons/theklangers.png",
     label: "Klangers",
   },
+  {
+    href: "https://www.instagram.com/klangersmedia/",
+    icon: "/System/Icons/instagram-mobile.png",
+    label: "Instagram",
+  },
+  {
+    href: "mailto:klangersmedia@gmail.com",
+    icon: "/System/Icons/email-mobile.png",
+    label: "Email",
+  },
 ];
 
 const MobilePage = styled.main`
@@ -48,15 +58,6 @@ const Intro = styled.header`
   margin: auto 0 34px;
   text-align: center;
 
-  p {
-    color: rgb(255 255 255 / 72%);
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    margin-bottom: 10px;
-    text-transform: uppercase;
-  }
-
   h1 {
     font-size: clamp(34px, 10vw, 46px);
     letter-spacing: -0.04em;
@@ -74,8 +75,7 @@ const Links = styled.nav`
 
   a {
     align-items: center;
-    backdrop-filter: blur(18px);
-    background: rgb(13 18 24 / 78%);
+    background: #000;
     border: 1px solid rgb(255 255 255 / 15%);
     border-radius: 20px;
     color: #fff;
@@ -91,7 +91,7 @@ const Links = styled.nav`
     touch-action: manipulation;
 
     &:active {
-      background: rgb(35 45 57 / 90%);
+      background: #151515;
       transform: scale(0.98);
     }
   }
@@ -106,12 +106,16 @@ const Links = styled.nav`
 const MobilePortfolio = (): React.ReactElement => (
   <MobilePage aria-label="Andrew Gu mobile portfolio">
     <Intro>
-      <p>Portfolio</p>
       <h1>Andrew Gu</h1>
     </Intro>
     <Links aria-label="Portfolio links">
       {links.map(({ href, icon, label }) => (
-        <a key={label} href={href} rel="noreferrer" target="_blank">
+        <a
+          key={label}
+          href={href}
+          rel={href.startsWith("mailto:") ? undefined : "noreferrer"}
+          target={href.startsWith("mailto:") ? undefined : "_blank"}
+        >
           <Image alt="" height={52} src={icon} width={52} />
           <span>{label}</span>
         </a>
