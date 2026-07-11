@@ -294,9 +294,10 @@ const ServiceIcon = styled.span<{ $service: string }>`
           border-left: 8px solid #e0aa00;
           border-top: 5px solid transparent;
           content: "";
-          left: 9px;
+          left: 50%;
           position: absolute;
-          top: 5px;
+          top: 50%;
+          transform: translate(-35%, -50%);
         }
       `
       : ""}
