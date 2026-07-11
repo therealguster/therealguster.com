@@ -1,258 +1,284 @@
 import styled from "styled-components";
-import Image from "next/image";
 
-const links = [
+const folders = [
+  { href: "https://www.instagram.com/klangersmedia/", label: "Instagram" },
+  { href: "https://www.youtube.com/@andrewg6031", label: "YouTube" },
   {
-    detail: "Professional profile and experience",
     href: "https://www.linkedin.com/in/andrew-gu-b32348372/",
-    icon: "/System/Icons/linkedin.png",
     label: "LinkedIn",
   },
-  {
-    detail: "Videos, projects, and channel updates",
-    href: "https://www.youtube.com/@andrewg6031",
-    icon: "/System/Icons/youtube.png",
-    label: "YouTube",
-  },
-  {
-    detail: "Competitive gaming and community",
-    href: "https://competopia.ai",
-    icon: "/System/Icons/competopia-mobile.png",
-    label: "Competopia",
-  },
-  {
-    detail: "Creative work and Klangers projects",
-    href: "https://theklangers.com",
-    icon: "/System/Icons/theklangers.png",
-    label: "Klangers",
-  },
-  {
-    detail: "Photography by @klangersmedia",
-    href: "https://www.instagram.com/klangersmedia/",
-    icon: "/System/Icons/instagram-mobile.png",
-    label: "Instagram",
-  },
-  {
-    detail: "klangersmedia@gmail.com",
-    href: "mailto:klangersmedia@gmail.com",
-    icon: "/System/Icons/email-mobile.png",
-    label: "Email",
-  },
+  { href: "https://competopia.ai", label: "Competopia" },
+  { href: "https://theklangers.com", label: "Klangers" },
+  { href: "mailto:klangersmedia@gmail.com", label: "Email" },
 ];
 
 const MobilePage = styled.main`
-  background: #f2f2f7;
-  color: #111;
+  background: #000;
+  color: #f5f5f7;
   display: none;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
     sans-serif;
   inset: 0;
   min-height: 100dvh;
   overflow-y: auto;
-  padding: max(12px, env(safe-area-inset-top)) 16px
-    calc(82px + env(safe-area-inset-bottom));
+  padding: max(18px, env(safe-area-inset-top)) 20px
+    calc(94px + env(safe-area-inset-bottom));
   position: fixed;
 
   @media (width <= 760px) {
-    display: flex;
-    flex-direction: column;
+    display: block;
   }
 `;
 
-const Navigation = styled.header`
-  margin: 0 auto;
+const Header = styled.header`
+  margin: 0 auto 24px;
   max-width: 620px;
-  width: 100%;
 
   nav {
-    align-items: center;
-    color: #c99100;
     display: flex;
-    font-size: 17px;
-    height: 44px;
-    justify-content: space-between;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-bottom: 32px;
+  }
 
-    span:first-child {
-      font-weight: 500;
+  button {
+    align-items: center;
+    background: #1c1c1e;
+    border-radius: 999px;
+    color: #f5f5f7;
+    display: flex;
+    font: inherit;
+    height: 48px;
+    justify-content: center;
+    padding: 0 19px;
+  }
 
-      &::before {
-        content: "‹";
-        font-size: 35px;
-        font-weight: 300;
-        line-height: 0;
-        margin-right: 4px;
-        position: relative;
-        top: 2px;
-      }
-    }
-
-    span:last-child {
-      background: rgb(118 118 128 / 12%);
-      border-radius: 999px;
-      color: #a97900;
-      font-size: 20px;
-      height: 32px;
-      line-height: 24px;
-      text-align: center;
-      width: 32px;
-    }
+  button:first-child {
+    font-size: 25px;
+    padding: 0;
+    width: 48px;
   }
 
   h1 {
-    font-size: 34px;
+    font-size: 38px;
     letter-spacing: -0.035em;
     line-height: 1;
-    margin: 8px 0 18px;
   }
 `;
 
-const Search = styled.div`
-  align-items: center;
-  background: rgb(118 118 128 / 12%);
-  border-radius: 10px;
-  color: #737377;
-  display: flex;
-  font-size: 16px;
-  gap: 7px;
-  height: 36px;
-  margin-bottom: 22px;
-  padding: 0 11px;
-
-  &::before {
-    content: "⌕";
-    font-size: 23px;
-    line-height: 1;
-    transform: rotate(-20deg);
-  }
-`;
-
-const Links = styled.nav`
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 3%);
+const Content = styled.div`
   margin: 0 auto;
   max-width: 620px;
+`;
+
+const Section = styled.section`
+  margin-bottom: 34px;
+
+  h2 {
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    margin: 0 0 13px;
+  }
+`;
+
+const Group = styled.div`
+  background: #1c1c1e;
+  border-radius: 22px;
   overflow: hidden;
-  width: 100%;
+  padding: 0 16px;
+`;
 
-  a {
-    align-items: center;
-    color: #111;
-    display: flex;
-    gap: 13px;
-    min-height: 76px;
-    padding: 10px 14px;
-    position: relative;
-    text-decoration: none;
-    touch-action: manipulation;
+const Row = styled.a`
+  align-items: center;
+  color: #f5f5f7;
+  display: flex;
+  gap: 14px;
+  min-height: 68px;
+  position: relative;
+  text-decoration: none;
+  touch-action: manipulation;
 
-    &:not(:last-child)::after {
-      background: #dedede;
-      bottom: 0;
-      content: "";
-      height: 1px;
-      left: 70px;
-      position: absolute;
-      right: 0;
-    }
-
-    &::before {
-      color: #b0b0b5;
-      content: "›";
-      font-size: 30px;
-      font-weight: 300;
-      order: 3;
-    }
-
-    &:active {
-      background: #e9e9ee;
-    }
+  &:not(:last-child)::after {
+    background: #38383a;
+    bottom: 0;
+    content: "";
+    height: 1px;
+    left: 48px;
+    position: absolute;
+    right: 0;
   }
 
-  img {
-    border-radius: 9px;
-    height: 44px;
-    object-fit: contain;
-    width: 44px;
+  &:active {
+    opacity: 60%;
   }
 
-  div {
+  strong {
     flex: 1;
-    min-width: 0;
+    font-size: 17px;
+    font-weight: 450;
+  }
 
-    strong {
-      display: block;
-      font-size: 16px;
-      font-weight: 650;
-      line-height: 1.25;
-    }
+  small {
+    color: #8e8e93;
+    font-size: 17px;
+  }
 
-    span {
-      color: #77777c;
-      display: block;
-      font-size: 14px;
-      line-height: 1.25;
-      margin-top: 3px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+  > span:last-child {
+    color: #636366;
+    font-size: 29px;
+    font-weight: 300;
+    line-height: 1;
+  }
+`;
+
+const StaticRow = styled(Row).attrs({ as: "div" })``;
+
+const FolderIcon = styled.span`
+  border: 2px solid #e0aa00;
+  border-radius: 3px;
+  height: 19px;
+  position: relative;
+  width: 29px;
+
+  &::before {
+    border: 2px solid #e0aa00;
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+    content: "";
+    height: 5px;
+    left: 1px;
+    position: absolute;
+    top: -7px;
+    width: 12px;
+  }
+`;
+
+const QuickIcon = styled.span`
+  border: 2px solid #e0aa00;
+  border-radius: 4px;
+  color: #e0aa00;
+  font-size: 16px;
+  font-style: italic;
+  height: 28px;
+  line-height: 22px;
+  text-align: center;
+  width: 30px;
+`;
+
+const SharedIcon = styled.span`
+  border: 2px solid #e0aa00;
+  border-radius: 50%;
+  height: 28px;
+  position: relative;
+  width: 28px;
+
+  &::after {
+    background: #e0aa00;
+    border-radius: 50% 50% 42% 42%;
+    content: "";
+    height: 12px;
+    left: 5px;
+    position: absolute;
+    top: 7px;
+    width: 14px;
   }
 `;
 
 const Toolbar = styled.footer`
   align-items: center;
-  backdrop-filter: blur(18px);
-  background: rgb(248 248 250 / 88%);
-  border-top: 1px solid rgb(0 0 0 / 8%);
-  bottom: 0;
-  color: #777;
+  bottom: calc(12px + env(safe-area-inset-bottom));
   display: flex;
-  font-size: 12px;
-  height: calc(54px + env(safe-area-inset-bottom));
-  justify-content: center;
-  left: 0;
-  padding-bottom: env(safe-area-inset-bottom);
+  gap: 14px;
+  left: 20px;
   position: fixed;
-  right: 0;
+  right: 20px;
 
-  span:last-child {
-    color: #c99100;
+  div {
+    align-items: center;
+    background: #1c1c1e;
+    border: 1px solid #2c2c2e;
+    border-radius: 999px;
+    color: #8e8e93;
+    display: flex;
+    flex: 1;
+    font-size: 17px;
+    gap: 10px;
+    height: 52px;
+    padding: 0 18px;
+  }
+
+  div::before {
+    content: "⌕";
     font-size: 27px;
-    position: absolute;
-    right: 22px;
+    transform: rotate(-20deg);
+  }
+
+  button {
+    background: #1c1c1e;
+    border: 1px solid #2c2c2e;
+    border-radius: 50%;
+    color: #f5f5f7;
+    font-size: 24px;
+    height: 52px;
+    width: 52px;
   }
 `;
 
 const MobilePortfolio = (): React.ReactElement => (
   <MobilePage aria-label="Andrew Gu mobile portfolio">
-    <Navigation>
-      <nav aria-label="Notes navigation">
-        <span>Folders</span>
-        <span aria-label="More options">•••</span>
+    <Header>
+      <nav aria-label="Folder actions">
+        <button aria-label="New folder" type="button">
+          ▣
+        </button>
+        <button type="button">Edit</button>
       </nav>
-      <h1>Andrew Gu</h1>
-      <Search aria-label="Search portfolio">Search</Search>
-    </Navigation>
-    <Links aria-label="Portfolio links">
-      {links.map(({ detail, href, icon, label }) => (
-        <a
-          key={label}
-          href={href}
-          rel={href.startsWith("mailto:") ? undefined : "noreferrer"}
-          target={href.startsWith("mailto:") ? undefined : "_blank"}
-        >
-          <Image alt="" height={44} src={icon} width={44} />
-          <div>
-            <strong>{label}</strong>
-            <span>{detail}</span>
-          </div>
-        </a>
-      ))}
-    </Links>
+      <h1>Folders</h1>
+    </Header>
+
+    <Content>
+      <Section aria-label="Pinned folders">
+        <Group>
+          <StaticRow>
+            <QuickIcon>⌁</QuickIcon>
+            <strong>Quick Notes</strong>
+            <small>6</small>
+            <span>›</span>
+          </StaticRow>
+          <StaticRow>
+            <SharedIcon />
+            <strong>Shared</strong>
+            <small>0</small>
+            <span>›</span>
+          </StaticRow>
+        </Group>
+      </Section>
+
+      <Section>
+        <h2>iCloud</h2>
+        <Group>
+          {folders.map(({ href, label }) => (
+            <Row
+              key={label}
+              href={href}
+              rel={href.startsWith("mailto:") ? undefined : "noreferrer"}
+              target={href.startsWith("mailto:") ? undefined : "_blank"}
+            >
+              <FolderIcon />
+              <strong>{label}</strong>
+              <small>1</small>
+              <span>›</span>
+            </Row>
+          ))}
+        </Group>
+      </Section>
+    </Content>
+
     <Toolbar>
-      <span>{links.length} Notes</span>
-      <span aria-label="New note">□</span>
+      <div>Search</div>
+      <button aria-label="New note" type="button">
+        □
+      </button>
     </Toolbar>
   </MobilePage>
 );
