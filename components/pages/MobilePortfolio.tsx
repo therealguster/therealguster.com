@@ -1,4 +1,23 @@
 import styled from "styled-components";
+import { useEffect, useMemo, useState } from "react";
+import {
+  generatePrivateKey,
+  getEventHash,
+  getPublicKey,
+  getSignature,
+  type Event as NostrEvent,
+} from "nostr-tools";
+import { BASE_RW_RELAYS } from "components/apps/Messenger/constants";
+import {
+  NostrProvider,
+  useNostr,
+} from "components/apps/Messenger/NostrContext";
+import { useNostrEvents } from "components/apps/Messenger/hooks";
+
+const NOTE_LIFETIME_SECONDS = 24 * 60 * 60;
+const NOTE_TAG = "therealguster-live-note";
+const NOTE_KIND = 1;
+const PRIVATE_KEY_STORAGE = "therealguster_note_key";
 
 const folders = [
   { href: "https://www.instagram.com/klangersmedia/", label: "Instagram" },
@@ -12,33 +31,55 @@ const folders = [
   { href: "mailto:klangersmedia@gmail.com", label: "Email" },
 ];
 
+type SharedNote = {
+  body: string;
+  createdAt: number;
+  id: string;
+  title: string;
+};
+
+const parseNote = (event: NostrEvent): SharedNote | undefined => {
+  try {
+    const { body, title } = JSON.parse(event.content) as {
+      body?: unknown;
+      title?: unknown;
+    };
+
+    if (typeof title !== "string" || typeof body !== "string") return;
+
+    return {
+      body: body.slice(0, 500),
+      createdAt: event.created_at,
+      id: event.id,
+      title: title.slice(0, 60),
+    };
+  } catch {
+    return undefined;
+  }
+};
+
 const MobilePage = styled.main`
   background: #000;
   color: #f5f5f7;
-  display: none;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
     sans-serif;
   inset: 0;
   min-height: 100dvh;
   overflow-y: auto;
-  padding: max(18px, env(safe-area-inset-top)) 20px
-    calc(94px + env(safe-area-inset-bottom));
+  padding: max(12px, env(safe-area-inset-top)) 16px
+    calc(78px + env(safe-area-inset-bottom));
   position: fixed;
-
-  @media (width <= 760px) {
-    display: block;
-  }
 `;
 
 const Header = styled.header`
-  margin: 0 auto 24px;
+  margin: 0 auto 18px;
   max-width: 620px;
 
   nav {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     justify-content: flex-end;
-    margin-bottom: 32px;
+    margin-bottom: 20px;
   }
 
   button {
@@ -48,19 +89,19 @@ const Header = styled.header`
     color: #f5f5f7;
     display: flex;
     font: inherit;
-    height: 48px;
+    height: 40px;
     justify-content: center;
-    padding: 0 19px;
+    padding: 0 16px;
   }
 
   button:first-child {
-    font-size: 25px;
+    font-size: 21px;
     padding: 0;
-    width: 48px;
+    width: 40px;
   }
 
   h1 {
-    font-size: 38px;
+    font-size: 34px;
     letter-spacing: -0.035em;
     line-height: 1;
   }
@@ -72,28 +113,28 @@ const Content = styled.div`
 `;
 
 const Section = styled.section`
-  margin-bottom: 34px;
+  margin-bottom: 25px;
 
   h2 {
-    font-size: 24px;
+    font-size: 21px;
     letter-spacing: -0.02em;
-    margin: 0 0 13px;
+    margin: 0 0 10px;
   }
 `;
 
 const Group = styled.div`
   background: #1c1c1e;
-  border-radius: 22px;
+  border-radius: 17px;
   overflow: hidden;
-  padding: 0 16px;
+  padding: 0 14px;
 `;
 
 const Row = styled.a`
   align-items: center;
   color: #f5f5f7;
   display: flex;
-  gap: 14px;
-  min-height: 68px;
+  gap: 12px;
+  min-height: 55px;
   position: relative;
   text-decoration: none;
   touch-action: manipulation;
@@ -103,7 +144,7 @@ const Row = styled.a`
     bottom: 0;
     content: "";
     height: 1px;
-    left: 48px;
+    left: 42px;
     position: absolute;
     right: 0;
   }
@@ -114,18 +155,18 @@ const Row = styled.a`
 
   strong {
     flex: 1;
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 450;
   }
 
   small {
     color: #8e8e93;
-    font-size: 17px;
+    font-size: 15px;
   }
 
   > span:last-child {
     color: #636366;
-    font-size: 29px;
+    font-size: 25px;
     font-weight: 300;
     line-height: 1;
   }
@@ -136,20 +177,20 @@ const StaticRow = styled(Row).attrs({ as: "div" })``;
 const FolderIcon = styled.span`
   border: 2px solid #e0aa00;
   border-radius: 3px;
-  height: 19px;
+  height: 16px;
   position: relative;
-  width: 29px;
+  width: 25px;
 
   &::before {
     border: 2px solid #e0aa00;
     border-bottom: 0;
     border-radius: 3px 3px 0 0;
     content: "";
-    height: 5px;
+    height: 4px;
     left: 1px;
     position: absolute;
-    top: -7px;
-    width: 12px;
+    top: -6px;
+    width: 10px;
   }
 `;
 
@@ -157,41 +198,86 @@ const QuickIcon = styled.span`
   border: 2px solid #e0aa00;
   border-radius: 4px;
   color: #e0aa00;
-  font-size: 16px;
+  font-size: 14px;
   font-style: italic;
-  height: 28px;
-  line-height: 22px;
+  height: 24px;
+  line-height: 19px;
   text-align: center;
-  width: 30px;
+  width: 26px;
 `;
 
 const SharedIcon = styled.span`
   border: 2px solid #e0aa00;
   border-radius: 50%;
-  height: 28px;
+  height: 24px;
   position: relative;
-  width: 28px;
+  width: 24px;
 
   &::after {
     background: #e0aa00;
     border-radius: 50% 50% 42% 42%;
     content: "";
-    height: 12px;
-    left: 5px;
+    height: 10px;
+    left: 4px;
     position: absolute;
-    top: 7px;
-    width: 14px;
+    top: 6px;
+    width: 12px;
   }
+`;
+
+const LiveNotes = styled(Group)`
+  article {
+    padding: 12px 0;
+    position: relative;
+
+    &:not(:last-child)::after {
+      background: #38383a;
+      bottom: 0;
+      content: "";
+      height: 1px;
+      left: 0;
+      position: absolute;
+      right: 0;
+    }
+
+    strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    p {
+      color: #c7c7cc;
+      font-size: 13px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    time {
+      color: #8e8e93;
+      display: block;
+      font-size: 11px;
+      margin-top: 6px;
+    }
+  }
+`;
+
+const EmptyNotes = styled.p`
+  color: #8e8e93;
+  font-size: 13px;
+  padding: 18px 0;
+  text-align: center;
 `;
 
 const Toolbar = styled.footer`
   align-items: center;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  bottom: calc(9px + env(safe-area-inset-bottom));
   display: flex;
-  gap: 14px;
-  left: 20px;
+  gap: 10px;
+  left: 16px;
   position: fixed;
-  right: 20px;
+  right: 16px;
 
   div {
     align-items: center;
@@ -201,15 +287,15 @@ const Toolbar = styled.footer`
     color: #8e8e93;
     display: flex;
     flex: 1;
-    font-size: 17px;
-    gap: 10px;
-    height: 52px;
-    padding: 0 18px;
+    font-size: 15px;
+    gap: 8px;
+    height: 46px;
+    padding: 0 16px;
   }
 
   div::before {
     content: "⌕";
-    font-size: 27px;
+    font-size: 24px;
     transform: rotate(-20deg);
   }
 
@@ -217,70 +303,326 @@ const Toolbar = styled.footer`
     background: #1c1c1e;
     border: 1px solid #2c2c2e;
     border-radius: 50%;
-    color: #f5f5f7;
-    font-size: 24px;
-    height: 52px;
-    width: 52px;
+    color: #e0aa00;
+    font-size: 23px;
+    height: 46px;
+    width: 46px;
   }
 `;
 
-const MobilePortfolio = (): React.ReactElement => (
-  <MobilePage aria-label="Andrew Gu mobile portfolio">
-    <Header>
-      <nav aria-label="Folder actions">
-        <button aria-label="New folder" type="button">
-          ▣
-        </button>
-        <button type="button">Edit</button>
-      </nav>
-      <h1>Folders</h1>
-    </Header>
+const Composer = styled.div`
+  background: rgb(0 0 0 / 70%);
+  display: grid;
+  inset: 0;
+  padding: max(22px, env(safe-area-inset-top)) 16px
+    max(22px, env(safe-area-inset-bottom));
+  place-items: center;
+  position: fixed;
+  z-index: 10;
 
-    <Content>
-      <Section aria-label="Pinned folders">
-        <Group>
-          <StaticRow>
-            <QuickIcon>⌁</QuickIcon>
-            <strong>Quick Notes</strong>
-            <small>6</small>
-            <span>›</span>
-          </StaticRow>
-          <StaticRow>
-            <SharedIcon />
-            <strong>Shared</strong>
-            <small>0</small>
-            <span>›</span>
-          </StaticRow>
-        </Group>
-      </Section>
+  form {
+    background: #1c1c1e;
+    border-radius: 18px;
+    max-width: 420px;
+    padding: 18px;
+    width: 100%;
+  }
 
-      <Section>
-        <h2>iCloud</h2>
-        <Group>
-          {folders.map(({ href, label }) => (
-            <Row
-              key={label}
-              href={href}
-              rel={href.startsWith("mailto:") ? undefined : "noreferrer"}
-              target={href.startsWith("mailto:") ? undefined : "_blank"}
-            >
-              <FolderIcon />
-              <strong>{label}</strong>
-              <small>1</small>
+  header {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 16px;
+
+    h2 {
+      font-size: 20px;
+    }
+
+    button {
+      background: transparent;
+      color: #e0aa00;
+      font: inherit;
+    }
+  }
+
+  input,
+  textarea {
+    background: #2c2c2e;
+    border-radius: 9px;
+    color: #fff;
+    display: block;
+    font: inherit;
+    margin-bottom: 10px;
+    padding: 11px;
+    width: 100%;
+  }
+
+  textarea {
+    min-height: 130px;
+    resize: none;
+  }
+
+  footer {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+
+    small {
+      color: #8e8e93;
+      font-size: 11px;
+      max-width: 190px;
+    }
+
+    button {
+      background: #e0aa00;
+      border-radius: 9px;
+      color: #000;
+      font: inherit;
+      font-weight: 650;
+      padding: 9px 16px;
+    }
+
+    button:disabled {
+      opacity: 40%;
+    }
+  }
+`;
+
+const getSigningKey = (): string => {
+  const existingKey = window.localStorage.getItem(PRIVATE_KEY_STORAGE);
+
+  if (existingKey) return existingKey;
+
+  const newKey = generatePrivateKey();
+
+  window.localStorage.setItem(PRIVATE_KEY_STORAGE, newKey);
+
+  return newKey;
+};
+
+const NotesFolders = (): React.ReactElement => {
+  const { connectedRelays, publish } = useNostr();
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  const filter = useMemo(
+    () => [
+      {
+        "#t": [NOTE_TAG],
+        kinds: [NOTE_KIND],
+        since: now - NOTE_LIFETIME_SECONDS,
+      },
+    ],
+    [now]
+  );
+  const events = useNostrEvents({ filter });
+  const notes = useMemo(
+    () =>
+      events
+        .filter(
+          ({ created_at: createdAt }) =>
+            createdAt >= now - NOTE_LIFETIME_SECONDS
+        )
+        .map(parseNote)
+        .filter((note): note is SharedNote => Boolean(note))
+        .sort((a, b) => b.createdAt - a.createdAt),
+    [events, now]
+  );
+
+  useEffect(() => {
+    const interval = window.setInterval(
+      () => setNow(Math.floor(Date.now() / 1000)),
+      60_000
+    );
+
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const submitNote = (event: React.FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+
+    const cleanTitle = title.trim();
+    const cleanBody = body.trim();
+
+    if (!cleanTitle || !cleanBody || connectedRelays.length === 0) return;
+
+    const createdAt = Math.floor(Date.now() / 1000);
+    const privateKey = getSigningKey();
+    const noteEvent: NostrEvent = {
+      content: JSON.stringify({ body: cleanBody, title: cleanTitle }),
+      created_at: createdAt,
+      id: "",
+      kind: NOTE_KIND,
+      pubkey: getPublicKey(privateKey),
+      sig: "",
+      tags: [
+        ["t", NOTE_TAG],
+        ["expiration", String(createdAt + NOTE_LIFETIME_SECONDS)],
+      ],
+    };
+
+    noteEvent.id = getEventHash(noteEvent);
+    noteEvent.sig = getSignature(noteEvent, privateKey);
+    publish(noteEvent);
+    setTitle("");
+    setBody("");
+    setComposerOpen(false);
+  };
+
+  return (
+    <MobilePage aria-label="Andrew Gu mobile portfolio">
+      <Header>
+        <nav aria-label="Folder actions">
+          <button
+            aria-label="Create shared note"
+            onClick={() => setComposerOpen(true)}
+            type="button"
+          >
+            ▣
+          </button>
+          <button type="button">Edit</button>
+        </nav>
+        <h1>Folders</h1>
+      </Header>
+
+      <Content>
+        <Section aria-label="Pinned folders">
+          <Group>
+            <StaticRow>
+              <QuickIcon>⌁</QuickIcon>
+              <strong>Quick Notes</strong>
+              <small>{notes.length}</small>
               <span>›</span>
-            </Row>
-          ))}
-        </Group>
-      </Section>
-    </Content>
+            </StaticRow>
+            <StaticRow>
+              <SharedIcon />
+              <strong>Shared</strong>
+              <small>{notes.length}</small>
+              <span>›</span>
+            </StaticRow>
+          </Group>
+        </Section>
 
-    <Toolbar>
-      <div>Search</div>
-      <button aria-label="New note" type="button">
-        □
-      </button>
-    </Toolbar>
-  </MobilePage>
-);
+        <Section>
+          <h2>iCloud</h2>
+          <Group>
+            {folders.map(({ href, label }) => (
+              <Row
+                key={label}
+                href={href}
+                rel={href.startsWith("mailto:") ? undefined : "noreferrer"}
+                target={href.startsWith("mailto:") ? undefined : "_blank"}
+              >
+                <FolderIcon />
+                <strong>{label}</strong>
+                <small>1</small>
+                <span>›</span>
+              </Row>
+            ))}
+          </Group>
+        </Section>
+
+        <Section>
+          <h2>Shared Notes · 24h</h2>
+          <LiveNotes>
+            {notes.length === 0 ? (
+              <EmptyNotes>
+                {connectedRelays.length === 0
+                  ? "Connecting to live notes…"
+                  : "No shared notes yet."}
+              </EmptyNotes>
+            ) : (
+              notes.map(({ body: noteBody, createdAt, id, title: noteTitle }) => (
+                <article key={id}>
+                  <strong>{noteTitle}</strong>
+                  <p>{noteBody}</p>
+                  <time dateTime={new Date(createdAt * 1000).toISOString()}>
+                    {new Intl.DateTimeFormat(undefined, {
+                      hour: "numeric",
+                      minute: "2-digit",
+                    }).format(new Date(createdAt * 1000))}
+                  </time>
+                </article>
+              ))
+            )}
+          </LiveNotes>
+        </Section>
+      </Content>
+
+      <Toolbar>
+        <div>Search</div>
+        <button
+          aria-label="New shared note"
+          onClick={() => setComposerOpen(true)}
+          type="button"
+        >
+          □
+        </button>
+      </Toolbar>
+
+      {composerOpen && (
+        <Composer role="dialog" aria-label="Create a shared note" aria-modal>
+          <form onSubmit={submitNote}>
+            <header>
+              <h2>New Shared Note</h2>
+              <button onClick={() => setComposerOpen(false)} type="button">
+                Cancel
+              </button>
+            </header>
+            <input
+              maxLength={60}
+              onChange={({ target }) => setTitle(target.value)}
+              placeholder="Title"
+              required
+              value={title}
+            />
+            <textarea
+              maxLength={500}
+              onChange={({ target }) => setBody(target.value)}
+              placeholder="Write a note…"
+              required
+              value={body}
+            />
+            <footer>
+              <small>Public to everyone. Hidden automatically after 24 hours.</small>
+              <button
+                disabled={
+                  !title.trim() ||
+                  !body.trim() ||
+                  connectedRelays.length === 0
+                }
+                type="submit"
+              >
+                Add
+              </button>
+            </footer>
+          </form>
+        </Composer>
+      )}
+    </MobilePage>
+  );
+};
+
+const MobilePortfolio = (): React.ReactElement | null => {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 760px)");
+    const updateMobile = (): void => setIsMobile(mediaQuery.matches);
+
+    updateMobile();
+    mediaQuery.addEventListener("change", updateMobile);
+
+    return () => mediaQuery.removeEventListener("change", updateMobile);
+  }, []);
+
+  return isMobile ? (
+    <NostrProvider relayUrls={BASE_RW_RELAYS}>
+      <NotesFolders />
+    </NostrProvider>
+  ) : null;
+};
 
 export default MobilePortfolio;
