@@ -351,12 +351,16 @@ const QuickIcon = styled.span`
   border: 2px solid #e0aa00;
   border-radius: 4px;
   color: #e0aa00;
-  font-size: 14px;
-  font-style: italic;
   height: 24px;
-  line-height: 19px;
-  text-align: center;
+  padding: 3px;
   width: 26px;
+
+  svg {
+    display: block;
+    height: 100%;
+    overflow: visible;
+    width: 100%;
+  }
 `;
 
 const SharedIcon = styled.span`
@@ -366,16 +370,28 @@ const SharedIcon = styled.span`
   position: relative;
   width: 24px;
 
-  &::after {
+  &::before {
     background: #e0aa00;
     border-radius: 50%;
     content: "";
-    height: 11px;
+    height: 7px;
     left: 50%;
     position: absolute;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 11px;
+    top: 4px;
+    transform: translateX(-50%);
+    width: 7px;
+  }
+
+  &::after {
+    background: #e0aa00;
+    border-radius: 10px 10px 3px 3px;
+    bottom: 2px;
+    content: "";
+    height: 7px;
+    left: 50%;
+    position: absolute;
+    transform: translateX(-50%);
+    width: 15px;
   }
 `;
 
@@ -846,7 +862,18 @@ const NotesFolders = (): React.ReactElement => {
         <Section aria-label="Pinned folders">
           <Group>
             <StaticRow onClick={showSharedNotes} type="button">
-              <QuickIcon>⌁</QuickIcon>
+              <QuickIcon aria-hidden="true">
+                <svg viewBox="0 0 20 16">
+                  <path
+                    d="M1 13 4 3 5 13 9 7 9 13 13 8 13 13 18 9"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.2"
+                  />
+                </svg>
+              </QuickIcon>
               <strong>Quick Notes</strong>
               <small>{notes.length}</small>
               <span>›</span>
