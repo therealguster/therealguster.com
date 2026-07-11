@@ -373,6 +373,7 @@ const SharedIcon = styled.span`
   border: 2px solid #e0aa00;
   border-radius: 50%;
   height: 24px;
+  overflow: hidden;
   position: relative;
   width: 24px;
 
@@ -390,14 +391,14 @@ const SharedIcon = styled.span`
 
   &::after {
     background: #e0aa00;
-    border-radius: 10px 10px 3px 3px;
-    bottom: 2px;
+    border-radius: 12px 12px 0 0;
+    bottom: -1px;
     content: "";
-    height: 7px;
+    height: 9px;
     left: 50%;
     position: absolute;
     transform: translateX(-50%);
-    width: 15px;
+    width: 20px;
   }
 `;
 
