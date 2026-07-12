@@ -14,23 +14,23 @@ const STORAGE_KEY = "therealguster-ios-reminders-bucket-list-v1";
 const ACCENT_COLOR = "#ff9f0a";
 
 const REMINDERS: Reminder[] = [
-  { id: "moon", text: "Go to the moon." },
+  { id: "moon", text: "go to the moon." },
   {
     id: "north-sentinel",
-    text: "Try to fly drones over North Sentinel Island.",
+    text: "try to fly drones over north sentinel island.",
   },
-  { id: "himalayas", text: "Become a monk in the Himalayas." },
-  { id: "reindeer", text: "Ride a reindeer." },
-  { id: "ostrich-farm", text: "Create an ostrich farm." },
+  { id: "himalayas", text: "become a monk in the himalayas." },
+  { id: "reindeer", text: "ride a reindeer." },
+  { id: "ostrich-farm", text: "create an ostrich farm." },
   {
     id: "new-species",
-    text: "Discover a new species (or the presence of an extinct species).",
+    text: "discover a new species (or the presence of an extinct species).",
   },
-  { id: "concerto", text: "Compose a piano concerto." },
-  { id: "a16z", text: "Get startup venture funding from a16z." },
+  { id: "concerto", text: "compose a piano concerto." },
+  { id: "a16z", text: "get incubator funding from a16z." },
   {
     id: "csi",
-    text: "Play an eyewitness on some kind of CSI show.",
+    text: "play an eyewitness on some kind of csi show.",
   },
 ];
 
@@ -296,11 +296,11 @@ const RemindersApp = ({ onClose }: RemindersAppProps): React.ReactElement => {
       </Navigation>
 
       <Heading>
-        <h1>Bucket List</h1>
+        <h1>andrew&apos;s bucket list</h1>
         <p aria-live="polite">{incompleteCount} incomplete</p>
       </Heading>
 
-      <List aria-label="Bucket List reminders">
+      <List aria-label="andrew's bucket list reminders">
         {REMINDERS.map(({ id, text }) => {
           const completed = completedIds.has(id);
 
