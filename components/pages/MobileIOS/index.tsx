@@ -829,7 +829,8 @@ const MobileIOS = (): React.ReactElement => {
           aria-label="Return Home"
           onKeyDown={(event) => {
             if (event.key === "Enter" || event.key === " ") {
-              minimizeActiveApp();
+              if (event.shiftKey) showAppSwitcher();
+              else minimizeActiveApp();
             }
           }}
           onLostPointerCapture={cancelHomeGesture}
