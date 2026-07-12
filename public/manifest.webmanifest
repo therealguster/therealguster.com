@@ -1,0 +1,10 @@
+{
+  "name": "Andrew Gu",
+  "short_name": "Andrew Gu",
+  "description": "Andrew Gu's interactive portfolio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#081024",
+  "theme_color": "#081024",
+  "orientation": "any"
+}

@@ -37,7 +37,8 @@ const StyledDesktop = styled.main`
     z-index: -1;
   }
 
-  @media (width <= 760px) {
+  @media (width <= 760px),
+    (width <= 950px) and (hover: none) and (pointer: coarse) {
     display: none;
   }
 `;

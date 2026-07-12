@@ -41,6 +41,10 @@ const nextConfig = {
           key: "Cross-Origin-Embedder-Policy",
           value: "credentialless",
         },
+        {
+          key: "Permissions-Policy",
+          value: "camera=(self)",
+        },
       ],
     },
   ],

@@ -125,9 +125,13 @@ const Metadata: FC = () => {
         <link href={currentFavIcon} rel="icon" type={favIconMimeType} />
       )}
       <meta
-        content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, interactive-widget=resizes-content"
+        content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, interactive-widget=resizes-content, viewport-fit=cover"
         name="viewport"
       />
+      <meta content="yes" name="apple-mobile-web-app-capable" />
+      <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style" />
+      <meta content="Andrew Gu" name="apple-mobile-web-app-title" />
+      <link href="/manifest.webmanifest" rel="manifest" />
       <meta content={description} name="description" />
       <meta content={alias} property="og:title" />
       <meta content="website" property="og:type" />
