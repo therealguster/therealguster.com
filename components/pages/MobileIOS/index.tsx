@@ -5,6 +5,7 @@ import CalendarApp from "components/pages/MobileIOS/CalendarApp";
 import CameraApp from "components/pages/MobileIOS/CameraApp";
 import IOSStatusBar from "components/pages/MobileIOS/IOSStatusBar";
 import PhotosApp from "components/pages/MobileIOS/PhotosApp";
+import RemindersApp from "components/pages/MobileIOS/RemindersApp";
 import SafariApp from "components/pages/MobileIOS/SafariApp";
 import useCapturedPhotos from "components/pages/MobileIOS/useCapturedPhotos";
 
@@ -18,6 +19,7 @@ type InternalApp =
   | "home"
   | "notes"
   | "photos"
+  | "reminders"
   | "safari";
 type AppId = Exclude<InternalApp, "home">;
 type AppMotion =
@@ -33,6 +35,7 @@ const APP_NAMES: Record<AppId, string> = {
   camera: "Camera",
   notes: "Notes",
   photos: "Photos",
+  reminders: "Reminders",
   safari: "Safari",
 };
 
@@ -813,7 +816,9 @@ const MobileIOS = (): React.ReactElement => {
     activeApp !== "home" &&
     appMotion !== "switcher" &&
     appMotion !== "minimizing" &&
-    ((activeApp === "photos" && !photoViewerOpen) || activeApp === "calendar");
+    ((activeApp === "photos" && !photoViewerOpen) ||
+      activeApp === "calendar" ||
+      activeApp === "reminders");
 
   return (
     <Shell aria-label="Andrew Gu iOS portfolio">
@@ -970,6 +975,15 @@ const MobileIOS = (): React.ReactElement => {
                   </IconTile>
                   <span>SFIPC</span>
                 </App>
+                <AppButton
+                  aria-label="Reminders"
+                  onClick={() => openApp("reminders")}
+                >
+                  <BrandIconTile>
+                    <img alt="" src="/System/Icons/ios-reminders.png" />
+                  </BrandIconTile>
+                  <span>Reminders</span>
+                </AppButton>
               </SecondaryApps>
             </HomePage>
           </HomePageTrack>
@@ -1052,6 +1066,9 @@ const MobileIOS = (): React.ReactElement => {
             />
           )}
           {activeApp === "notes" && <NotesApp />}
+          {activeApp === "reminders" && (
+            <RemindersApp onClose={minimizeActiveApp} />
+          )}
           {activeApp === "safari" && <SafariApp onClose={minimizeActiveApp} />}
         </AppStage>
       )}
