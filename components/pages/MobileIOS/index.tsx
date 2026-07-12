@@ -476,6 +476,46 @@ const MobileIOS = (): React.ReactElement => {
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    if (activeApp === "home") return undefined;
+
+    let touchStartY: number | undefined;
+    const captureTouchStart = (event: TouchEvent): void => {
+      const touch = event.touches.item(0);
+
+      touchStartY =
+        touch && touch.clientY >= window.innerHeight - 56
+          ? touch.clientY
+          : undefined;
+    };
+    const captureTouchEnd = (event: TouchEvent): void => {
+      const touchEndY = event.changedTouches.item(0)?.clientY;
+
+      if (
+        touchStartY !== undefined &&
+        touchEndY !== undefined &&
+        touchStartY - touchEndY >= 24
+      ) {
+        setActiveApp("home");
+      }
+
+      touchStartY = undefined;
+    };
+    const cancelTouch = (): void => {
+      touchStartY = undefined;
+    };
+
+    window.addEventListener("touchstart", captureTouchStart, { passive: true });
+    window.addEventListener("touchend", captureTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", cancelTouch, { passive: true });
+
+    return () => {
+      window.removeEventListener("touchstart", captureTouchStart);
+      window.removeEventListener("touchend", captureTouchEnd);
+      window.removeEventListener("touchcancel", cancelTouch);
+    };
+  }, [activeApp]);
+
   const time = useMemo(
     () =>
       new Intl.DateTimeFormat(undefined, {
