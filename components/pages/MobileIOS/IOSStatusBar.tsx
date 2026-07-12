@@ -134,13 +134,13 @@ const IOSStatusBar = ({
         </Signal>
         <Wifi aria-hidden="true" viewBox="0 0 17 13">
           <path
-            d="M1 4.2C5.2.7 11.8.7 16 4.2M3.8 7.2c2.7-2.2 6.7-2.2 9.4 0M6.7 10.1a2.8 2.8 0 0 1 3.6 0"
+            d="M1.25 4.15C5.25.7 11.75.7 15.75 4.15M4.2 7.35c2.43-2.07 6.17-2.07 8.6 0"
             fill="none"
             stroke="currentColor"
             strokeLinecap="round"
-            strokeWidth="1.8"
+            strokeWidth="1.85"
           />
-          <circle cx="8.5" cy="12" fill="currentColor" r="1" />
+          <circle cx="8.5" cy="10.85" fill="currentColor" r="1.25" />
         </Wifi>
         <BatteryCase
           $charging={battery.charging === true}

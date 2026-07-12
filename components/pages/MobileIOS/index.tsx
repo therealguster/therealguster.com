@@ -26,6 +26,7 @@ type AppMotion =
   | "minimizing"
   | "restoring"
   | "switcher";
+type HomePageIndex = 0 | 1;
 
 const APP_NAMES: Record<AppId, string> = {
   calendar: "Calendar",
@@ -136,6 +137,52 @@ const Widget = styled.section`
     font-size: 12px;
     margin-top: 2px;
   }
+`;
+
+const HomePages = styled.div`
+  flex: 1;
+  margin: 0 -20px;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  touch-action: pan-y;
+  z-index: 1;
+`;
+
+const HomePageTrack = styled.div<{
+  $dragging: boolean;
+  $offset: number;
+  $page: HomePageIndex;
+}>`
+  display: flex;
+  height: 100%;
+  transform: translate3d(
+    calc(${({ $page }) => $page * -100}% + ${({ $offset }) => $offset}px),
+    0,
+    0
+  );
+  transition: ${({ $dragging }) =>
+    $dragging ? "none" : "transform 420ms cubic-bezier(.22,.78,.12,1)"};
+  will-change: transform;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 1ms;
+  }
+`;
+
+const HomePage = styled.section`
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 0 20px;
+`;
+
+const SecondaryApps = styled.div`
+  display: grid;
+  grid-template-columns: repeat(4, 60px);
+  justify-content: space-between;
+  position: relative;
+  row-gap: 22px;
+  z-index: 1;
 `;
 
 const Apps = styled.div`
@@ -320,7 +367,7 @@ const Dock = styled.nav`
   }
 `;
 
-const PageDots = styled.div`
+const PageDots = styled.nav`
   bottom: calc(116px + env(safe-area-inset-bottom));
   display: flex;
   gap: 6px;
@@ -328,16 +375,22 @@ const PageDots = styled.div`
   position: absolute;
   transform: translateX(-50%);
   z-index: 2;
+`;
 
-  span {
-    background: rgb(255 255 255 / 48%);
-    border-radius: 50%;
-    height: 6px;
-    width: 6px;
+const PageDot = styled.button<{ $active: boolean }>`
+  background: ${({ $active }) => ($active ? "#fff" : "rgb(255 255 255 / 48%)")};
+  border: 0;
+  border-radius: 50%;
+  height: 6px;
+  padding: 0;
+  position: relative;
+  transition: background 180ms ease;
+  width: 6px;
 
-    &:first-child {
-      background: #fff;
-    }
+  &::before {
+    content: "";
+    inset: -8px;
+    position: absolute;
   }
 `;
 
@@ -459,6 +512,9 @@ const MobileIOS = (): React.ReactElement => {
   const [activeApp, setActiveApp] = useState<InternalApp>("home");
   const [appMotion, setAppMotion] = useState<AppMotion>("active");
   const [dragProgress, setDragProgress] = useState(0);
+  const [homeDragOffset, setHomeDragOffset] = useState(0);
+  const [homeDragging, setHomeDragging] = useState(false);
+  const [homePage, setHomePage] = useState<HomePageIndex>(0);
   const [lastApp, setLastApp] = useState<AppId>();
   const [now, setNow] = useState(() => new Date());
   const [photoViewerOpen, setPhotoViewerOpen] = useState(false);
@@ -471,6 +527,13 @@ const MobileIOS = (): React.ReactElement => {
     startX: 0,
     startY: 0,
   });
+  const homeSwipe = useRef({
+    horizontal: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+  });
+  const suppressHomeClick = useRef(false);
   const { addPhoto, capturedPhotos, deletePhoto } = useCapturedPhotos();
 
   useEffect(() => {
@@ -490,8 +553,14 @@ const MobileIOS = (): React.ReactElement => {
     () =>
       new Intl.DateTimeFormat(undefined, {
         hour: "numeric",
+        hour12: true,
         minute: "2-digit",
-      }).format(now),
+      })
+        .formatToParts(now)
+        .filter(({ type }) => type !== "dayPeriod")
+        .map(({ value }) => value)
+        .join("")
+        .trim(),
     [now]
   );
   const date = useMemo(
@@ -514,6 +583,89 @@ const MobileIOS = (): React.ReactElement => {
   const clearAnimationTimer = (): void => {
     if (animationTimer.current) window.clearTimeout(animationTimer.current);
     animationTimer.current = undefined;
+  };
+  const startHomeSwipe = (event: React.PointerEvent<HTMLDivElement>): void => {
+    if (!event.isPrimary || activeApp !== "home") return;
+
+    homeSwipe.current = {
+      horizontal: false,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+    };
+    setHomeDragOffset(0);
+    setHomeDragging(false);
+  };
+  const moveHomeSwipe = (event: React.PointerEvent<HTMLDivElement>): void => {
+    if (event.pointerId !== homeSwipe.current.pointerId) return;
+
+    const horizontalDistance = event.clientX - homeSwipe.current.startX;
+    const verticalDistance = event.clientY - homeSwipe.current.startY;
+
+    if (!homeSwipe.current.horizontal) {
+      if (
+        Math.abs(horizontalDistance) < 10 &&
+        Math.abs(verticalDistance) < 10
+      ) {
+        return;
+      }
+
+      if (Math.abs(verticalDistance) >= Math.abs(horizontalDistance)) {
+        homeSwipe.current.pointerId = -1;
+        return;
+      }
+
+      homeSwipe.current.horizontal = true;
+      setHomeDragging(true);
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+
+    event.preventDefault();
+    const atFirstPage = homePage === 0 && horizontalDistance > 0;
+    const atLastPage = homePage === 1 && horizontalDistance < 0;
+    const resistedDistance =
+      atFirstPage || atLastPage
+        ? horizontalDistance * 0.24
+        : horizontalDistance;
+    const pageWidth = Math.max(1, event.currentTarget.clientWidth);
+
+    setHomeDragOffset(
+      Math.max(-pageWidth, Math.min(pageWidth, resistedDistance))
+    );
+  };
+  const finishHomeSwipe = (event: React.PointerEvent<HTMLDivElement>): void => {
+    if (event.pointerId !== homeSwipe.current.pointerId) return;
+
+    const horizontalDistance = event.clientX - homeSwipe.current.startX;
+    const didSwipe = homeSwipe.current.horizontal;
+    const pageWidth = Math.max(1, event.currentTarget.clientWidth);
+    const shouldChangePage =
+      didSwipe &&
+      Math.abs(horizontalDistance) >= Math.min(64, pageWidth * 0.18);
+
+    homeSwipe.current.pointerId = -1;
+    homeSwipe.current.horizontal = false;
+    setHomeDragOffset(0);
+    setHomeDragging(false);
+
+    if (didSwipe) {
+      suppressHomeClick.current = true;
+      window.setTimeout(() => {
+        suppressHomeClick.current = false;
+      }, 0);
+    }
+
+    if (shouldChangePage) {
+      setHomePage(horizontalDistance < 0 ? 1 : 0);
+    }
+  };
+  const cancelHomeSwipe = (): void => {
+    if (homeSwipe.current.pointerId === -1) return;
+
+    homeSwipe.current.pointerId = -1;
+    homeSwipe.current.horizontal = false;
+    setHomeDragOffset(0);
+    setHomeDragging(false);
   };
   const openApp = (app: AppId): void => {
     clearAnimationTimer();
@@ -669,82 +821,175 @@ const MobileIOS = (): React.ReactElement => {
       <DynamicIsland aria-hidden="true" />
 
       <Wallpaper>
-        <Widget>
-          <h2>Hi, this is my personal website :))</h2>
-          <strong>Andrew Gu</strong>
-          <span>{date}</span>
-        </Widget>
-        <Apps aria-label="Apps">
-          <App
-            aria-label="LinkedIn, 2 notifications"
-            href="https://www.linkedin.com/in/andrew-gu-b32348372/"
-            rel="noreferrer"
-            target="_blank"
+        <HomePages
+          aria-label={`Home screen page ${homePage + 1} of 2`}
+          onClickCapture={(event) => {
+            if (!suppressHomeClick.current) return;
+            event.preventDefault();
+            event.stopPropagation();
+            suppressHomeClick.current = false;
+          }}
+          onLostPointerCapture={cancelHomeSwipe}
+          onPointerCancel={cancelHomeSwipe}
+          onPointerDown={startHomeSwipe}
+          onPointerMove={moveHomeSwipe}
+          onPointerUp={finishHomeSwipe}
+        >
+          <HomePageTrack
+            $dragging={homeDragging}
+            $offset={homeDragOffset}
+            $page={homePage}
           >
-            <AppIconFrame>
-              <BrandIconTile>
-                <img alt="" src="/System/Icons/linkedin.png" />
-              </BrandIconTile>
-              <NotificationBadge aria-hidden="true">2</NotificationBadge>
-            </AppIconFrame>
-            <span>LinkedIn</span>
-          </App>
-          <App
-            aria-label="Instagram, 5 notifications"
-            href="https://www.instagram.com/klangersmedia/"
-            rel="noreferrer"
-            target="_blank"
-          >
-            <AppIconFrame>
-              <BrandIconTile>
-                <img alt="" src="/System/Icons/instagram-mobile.png" />
-              </BrandIconTile>
-              <NotificationBadge aria-hidden="true">5</NotificationBadge>
-            </AppIconFrame>
-            <span>Instagram</span>
-          </App>
-          <App
-            href="https://www.youtube.com/@andrewg6031"
-            rel="noreferrer"
-            target="_blank"
-          >
-            <BrandIconTile>
-              <img alt="" src="/System/Icons/ios-youtube.png" />
-            </BrandIconTile>
-            <span>YouTube</span>
-          </App>
-          <AppButton aria-label="Notes" onClick={() => openApp("notes")}>
-            <BrandIconTile>
-              <img alt="" src="/System/Icons/ios-notes.png" />
-            </BrandIconTile>
-            <span>Notes</span>
-          </AppButton>
-          <AppButton aria-label="Calendar" onClick={() => openApp("calendar")}>
-            <IconTile $background="#fff">
-              <CalendarIcon aria-hidden="true">
-                <small>{calendarWeekday}</small>
-                <strong>{now.getDate()}</strong>
-              </CalendarIcon>
-            </IconTile>
-            <span>Calendar</span>
-          </AppButton>
-          <App href="https://competopia.ai" rel="noreferrer" target="_blank">
-            <IconTile $background="#080808">
-              <img alt="" src="/System/Icons/competopia-mobile.png" />
-            </IconTile>
-            <span>Competopia</span>
-          </App>
-          <App href="https://theklangers.com" rel="noreferrer" target="_blank">
-            <IconTile $background="#050505">
-              <img alt="" src="/System/Icons/theklangers.png" />
-            </IconTile>
-            <span>Klangers</span>
-          </App>
-        </Apps>
+            <HomePage aria-label="Main apps">
+              <Widget>
+                <h2>Hi, this is my personal website :))</h2>
+                <strong>Andrew Gu</strong>
+                <span>{date}</span>
+              </Widget>
+              <Apps aria-label="Apps">
+                <App
+                  aria-label="LinkedIn, 2 notifications"
+                  href="https://www.linkedin.com/in/andrew-gu-b32348372/"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <AppIconFrame>
+                    <BrandIconTile>
+                      <img alt="" src="/System/Icons/linkedin.png" />
+                    </BrandIconTile>
+                    <NotificationBadge aria-hidden="true">2</NotificationBadge>
+                  </AppIconFrame>
+                  <span>LinkedIn</span>
+                </App>
+                <App
+                  aria-label="Instagram, 5 notifications"
+                  href="https://www.instagram.com/klangersmedia/"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <AppIconFrame>
+                    <BrandIconTile>
+                      <img alt="" src="/System/Icons/instagram-mobile.png" />
+                    </BrandIconTile>
+                    <NotificationBadge aria-hidden="true">5</NotificationBadge>
+                  </AppIconFrame>
+                  <span>Instagram</span>
+                </App>
+                <App
+                  href="https://www.youtube.com/@andrewg6031"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <BrandIconTile>
+                    <img alt="" src="/System/Icons/ios-youtube.png" />
+                  </BrandIconTile>
+                  <span>YouTube</span>
+                </App>
+                <AppButton aria-label="Notes" onClick={() => openApp("notes")}>
+                  <BrandIconTile>
+                    <img alt="" src="/System/Icons/ios-notes.png" />
+                  </BrandIconTile>
+                  <span>Notes</span>
+                </AppButton>
+                <AppButton
+                  aria-label="Calendar"
+                  onClick={() => openApp("calendar")}
+                >
+                  <IconTile $background="#fff">
+                    <CalendarIcon aria-hidden="true">
+                      <small>{calendarWeekday}</small>
+                      <strong>{now.getDate()}</strong>
+                    </CalendarIcon>
+                  </IconTile>
+                  <span>Calendar</span>
+                </AppButton>
+                <App
+                  href="https://competopia.ai"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <IconTile $background="#080808">
+                    <img alt="" src="/System/Icons/competopia-mobile.png" />
+                  </IconTile>
+                  <span>Competopia</span>
+                </App>
+                <App
+                  href="https://theklangers.com"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <IconTile $background="#050505">
+                    <img alt="" src="/System/Icons/theklangers.png" />
+                  </IconTile>
+                  <span>Klangers</span>
+                </App>
+              </Apps>
+            </HomePage>
 
-        <PageDots aria-hidden="true">
-          <span />
-          <span />
+            <HomePage aria-label="More apps">
+              <SecondaryApps aria-label="More apps">
+                <App href="/photography">
+                  <BrandIconTile>
+                    <img alt="" src="/System/Icons/photosicon.png" />
+                  </BrandIconTile>
+                  <span>Photography</span>
+                </App>
+                <App
+                  href="https://danachangfoundation.org/donatenow/"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <BrandIconTile>
+                    <img alt="" src="/System/Icons/ios-dcf.png" />
+                  </BrandIconTile>
+                  <span>DCF</span>
+                </App>
+                <App
+                  href="https://cad.onshape.com/documents/9f0e48caee2b21d8ca99a92a/w/d3ca10ac6dd35c80084751a5/e/6c60fe8b235f378768a128ac?renderMode=0&uiState=698309f7e5e25d2aa2423d55"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <BrandIconTile>
+                    <img alt="" src="/System/Icons/ios-sentinel.png" />
+                  </BrandIconTile>
+                  <span>Sentinel</span>
+                </App>
+                <App href="https://yovaai.com" rel="noreferrer" target="_blank">
+                  <BrandIconTile>
+                    <img alt="" src="/System/Icons/ios-yova.png" />
+                  </BrandIconTile>
+                  <span>Yova</span>
+                </App>
+                <App
+                  href="https://www.sfpianocompetition.org/"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  <BrandIconTile>
+                    <img alt="" src="/System/Icons/ios-sfipc.png" />
+                  </BrandIconTile>
+                  <span>SFIPC</span>
+                </App>
+              </SecondaryApps>
+            </HomePage>
+          </HomePageTrack>
+        </HomePages>
+
+        <PageDots aria-label="Home screen pages">
+          <PageDot
+            $active={homePage === 0}
+            aria-current={homePage === 0 ? "page" : undefined}
+            aria-label="Show first home screen page"
+            onClick={() => setHomePage(0)}
+            type="button"
+          />
+          <PageDot
+            $active={homePage === 1}
+            aria-current={homePage === 1 ? "page" : undefined}
+            aria-label="Show second home screen page"
+            onClick={() => setHomePage(1)}
+            type="button"
+          />
         </PageDots>
         <Dock aria-label="Dock">
           <AppButton aria-label="Safari" onClick={() => openApp("safari")}>
