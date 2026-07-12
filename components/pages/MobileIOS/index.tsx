@@ -1,7 +1,9 @@
 import styled from "styled-components";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
+import CalendarApp from "components/pages/MobileIOS/CalendarApp";
 import CameraApp from "components/pages/MobileIOS/CameraApp";
+import IOSStatusBar from "components/pages/MobileIOS/IOSStatusBar";
 import PhotosApp from "components/pages/MobileIOS/PhotosApp";
 import SafariApp from "components/pages/MobileIOS/SafariApp";
 import useCapturedPhotos from "components/pages/MobileIOS/useCapturedPhotos";
@@ -10,25 +12,48 @@ const NotesApp = dynamic(() => import("components/pages/MobileIOS/NotesApp"), {
   ssr: false,
 });
 
-type InternalApp = "camera" | "home" | "notes" | "photos" | "safari";
+type InternalApp =
+  | "calendar"
+  | "camera"
+  | "home"
+  | "notes"
+  | "photos"
+  | "safari";
+type AppId = Exclude<InternalApp, "home">;
+type AppMotion =
+  | "active"
+  | "dragging"
+  | "minimizing"
+  | "restoring"
+  | "switcher";
+
+const APP_NAMES: Record<AppId, string> = {
+  calendar: "Calendar",
+  camera: "Camera",
+  notes: "Notes",
+  photos: "Photos",
+  safari: "Safari",
+};
 
 const Shell = styled.main`
   background: #081024;
   color: #fff;
   font-family:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue",
+    sans-serif;
+  font-synthesis: none;
   inset: 0;
   overflow: hidden;
   position: fixed;
+  -webkit-font-smoothing: antialiased;
 `;
 
 const Wallpaper = styled.section`
-  background-color: #1e285e;
-  background-image:
-    radial-gradient(circle at 8% 3%, #ff9e6c 0, #ec6fa7 19%, transparent 42%),
-    radial-gradient(circle at 90% 28%, #705bff 0, #3a48c7 27%, transparent 54%),
-    radial-gradient(circle at 36% 94%, #25bed5 0, #1760b4 28%, transparent 57%),
-    linear-gradient(155deg, #321553, #101a50 55%, #082a4a);
+  background-color: #1a1717;
+  background-image: url("/System/Wallpapers/ios-family.jpg");
+  background-position: 47% center;
+  background-repeat: no-repeat;
+  background-size: cover;
   display: flex;
   flex-direction: column;
   height: 100dvh;
@@ -37,40 +62,17 @@ const Wallpaper = styled.section`
   position: relative;
 
   &::before {
-    backdrop-filter: blur(40px);
-    background: rgb(255 255 255 / 3%);
+    background: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 19%),
+      rgb(0 0 0 / 7%) 34%,
+      rgb(0 0 0 / 22%) 76%,
+      rgb(0 0 0 / 32%)
+    );
     content: "";
     inset: 0;
     pointer-events: none;
     position: absolute;
-  }
-`;
-
-const StatusBar = styled.header<{ $dark: boolean }>`
-  align-items: center;
-  color: ${({ $dark }) => ($dark ? "#000" : "#fff")};
-  display: flex;
-  font-size: 14px;
-  font-weight: 700;
-  height: max(44px, env(safe-area-inset-top));
-  justify-content: space-between;
-  left: 0;
-  padding: env(safe-area-inset-top) 22px 0;
-  pointer-events: none;
-  position: fixed;
-  right: 0;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 35%);
-  top: 0;
-  z-index: 100;
-
-  > span:first-child {
-    min-width: 56px;
-  }
-
-  > span:last-child {
-    align-items: center;
-    display: flex;
-    gap: 7px;
   }
 `;
 
@@ -80,7 +82,7 @@ const DynamicIsland = styled.div`
   height: 30px;
   left: 50%;
   position: fixed;
-  top: calc(max(9px, env(safe-area-inset-top)) - 2px);
+  top: max(8px, calc(env(safe-area-inset-top) - 50px));
   transform: translateX(-50%);
   width: 102px;
   z-index: 101;
@@ -98,105 +100,41 @@ const DynamicIsland = styled.div`
   }
 `;
 
-const Signal = styled.span`
-  align-items: flex-end;
-  display: flex;
-  gap: 2px;
-  height: 13px;
-
-  i {
-    background: currentcolor;
-    border-radius: 1px;
-    display: block;
-    width: 3px;
-
-    &:nth-child(1) {
-      height: 4px;
-    }
-
-    &:nth-child(2) {
-      height: 7px;
-    }
-
-    &:nth-child(3) {
-      height: 10px;
-    }
-
-    &:nth-child(4) {
-      height: 13px;
-    }
-  }
-`;
-
-const Wifi = styled.span`
-  border: 3px solid currentcolor;
-  border-bottom-color: transparent;
-  border-left-color: transparent;
-  border-radius: 50%;
-  height: 13px;
-  transform: rotate(-45deg);
-  width: 13px;
-`;
-
-const Battery = styled.span`
-  border: 1.5px solid currentcolor;
-  border-radius: 4px;
-  height: 12px;
-  padding: 2px;
-  position: relative;
-  width: 23px;
-
-  &::before {
-    background: currentcolor;
-    border-radius: 1px;
-    content: "";
-    display: block;
-    height: 100%;
-    width: 72%;
-  }
-
-  &::after {
-    background: currentcolor;
-    border-radius: 0 2px 2px 0;
-    content: "";
-    height: 5px;
-    position: absolute;
-    right: -4px;
-    top: 2px;
-    width: 2px;
-  }
-`;
-
 const Widget = styled.section`
   backdrop-filter: blur(24px);
-  background: linear-gradient(145deg, rgb(12 19 42 / 72%), rgb(23 44 83 / 55%));
-  border: 1px solid rgb(255 255 255 / 18%);
+  background: linear-gradient(145deg, rgb(18 18 20 / 76%), rgb(35 35 38 / 58%));
+  border: 0.5px solid rgb(255 255 255 / 25%);
   border-radius: 24px;
   box-shadow: 0 14px 30px rgb(0 0 0 / 16%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   min-height: 126px;
   padding: 18px;
   position: relative;
   z-index: 1;
 
-  time {
-    display: block;
-    font-size: 36px;
-    font-weight: 250;
-    letter-spacing: -0.04em;
-    line-height: 1;
+  h2 {
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    margin: 0;
+    max-width: 285px;
   }
 
   strong {
     display: block;
-    font-size: 17px;
-    margin-top: 15px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 13px;
   }
 
   span {
     color: rgb(255 255 255 / 72%);
     display: block;
     font-size: 12px;
-    margin-top: 3px;
+    margin-top: 2px;
   }
 `;
 
@@ -252,87 +190,86 @@ const IconTile = styled.span<{ $background?: string }>`
   height: 60px;
   justify-content: center;
   overflow: hidden;
+  position: relative;
   width: 60px;
 
   img {
+    display: block;
     height: 100%;
     object-fit: contain;
     width: 100%;
   }
 `;
 
-const PhotosGlyph = styled.span`
-  height: 50px;
-  position: relative;
-  width: 50px;
+const BrandIconTile = styled(IconTile)`
+  background: transparent;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 22%);
 
-  i {
-    background: hsl(var(--petal-hue) 82% 58%);
-    border-radius: 50% 50% 45% 55%;
-    height: 21px;
-    left: 17px;
-    opacity: 90%;
-    position: absolute;
-    top: 4px;
-    transform: rotate(var(--petal-angle));
-    transform-origin: 8px 21px;
-    width: 16px;
+  img {
+    border-radius: inherit;
+    object-fit: cover;
+    transform: scale(1.025);
   }
 `;
 
-const CameraGlyph = styled.span`
-  background:
-    radial-gradient(
-      circle,
-      #18212c 0 19%,
-      #3d4b59 20% 31%,
-      #111 32% 43%,
-      transparent 44%
-    ),
-    linear-gradient(#d9dde1, #aeb5bd);
-  border-radius: 11px;
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 22%);
-  height: 48px;
+const AppIconFrame = styled.span`
+  display: block;
+  height: 60px;
   position: relative;
-  width: 54px;
-
-  &::after {
-    background: #596069;
-    border-radius: 50%;
-    content: "";
-    height: 5px;
-    position: absolute;
-    right: 7px;
-    top: 7px;
-    width: 5px;
-  }
+  width: 60px;
 `;
 
-const NotesGlyph = styled.span`
+const NotificationBadge = styled.span`
+  align-items: center;
+  background: #ff3b30;
+  border-radius: 999px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 38%);
+  color: #fff;
+  display: flex;
+  font-size: 12px;
+  font-weight: 700;
+  height: 21px;
+  justify-content: center;
+  line-height: 1;
+  min-width: 21px;
+  padding: 0 5px;
+  position: absolute;
+  right: -7px;
+  text-shadow: none;
+  top: -7px;
+  z-index: 4;
+`;
+
+const PhotosAsset = styled.img`
+  height: 52px !important;
+  object-fit: contain !important;
+  width: 52px !important;
+`;
+
+const CalendarIcon = styled.span`
   background: #fff;
+  color: #111;
   height: 100%;
-  position: relative;
+  padding-top: 5px;
+  text-align: center;
   width: 100%;
 
-  &::before {
-    background: linear-gradient(#ffd84a, #f8c72d);
-    content: "";
-    height: 18px;
-    left: 0;
-    position: absolute;
-    right: 0;
-    top: 0;
+  small {
+    color: #ff3b30;
+    display: block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    line-height: 1;
+    text-transform: uppercase;
   }
 
-  &::after {
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent 0 7px,
-      #d6d6da 7px 8px
-    );
-    content: "";
-    inset: 21px 8px 6px;
-    position: absolute;
+  strong {
+    display: block;
+    font-size: 35px;
+    font-weight: 350;
+    letter-spacing: -0.06em;
+    line-height: 1.05;
   }
 `;
 
@@ -356,36 +293,6 @@ const SafariGlyph = styled.span`
     top: 50%;
     transform: translate(-50%, -50%) rotate(45deg);
     width: 11px;
-  }
-`;
-
-const MailGlyph = styled.span`
-  border: 3px solid #fff;
-  border-radius: 3px;
-  height: 31px;
-  position: relative;
-  width: 42px;
-
-  &::before,
-  &::after {
-    background: #fff;
-    content: "";
-    height: 3px;
-    position: absolute;
-    top: 8px;
-    width: 25px;
-  }
-
-  &::before {
-    left: 0;
-    transform: rotate(34deg);
-    transform-origin: left center;
-  }
-
-  &::after {
-    right: 0;
-    transform: rotate(-34deg);
-    transform-origin: right center;
   }
 `;
 
@@ -434,7 +341,93 @@ const PageDots = styled.div`
   }
 `;
 
-const HomeGesture = styled.button<{ $dark: boolean }>`
+const AppStage = styled.div<{
+  $motion: AppMotion;
+  $progress: number;
+}>`
+  background: #000;
+  border-radius: ${({ $motion, $progress }) => {
+    if ($motion === "switcher" || $motion === "minimizing") return "42px";
+    if ($motion === "dragging") return `${Math.round($progress * 42)}px`;
+
+    return "0";
+  }};
+  box-shadow: ${({ $motion }) =>
+    $motion === "switcher" ? "0 24px 70px rgb(0 0 0 / 52%)" : "none"};
+  inset: 0;
+  opacity: ${({ $motion }) => ($motion === "minimizing" ? 0 : 1)};
+  overflow: hidden;
+  pointer-events: ${({ $motion }) =>
+    $motion === "switcher" || $motion === "minimizing" ? "none" : "auto"};
+  position: fixed;
+  transform: ${({ $motion, $progress }) => {
+    if ($motion === "minimizing") {
+      return "translate3d(0, 42vh, 0) scale(0.12)";
+    }
+
+    if ($motion === "switcher") {
+      return "translate3d(0, -2vh, 0) scale(0.82)";
+    }
+
+    if ($motion === "dragging") {
+      return `translate3d(0, ${Math.round(
+        $progress * -18
+      )}px, 0) scale(${1 - $progress * 0.14})`;
+    }
+
+    return "translate3d(0, 0, 0) scale(1)";
+  }};
+  transform-origin: 50% 92%;
+  transition: ${({ $motion }) =>
+    $motion === "dragging"
+      ? "none"
+      : "border-radius 380ms cubic-bezier(.22,.78,.12,1), box-shadow 380ms ease, opacity 330ms ease, transform 380ms cubic-bezier(.22,.78,.12,1)"};
+  will-change: border-radius, opacity, transform;
+  z-index: 30;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+const SwitcherBackdrop = styled.button`
+  backdrop-filter: blur(14px) saturate(115%);
+  background: rgb(0 0 0 / 30%);
+  inset: 0;
+  position: fixed;
+  z-index: 24;
+`;
+
+const SwitcherCardButton = styled.button`
+  background: transparent;
+  border-radius: 42px;
+  bottom: 3%;
+  left: 8%;
+  position: fixed;
+  right: 8%;
+  top: 14%;
+  z-index: 32;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 3px #0a84ff;
+  }
+`;
+
+const SwitcherHint = styled.div`
+  bottom: calc(54px + env(safe-area-inset-bottom));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  left: 50%;
+  pointer-events: none;
+  position: fixed;
+  text-shadow: 0 1px 4px #000;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 34;
+`;
+
+const HomeGesture = styled.button<{ $dark: boolean; $progress: number }>`
   background: transparent;
   bottom: 0;
   height: calc(31px + env(safe-area-inset-bottom));
@@ -442,7 +435,7 @@ const HomeGesture = styled.button<{ $dark: boolean }>`
   position: fixed;
   right: 0;
   touch-action: none;
-  z-index: 140;
+  z-index: 180;
 
   &::after {
     background: ${({ $dark }) =>
@@ -453,21 +446,31 @@ const HomeGesture = styled.button<{ $dark: boolean }>`
     height: 5px;
     left: 50%;
     position: absolute;
-    transform: translateX(-50%);
-    width: 132px;
+    transform: translateX(-50%)
+      translateY(${({ $progress }) => `${Math.round($progress * -5)}px`});
+    transition:
+      transform 120ms ease,
+      width 120ms ease;
+    width: ${({ $progress }) => `${132 + Math.round($progress * 12)}px`};
   }
 `;
 
-const IOSAppIcon = ({
-  children,
-}: {
-  children: React.ReactNode;
-}): React.ReactElement => <IconTile>{children}</IconTile>;
-
 const MobileIOS = (): React.ReactElement => {
   const [activeApp, setActiveApp] = useState<InternalApp>("home");
+  const [appMotion, setAppMotion] = useState<AppMotion>("active");
+  const [dragProgress, setDragProgress] = useState(0);
+  const [lastApp, setLastApp] = useState<AppId>();
   const [now, setNow] = useState(() => new Date());
-  const homeGestureStart = useRef<number | undefined>(undefined);
+  const [photoViewerOpen, setPhotoViewerOpen] = useState(false);
+  const animationTimer = useRef<number | undefined>(undefined);
+  const holdTimer = useRef<number | undefined>(undefined);
+  const gesture = useRef({
+    held: false,
+    lastY: 0,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+  });
   const { addPhoto, capturedPhotos, deletePhoto } = useCapturedPhotos();
 
   useEffect(() => {
@@ -477,44 +480,11 @@ const MobileIOS = (): React.ReactElement => {
   }, []);
 
   useEffect(() => {
-    if (activeApp === "home") return undefined;
-
-    let touchStartY: number | undefined;
-    const captureTouchStart = (event: TouchEvent): void => {
-      const touch = event.touches.item(0);
-
-      touchStartY =
-        touch && touch.clientY >= window.innerHeight - 56
-          ? touch.clientY
-          : undefined;
-    };
-    const captureTouchEnd = (event: TouchEvent): void => {
-      const touchEndY = event.changedTouches.item(0)?.clientY;
-
-      if (
-        touchStartY !== undefined &&
-        touchEndY !== undefined &&
-        touchStartY - touchEndY >= 24
-      ) {
-        setActiveApp("home");
-      }
-
-      touchStartY = undefined;
-    };
-    const cancelTouch = (): void => {
-      touchStartY = undefined;
-    };
-
-    window.addEventListener("touchstart", captureTouchStart, { passive: true });
-    window.addEventListener("touchend", captureTouchEnd, { passive: true });
-    window.addEventListener("touchcancel", cancelTouch, { passive: true });
-
     return () => {
-      window.removeEventListener("touchstart", captureTouchStart);
-      window.removeEventListener("touchend", captureTouchEnd);
-      window.removeEventListener("touchcancel", cancelTouch);
+      if (animationTimer.current) window.clearTimeout(animationTimer.current);
+      if (holdTimer.current) window.clearTimeout(holdTimer.current);
     };
-  }, [activeApp]);
+  }, []);
 
   const time = useMemo(
     () =>
@@ -527,84 +497,210 @@ const MobileIOS = (): React.ReactElement => {
   const date = useMemo(
     () =>
       new Intl.DateTimeFormat(undefined, {
+        day: "numeric",
         month: "long",
         weekday: "long",
       }).format(now),
     [now]
   );
+  const calendarWeekday = useMemo(
+    () => new Intl.DateTimeFormat(undefined, { weekday: "short" }).format(now),
+    [now]
+  );
+  const clearHoldTimer = (): void => {
+    if (holdTimer.current) window.clearTimeout(holdTimer.current);
+    holdTimer.current = undefined;
+  };
+  const clearAnimationTimer = (): void => {
+    if (animationTimer.current) window.clearTimeout(animationTimer.current);
+    animationTimer.current = undefined;
+  };
+  const openApp = (app: AppId): void => {
+    clearAnimationTimer();
+    clearHoldTimer();
+    setActiveApp(app);
+    if (app !== "photos") setPhotoViewerOpen(false);
+    setLastApp(app);
+    setAppMotion("active");
+    setDragProgress(0);
+  };
+  const minimizeActiveApp = (): void => {
+    if (activeApp === "home") return;
+
+    clearAnimationTimer();
+    clearHoldTimer();
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    setLastApp(activeApp);
+    setDragProgress(1);
+    setAppMotion("minimizing");
+    animationTimer.current = window.setTimeout(() => {
+      setActiveApp("home");
+      setAppMotion("active");
+      setDragProgress(0);
+    }, 380);
+  };
+  const showAppSwitcher = (): void => {
+    if (activeApp === "home") return;
+
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+    gesture.current.held = true;
+    setLastApp(activeApp);
+    setDragProgress(0);
+    setAppMotion("switcher");
+  };
+  const restoreSwitcherApp = (): void => {
+    clearAnimationTimer();
+    setAppMotion("restoring");
+    animationTimer.current = window.setTimeout(
+      () => setAppMotion("active"),
+      380
+    );
+  };
   const startHomeGesture = (
     event: React.PointerEvent<HTMLButtonElement>
   ): void => {
-    homeGestureStart.current = event.clientY;
+    if (
+      !event.isPrimary ||
+      activeApp === "home" ||
+      appMotion === "switcher" ||
+      appMotion === "minimizing"
+    ) {
+      return;
+    }
+
+    clearAnimationTimer();
+    clearHoldTimer();
+    gesture.current = {
+      held: false,
+      lastY: event.clientY,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+    };
     event.currentTarget.setPointerCapture(event.pointerId);
+    setDragProgress(0);
+    setAppMotion("dragging");
+  };
+  const moveHomeGesture = (
+    event: React.PointerEvent<HTMLButtonElement>
+  ): void => {
+    if (
+      event.pointerId !== gesture.current.pointerId ||
+      activeApp === "home" ||
+      gesture.current.held
+    ) {
+      return;
+    }
+
+    const horizontalDistance = Math.abs(event.clientX - gesture.current.startX);
+    const upwardDistance = Math.max(0, gesture.current.startY - event.clientY);
+
+    if (horizontalDistance > upwardDistance * 1.2) {
+      clearHoldTimer();
+      return;
+    }
+
+    setDragProgress(Math.min(1, upwardDistance / 190));
+    if (upwardDistance < 48) {
+      clearHoldTimer();
+      gesture.current.lastY = event.clientY;
+      return;
+    }
+
+    if (Math.abs(gesture.current.lastY - event.clientY) > 4) {
+      clearHoldTimer();
+      gesture.current.lastY = event.clientY;
+      holdTimer.current = window.setTimeout(showAppSwitcher, 240);
+    }
   };
   const finishHomeGesture = (
     event: React.PointerEvent<HTMLButtonElement>
   ): void => {
-    const start = homeGestureStart.current;
+    if (event.pointerId !== gesture.current.pointerId) return;
 
-    homeGestureStart.current = undefined;
-    if (start === undefined || start - event.clientY < 24) return;
+    const upwardDistance = gesture.current.startY - event.clientY;
+    const held = gesture.current.held;
 
-    setActiveApp("home");
+    gesture.current.pointerId = -1;
+    clearHoldTimer();
+    if (held) return;
+
+    if (upwardDistance >= 58) {
+      minimizeActiveApp();
+      return;
+    }
+
+    setDragProgress(0);
+    setAppMotion("restoring");
+    clearAnimationTimer();
+    animationTimer.current = window.setTimeout(
+      () => setAppMotion("active"),
+      380
+    );
   };
-  const startHomeTouch = (event: React.TouchEvent<HTMLButtonElement>): void => {
-    homeGestureStart.current = event.touches.item(0)?.clientY;
-  };
-  const finishHomeTouch = (
-    event: React.TouchEvent<HTMLButtonElement>
-  ): void => {
-    const start = homeGestureStart.current;
-    const end = event.changedTouches.item(0)?.clientY;
+  const cancelHomeGesture = (): void => {
+    if (gesture.current.pointerId === -1) return;
 
-    homeGestureStart.current = undefined;
-    if (start === undefined || end === undefined || start - end < 24) return;
+    clearHoldTimer();
+    gesture.current.pointerId = -1;
+    if (gesture.current.held) return;
 
-    setActiveApp("home");
+    setDragProgress(0);
+    setAppMotion("restoring");
+    clearAnimationTimer();
+    animationTimer.current = window.setTimeout(
+      () => setAppMotion("active"),
+      380
+    );
   };
+  const darkStatusBar =
+    activeApp !== "home" &&
+    appMotion !== "switcher" &&
+    appMotion !== "minimizing" &&
+    ((activeApp === "photos" && !photoViewerOpen) || activeApp === "calendar");
 
   return (
     <Shell aria-label="Andrew Gu iOS portfolio">
-      <StatusBar $dark={activeApp === "photos"}>
-        <span>{time}</span>
-        <span>
-          <Signal aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </Signal>
-          <Wifi aria-hidden="true" />
-          <Battery aria-hidden="true" />
-        </span>
-      </StatusBar>
+      <IOSStatusBar dark={darkStatusBar} time={time} />
       <DynamicIsland aria-hidden="true" />
 
       <Wallpaper>
         <Widget>
-          <time>{time}</time>
+          <h2>Hi, this is my personal website :))</h2>
           <strong>Andrew Gu</strong>
           <span>{date}</span>
         </Widget>
         <Apps aria-label="Apps">
           <App
+            aria-label="LinkedIn, 2 notifications"
             href="https://www.linkedin.com/in/andrew-gu-b32348372/"
             rel="noreferrer"
             target="_blank"
           >
-            <IconTile>
-              <img alt="" src="/System/Icons/linkedin.png" />
-            </IconTile>
+            <AppIconFrame>
+              <BrandIconTile>
+                <img alt="" src="/System/Icons/linkedin.png" />
+              </BrandIconTile>
+              <NotificationBadge aria-hidden="true">2</NotificationBadge>
+            </AppIconFrame>
             <span>LinkedIn</span>
           </App>
           <App
+            aria-label="Instagram, 5 notifications"
             href="https://www.instagram.com/klangersmedia/"
             rel="noreferrer"
             target="_blank"
           >
-            <IconTile>
-              <img alt="" src="/System/Icons/instagram-mobile.png" />
-            </IconTile>
+            <AppIconFrame>
+              <BrandIconTile>
+                <img alt="" src="/System/Icons/instagram-mobile.png" />
+              </BrandIconTile>
+              <NotificationBadge aria-hidden="true">5</NotificationBadge>
+            </AppIconFrame>
             <span>Instagram</span>
           </App>
           <App
@@ -612,16 +708,25 @@ const MobileIOS = (): React.ReactElement => {
             rel="noreferrer"
             target="_blank"
           >
-            <IconTile $background="#fff">
-              <img alt="" src="/System/Icons/youtube.png" />
-            </IconTile>
+            <BrandIconTile>
+              <img alt="" src="/System/Icons/ios-youtube.png" />
+            </BrandIconTile>
             <span>YouTube</span>
           </App>
-          <AppButton onClick={() => setActiveApp("notes")}>
-            <IconTile $background="#fff">
-              <NotesGlyph aria-hidden="true" />
-            </IconTile>
+          <AppButton aria-label="Notes" onClick={() => openApp("notes")}>
+            <BrandIconTile>
+              <img alt="" src="/System/Icons/ios-notes.png" />
+            </BrandIconTile>
             <span>Notes</span>
+          </AppButton>
+          <AppButton aria-label="Calendar" onClick={() => openApp("calendar")}>
+            <IconTile $background="#fff">
+              <CalendarIcon aria-hidden="true">
+                <small>{calendarWeekday}</small>
+                <strong>{now.getDate()}</strong>
+              </CalendarIcon>
+            </IconTile>
+            <span>Calendar</span>
           </AppButton>
           <App href="https://competopia.ai" rel="noreferrer" target="_blank">
             <IconTile $background="#080808">
@@ -642,84 +747,96 @@ const MobileIOS = (): React.ReactElement => {
           <span />
         </PageDots>
         <Dock aria-label="Dock">
-          <AppButton aria-label="Safari" onClick={() => setActiveApp("safari")}>
+          <AppButton aria-label="Safari" onClick={() => openApp("safari")}>
             <IconTile $background="#fff">
               <SafariGlyph aria-hidden="true" />
             </IconTile>
             <span>Safari</span>
           </AppButton>
           <App aria-label="Mail" href="mailto:klangersmedia@gmail.com">
-            <IconTile $background="linear-gradient(#55b8ff, #087cff)">
-              <MailGlyph aria-hidden="true" />
-            </IconTile>
+            <BrandIconTile>
+              <img alt="" src="/System/Icons/ios-mail.svg" />
+            </BrandIconTile>
             <span>Mail</span>
           </App>
-          <AppButton aria-label="Photos" onClick={() => setActiveApp("photos")}>
-            <IOSAppIcon>
-              <PhotosGlyph aria-hidden="true">
-                {Array.from({ length: 8 }, (_, index) => (
-                  <i
-                    key={index}
-                    style={
-                      {
-                        "--petal-angle": `${index * 45}deg`,
-                        "--petal-hue": index * 45,
-                      } as React.CSSProperties
-                    }
-                  />
-                ))}
-              </PhotosGlyph>
-            </IOSAppIcon>
+          <AppButton aria-label="Photos" onClick={() => openApp("photos")}>
+            <IconTile $background="#fff">
+              <PhotosAsset alt="" src="/System/Icons/ios-photos.png" />
+            </IconTile>
             <span>Photos</span>
           </AppButton>
-          <AppButton aria-label="Camera" onClick={() => setActiveApp("camera")}>
-            <IconTile $background="linear-gradient(#eef1f4, #aeb5bd)">
-              <CameraGlyph aria-hidden="true" />
-            </IconTile>
+          <AppButton aria-label="Camera" onClick={() => openApp("camera")}>
+            <BrandIconTile>
+              <img alt="" src="/System/Icons/ios-camera.png" />
+            </BrandIconTile>
             <span>Camera</span>
           </AppButton>
         </Dock>
       </Wallpaper>
 
-      {activeApp === "photos" && (
-        <PhotosApp
-          capturedPhotos={capturedPhotos}
-          deletePhoto={deletePhoto}
-          onClose={() => setActiveApp("home")}
-          onOpenCamera={() => setActiveApp("camera")}
+      {appMotion === "switcher" && (
+        <SwitcherBackdrop
+          aria-label="Close app switcher"
+          onClick={minimizeActiveApp}
+          type="button"
         />
       )}
-      {activeApp === "camera" && (
-        <CameraApp
-          addPhoto={addPhoto}
-          capturedPhotos={capturedPhotos}
-          onClose={() => setActiveApp("home")}
-          onOpenPhotos={() => setActiveApp("photos")}
-        />
+      {activeApp !== "home" && (
+        <AppStage $motion={appMotion} $progress={dragProgress}>
+          {activeApp === "calendar" && (
+            <CalendarApp onClose={minimizeActiveApp} />
+          )}
+          {activeApp === "photos" && (
+            <PhotosApp
+              capturedPhotos={capturedPhotos}
+              deletePhoto={deletePhoto}
+              onClose={minimizeActiveApp}
+              onOpenCamera={() => openApp("camera")}
+              onViewerChange={setPhotoViewerOpen}
+            />
+          )}
+          {activeApp === "camera" && (
+            <CameraApp
+              addPhoto={addPhoto}
+              capturedPhotos={capturedPhotos}
+              isForeground={
+                appMotion !== "switcher" && appMotion !== "minimizing"
+              }
+              onClose={minimizeActiveApp}
+              onOpenPhotos={() => openApp("photos")}
+            />
+          )}
+          {activeApp === "notes" && <NotesApp />}
+          {activeApp === "safari" && <SafariApp onClose={minimizeActiveApp} />}
+        </AppStage>
       )}
-      {activeApp === "notes" && <NotesApp />}
-      {activeApp === "safari" && (
-        <SafariApp onClose={() => setActiveApp("home")} />
+      {appMotion === "switcher" && activeApp !== "home" && (
+        <>
+          <SwitcherCardButton
+            aria-label={`Return to ${APP_NAMES[activeApp]}`}
+            onClick={restoreSwitcherApp}
+            type="button"
+          />
+          <SwitcherHint>
+            Tap to return to {lastApp ? APP_NAMES[lastApp] : "the app"}
+          </SwitcherHint>
+        </>
       )}
       {activeApp !== "home" && (
         <HomeGesture
-          $dark={activeApp === "photos"}
+          $dark={darkStatusBar}
+          $progress={dragProgress}
           aria-label="Return Home"
           onKeyDown={(event) => {
             if (event.key === "Enter" || event.key === " ") {
-              setActiveApp("home");
+              minimizeActiveApp();
             }
           }}
-          onPointerCancel={() => {
-            homeGestureStart.current = undefined;
-          }}
+          onLostPointerCapture={cancelHomeGesture}
+          onPointerCancel={cancelHomeGesture}
           onPointerDown={startHomeGesture}
+          onPointerMove={moveHomeGesture}
           onPointerUp={finishHomeGesture}
-          onTouchCancel={() => {
-            homeGestureStart.current = undefined;
-          }}
-          onTouchEnd={finishHomeTouch}
-          onTouchStart={startHomeTouch}
           type="button"
         />
       )}

@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   getPhotoSource,
   photos,
@@ -13,6 +13,7 @@ type PhotosAppProps = {
   deletePhoto: (id: string) => Promise<void>;
   onClose: () => void;
   onOpenCamera: () => void;
+  onViewerChange: (open: boolean) => void;
 };
 
 type GalleryItem = {
@@ -254,9 +255,21 @@ const PhotosApp = ({
   deletePhoto,
   onClose,
   onOpenCamera,
+  onViewerChange,
 }: PhotosAppProps): React.ReactElement => {
   const [filter, setFilter] = useState<"all" | "captures" | SectionId>("all");
   const [selected, setSelected] = useState<GalleryItem>();
+
+  useEffect(() => {
+    onViewerChange(Boolean(selected));
+  }, [onViewerChange, selected]);
+
+  useEffect(
+    () => () => {
+      onViewerChange(false);
+    },
+    [onViewerChange]
+  );
   const galleryItems = useMemo<GalleryItem[]>(
     () => [
       ...capturedPhotos.map((photo, index) => ({

@@ -43,7 +43,7 @@ const nextConfig = {
         },
         {
           key: "Permissions-Policy",
-          value: "camera=(self)",
+          value: "battery=(self), camera=(self)",
         },
       ],
     },

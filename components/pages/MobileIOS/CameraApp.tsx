@@ -8,6 +8,7 @@ import {
 type CameraAppProps = {
   addPhoto: (blob: Blob) => Promise<StoredPhoto>;
   capturedPhotos: CapturedPhoto[];
+  isForeground: boolean;
   onClose: () => void;
   onOpenPhotos: () => void;
 };
@@ -226,6 +227,7 @@ const getCameraErrorMessage = (error?: DOMException): string => {
 const CameraApp = ({
   addPhoto,
   capturedPhotos,
+  isForeground,
   onClose,
   onOpenPhotos,
 }: CameraAppProps): React.ReactElement => {
@@ -235,9 +237,13 @@ const CameraApp = ({
   const [cameraError, setCameraError] = useState<DOMException>();
   const [flash, setFlash] = useState(false);
   const [ready, setReady] = useState(false);
+  const foregroundRef = useRef(isForeground);
+  const requestGeneration = useRef(0);
   const streamRef = useRef<MediaStream>(undefined);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  foregroundRef.current = isForeground;
   const stopCamera = useCallback((): void => {
+    requestGeneration.current += 1;
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = undefined;
     if (videoRef.current) videoRef.current.srcObject = null;
@@ -245,6 +251,7 @@ const CameraApp = ({
   }, []);
   const startCamera = useCallback(async (): Promise<void> => {
     stopCamera();
+    const requestId = requestGeneration.current;
     setCameraError(undefined);
 
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -274,27 +281,48 @@ const CameraApp = ({
         });
       }
 
+      if (requestId !== requestGeneration.current || !foregroundRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
       streamRef.current = stream;
 
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         await videoRef.current.play();
+
+        if (requestId !== requestGeneration.current || !foregroundRef.current) {
+          stream.getTracks().forEach((track) => track.stop());
+          if (videoRef.current?.srcObject === stream) {
+            videoRef.current.srcObject = null;
+          }
+          return;
+        }
+
         setReady(true);
       }
     } catch (error) {
-      setCameraError(error as DOMException);
+      const currentRequest =
+        requestId === requestGeneration.current && foregroundRef.current;
+
+      if (currentRequest) {
+        stopCamera();
+        setCameraError(error as DOMException);
+      }
     }
   }, [facingMode, stopCamera]);
 
   useEffect(() => {
-    startCamera();
+    if (isForeground) startCamera();
+    else stopCamera();
 
     return stopCamera;
-  }, [startCamera, stopCamera]);
+  }, [isForeground, startCamera, stopCamera]);
 
   useEffect(() => {
     const handleVisibility = (): void => {
-      if (document.hidden) stopCamera();
+      if (document.hidden || !isForeground) stopCamera();
       else startCamera();
     };
 
@@ -302,7 +330,7 @@ const CameraApp = ({
 
     return () =>
       document.removeEventListener("visibilitychange", handleVisibility);
-  }, [startCamera, stopCamera]);
+  }, [isForeground, startCamera, stopCamera]);
 
   const capture = useCallback(async (): Promise<void> => {
     const video = videoRef.current;
