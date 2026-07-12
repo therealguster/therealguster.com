@@ -7,8 +7,12 @@ import IOSStatusBar from "components/pages/MobileIOS/IOSStatusBar";
 import PhotosApp from "components/pages/MobileIOS/PhotosApp";
 import PhotosWidget from "components/pages/MobileIOS/PhotosWidget";
 import RemindersApp from "components/pages/MobileIOS/RemindersApp";
+import ReorderableAppGrid, {
+  type ReorderableAppGridItem,
+} from "components/pages/MobileIOS/ReorderableAppGrid";
 import SafariApp from "components/pages/MobileIOS/SafariApp";
 import useCapturedPhotos from "components/pages/MobileIOS/useCapturedPhotos";
+import YouTubeApp from "components/pages/MobileIOS/YouTubeApp";
 import { getPhotoSource, photos } from "pages/photography";
 
 const NotesApp = dynamic(() => import("components/pages/MobileIOS/NotesApp"), {
@@ -22,7 +26,8 @@ type InternalApp =
   | "notes"
   | "photos"
   | "reminders"
-  | "safari";
+  | "safari"
+  | "youtube";
 type AppId = Exclude<InternalApp, "home">;
 type AppMotion =
   | "active"
@@ -39,7 +44,11 @@ const APP_NAMES: Record<AppId, string> = {
   photos: "Photos",
   reminders: "Reminders",
   safari: "Safari",
+  youtube: "YouTube",
 };
+
+const INSTAGRAM_APP_URL = "instagram://user?username=klangersmedia";
+const INSTAGRAM_WEB_URL = "https://www.instagram.com/klangersmedia/";
 
 const Shell = styled.main`
   background: #081024;
@@ -265,27 +274,18 @@ const HomePage = styled.section`
   padding: 0 20px;
 `;
 
-const SecondaryApps = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, 60px);
-  justify-content: space-between;
+const SecondaryApps = styled(ReorderableAppGrid)`
   position: relative;
-  row-gap: 22px;
   z-index: 1;
 `;
 
-const Apps = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, 60px);
-  justify-content: space-between;
+const Apps = styled(ReorderableAppGrid)`
   margin-top: 25px;
   position: relative;
-  row-gap: 22px;
   z-index: 1;
 
   @media (max-height: 700px) {
     margin-top: 18px;
-    row-gap: 16px;
   }
 `;
 
@@ -388,29 +388,36 @@ const PhotosAsset = styled.img`
 `;
 
 const CalendarIcon = styled.span`
+  align-items: center;
   background: #fff;
   color: #111;
+  display: flex;
+  flex-direction: column;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue",
+    sans-serif;
   height: 100%;
-  padding-top: 5px;
+  padding-top: 4px;
   text-align: center;
   width: 100%;
 
   small {
     color: #ff3b30;
     display: block;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.035em;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
     line-height: 1;
     text-transform: uppercase;
   }
 
   strong {
     display: block;
-    font-size: 35px;
-    font-weight: 350;
-    letter-spacing: -0.06em;
-    line-height: 1.05;
+    font-size: 34px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 300;
+    letter-spacing: -0.045em;
+    line-height: 1.08;
   }
 `;
 
@@ -614,6 +621,10 @@ const MobileIOS = (): React.ReactElement => {
   const [photoViewerOpen, setPhotoViewerOpen] = useState(false);
   const animationTimer = useRef<number | undefined>(undefined);
   const holdTimer = useRef<number | undefined>(undefined);
+  const instagramFallbackTimer = useRef<number | undefined>(undefined);
+  const instagramVisibilityHandler = useRef<(() => void) | undefined>(
+    undefined
+  );
   const gesture = useRef({
     held: false,
     lastY: 0,
@@ -655,6 +666,15 @@ const MobileIOS = (): React.ReactElement => {
     return () => {
       if (animationTimer.current) window.clearTimeout(animationTimer.current);
       if (holdTimer.current) window.clearTimeout(holdTimer.current);
+      if (instagramFallbackTimer.current) {
+        window.clearTimeout(instagramFallbackTimer.current);
+      }
+      if (instagramVisibilityHandler.current) {
+        document.removeEventListener(
+          "visibilitychange",
+          instagramVisibilityHandler.current
+        );
+      }
     };
   }, []);
 
@@ -700,6 +720,40 @@ const MobileIOS = (): React.ReactElement => {
   const clearAnimationTimer = (): void => {
     if (animationTimer.current) window.clearTimeout(animationTimer.current);
     animationTimer.current = undefined;
+  };
+  const clearInstagramFallback = (): void => {
+    if (instagramFallbackTimer.current) {
+      window.clearTimeout(instagramFallbackTimer.current);
+      instagramFallbackTimer.current = undefined;
+    }
+    if (instagramVisibilityHandler.current) {
+      document.removeEventListener(
+        "visibilitychange",
+        instagramVisibilityHandler.current
+      );
+      instagramVisibilityHandler.current = undefined;
+    }
+  };
+  const openInstagram = (event: React.MouseEvent<HTMLAnchorElement>): void => {
+    const isIOS =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    if (!isIOS) return;
+
+    event.preventDefault();
+    clearInstagramFallback();
+    const handleVisibilityChange = (): void => {
+      if (document.visibilityState === "hidden") clearInstagramFallback();
+    };
+
+    instagramVisibilityHandler.current = handleVisibilityChange;
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    instagramFallbackTimer.current = window.setTimeout(() => {
+      clearInstagramFallback();
+      window.location.assign(INSTAGRAM_WEB_URL);
+    }, 1_100);
+    window.location.assign(INSTAGRAM_APP_URL);
   };
   const startHomeSwipe = (event: React.PointerEvent<HTMLDivElement>): void => {
     if (!event.isPrimary || activeApp !== "home") return;
@@ -932,7 +986,190 @@ const MobileIOS = (): React.ReactElement => {
     appMotion !== "minimizing" &&
     ((activeApp === "photos" && !photoViewerOpen) ||
       activeApp === "calendar" ||
-      activeApp === "reminders");
+      activeApp === "reminders" ||
+      activeApp === "youtube");
+  const primaryAppItems: ReorderableAppGridItem[] = [
+    {
+      content: (
+        <App
+          aria-label="LinkedIn, 2 notifications"
+          href="https://www.linkedin.com/in/andrew-gu-b32348372/"
+          rel="noreferrer"
+          target="_blank"
+        >
+          <AppIconFrame>
+            <BrandIconTile>
+              <img alt="" src="/System/Icons/linkedin.png" />
+            </BrandIconTile>
+            <NotificationBadge aria-hidden="true">2</NotificationBadge>
+          </AppIconFrame>
+          <span>LinkedIn</span>
+        </App>
+      ),
+      id: "linkedin",
+    },
+    {
+      content: (
+        <App
+          aria-label="Instagram, 5 notifications"
+          href={INSTAGRAM_WEB_URL}
+          onClick={openInstagram}
+          rel="noreferrer"
+          target="_blank"
+        >
+          <AppIconFrame>
+            <BrandIconTile>
+              <img alt="" src="/System/Icons/instagram-mobile.png" />
+            </BrandIconTile>
+            <NotificationBadge aria-hidden="true">5</NotificationBadge>
+          </AppIconFrame>
+          <span>Instagram</span>
+        </App>
+      ),
+      id: "instagram",
+    },
+    {
+      content: (
+        <AppButton aria-label="YouTube" onClick={() => openApp("youtube")}>
+          <BrandIconTile>
+            <img alt="" src="/System/Icons/ios-youtube.png" />
+          </BrandIconTile>
+          <span>YouTube</span>
+        </AppButton>
+      ),
+      id: "youtube",
+    },
+    {
+      content: (
+        <AppButton aria-label="Notes" onClick={() => openApp("notes")}>
+          <BrandIconTile>
+            <img alt="" src="/System/Icons/ios-notes.png" />
+          </BrandIconTile>
+          <span>Notes</span>
+        </AppButton>
+      ),
+      id: "notes",
+    },
+    { content: null, empty: true, id: "face-safe-space" },
+    {
+      content: (
+        <AppButton aria-label="Calendar" onClick={() => openApp("calendar")}>
+          <IconTile $background="#fff">
+            <CalendarIcon aria-hidden="true">
+              <small>{calendarWeekday}</small>
+              <strong>{now.getDate()}</strong>
+            </CalendarIcon>
+          </IconTile>
+          <span>Calendar</span>
+        </AppButton>
+      ),
+      id: "calendar",
+    },
+    {
+      content: (
+        <App href="https://competopia.ai" rel="noreferrer" target="_blank">
+          <IconTile $background="#080808">
+            <img alt="" src="/System/Icons/competopia-mobile.png" />
+          </IconTile>
+          <span>Competopia</span>
+        </App>
+      ),
+      id: "competopia",
+    },
+    {
+      content: (
+        <App href="https://theklangers.com" rel="noreferrer" target="_blank">
+          <IconTile $background="#050505">
+            <img alt="" src="/System/Icons/theklangers.png" />
+          </IconTile>
+          <span>Klangers</span>
+        </App>
+      ),
+      id: "klangers",
+    },
+  ];
+  const secondaryAppItems: ReorderableAppGridItem[] = [
+    {
+      content: (
+        <App href="/photography">
+          <IconTile $background="#f7fbff">
+            <img alt="" src="/System/Icons/photosicon.png" />
+          </IconTile>
+          <span>Photography</span>
+        </App>
+      ),
+      id: "photography",
+    },
+    {
+      content: (
+        <App
+          href="https://danachangfoundation.org/donatenow/"
+          rel="noreferrer"
+          target="_blank"
+        >
+          <IconTile $background="#fff8ee">
+            <img alt="" src="/System/Icons/ios-dcf.png" />
+          </IconTile>
+          <span>DCF</span>
+        </App>
+      ),
+      id: "dcf",
+    },
+    {
+      content: (
+        <App
+          href="https://cad.onshape.com/documents/9f0e48caee2b21d8ca99a92a/w/d3ca10ac6dd35c80084751a5/e/6c60fe8b235f378768a128ac?renderMode=0&uiState=698309f7e5e25d2aa2423d55"
+          rel="noreferrer"
+          target="_blank"
+        >
+          <IconTile $background="#fff">
+            <img alt="" src="/System/Icons/ios-sentinel.png" />
+          </IconTile>
+          <span>Sentinel</span>
+        </App>
+      ),
+      id: "sentinel",
+    },
+    {
+      content: (
+        <App href="https://yovaai.com" rel="noreferrer" target="_blank">
+          <BrandIconTile>
+            <img alt="" src="/System/Icons/ios-yova.png" />
+          </BrandIconTile>
+          <span>Yova</span>
+        </App>
+      ),
+      id: "yova",
+    },
+    {
+      content: (
+        <App
+          href="https://www.sfpianocompetition.org/"
+          rel="noreferrer"
+          target="_blank"
+        >
+          <IconTile $background="#0b0b0b">
+            <img alt="" src="/System/Icons/ios-sfipc.png" />
+          </IconTile>
+          <span>SFIPC</span>
+        </App>
+      ),
+      id: "sfipc",
+    },
+    {
+      content: (
+        <AppButton aria-label="Reminders" onClick={() => openApp("reminders")}>
+          <BrandIconTile>
+            <img alt="" src="/System/Icons/ios-reminders.png" />
+          </BrandIconTile>
+          <span>Reminders</span>
+        </AppButton>
+      ),
+      id: "reminders",
+    },
+    { content: null, empty: true, id: "secondary-space-one" },
+    { content: null, empty: true, id: "secondary-space-two" },
+  ];
 
   return (
     <Shell aria-label="Andrew Gu iOS portfolio">
@@ -977,84 +1214,11 @@ const MobileIOS = (): React.ReactElement => {
                   <time dateTime={machineDate}>{date}</time>
                 </NotesWidgetFooter>
               </NotesWidget>
-              <Apps aria-label="Apps">
-                <App
-                  aria-label="LinkedIn, 2 notifications"
-                  href="https://www.linkedin.com/in/andrew-gu-b32348372/"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  <AppIconFrame>
-                    <BrandIconTile>
-                      <img alt="" src="/System/Icons/linkedin.png" />
-                    </BrandIconTile>
-                    <NotificationBadge aria-hidden="true">2</NotificationBadge>
-                  </AppIconFrame>
-                  <span>LinkedIn</span>
-                </App>
-                <App
-                  aria-label="Instagram, 5 notifications"
-                  href="https://www.instagram.com/klangersmedia/"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  <AppIconFrame>
-                    <BrandIconTile>
-                      <img alt="" src="/System/Icons/instagram-mobile.png" />
-                    </BrandIconTile>
-                    <NotificationBadge aria-hidden="true">5</NotificationBadge>
-                  </AppIconFrame>
-                  <span>Instagram</span>
-                </App>
-                <App
-                  href="https://www.youtube.com/@andrewg6031"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  <BrandIconTile>
-                    <img alt="" src="/System/Icons/ios-youtube.png" />
-                  </BrandIconTile>
-                  <span>YouTube</span>
-                </App>
-                <AppButton aria-label="Notes" onClick={() => openApp("notes")}>
-                  <BrandIconTile>
-                    <img alt="" src="/System/Icons/ios-notes.png" />
-                  </BrandIconTile>
-                  <span>Notes</span>
-                </AppButton>
-                <AppButton
-                  aria-label="Calendar"
-                  onClick={() => openApp("calendar")}
-                >
-                  <IconTile $background="#fff">
-                    <CalendarIcon aria-hidden="true">
-                      <small>{calendarWeekday}</small>
-                      <strong>{now.getDate()}</strong>
-                    </CalendarIcon>
-                  </IconTile>
-                  <span>Calendar</span>
-                </AppButton>
-                <App
-                  href="https://competopia.ai"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  <IconTile $background="#080808">
-                    <img alt="" src="/System/Icons/competopia-mobile.png" />
-                  </IconTile>
-                  <span>Competopia</span>
-                </App>
-                <App
-                  href="https://theklangers.com"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  <IconTile $background="#050505">
-                    <img alt="" src="/System/Icons/theklangers.png" />
-                  </IconTile>
-                  <span>Klangers</span>
-                </App>
-              </Apps>
+              <Apps
+                ariaLabel="Apps"
+                items={primaryAppItems}
+                storageKey="therealguster-ios-home-primary-v1"
+              />
               <PhotosWidgetSlot>
                 <PhotosWidget
                   active={activeApp === "home" && homePage === 0}
@@ -1065,59 +1229,11 @@ const MobileIOS = (): React.ReactElement => {
             </HomePage>
 
             <HomePage aria-label="More apps">
-              <SecondaryApps aria-label="More apps">
-                <App href="/photography">
-                  <IconTile $background="#f7fbff">
-                    <img alt="" src="/System/Icons/photosicon.png" />
-                  </IconTile>
-                  <span>Photography</span>
-                </App>
-                <App
-                  href="https://danachangfoundation.org/donatenow/"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  <IconTile $background="#fff8ee">
-                    <img alt="" src="/System/Icons/ios-dcf.png" />
-                  </IconTile>
-                  <span>DCF</span>
-                </App>
-                <App
-                  href="https://cad.onshape.com/documents/9f0e48caee2b21d8ca99a92a/w/d3ca10ac6dd35c80084751a5/e/6c60fe8b235f378768a128ac?renderMode=0&uiState=698309f7e5e25d2aa2423d55"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  <IconTile $background="#fff">
-                    <img alt="" src="/System/Icons/ios-sentinel.png" />
-                  </IconTile>
-                  <span>Sentinel</span>
-                </App>
-                <App href="https://yovaai.com" rel="noreferrer" target="_blank">
-                  <BrandIconTile>
-                    <img alt="" src="/System/Icons/ios-yova.png" />
-                  </BrandIconTile>
-                  <span>Yova</span>
-                </App>
-                <App
-                  href="https://www.sfpianocompetition.org/"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  <IconTile $background="#0b0b0b">
-                    <img alt="" src="/System/Icons/ios-sfipc.png" />
-                  </IconTile>
-                  <span>SFIPC</span>
-                </App>
-                <AppButton
-                  aria-label="Reminders"
-                  onClick={() => openApp("reminders")}
-                >
-                  <BrandIconTile>
-                    <img alt="" src="/System/Icons/ios-reminders.png" />
-                  </BrandIconTile>
-                  <span>Reminders</span>
-                </AppButton>
-              </SecondaryApps>
+              <SecondaryApps
+                ariaLabel="More apps"
+                items={secondaryAppItems}
+                storageKey="therealguster-ios-home-secondary-v1"
+              />
             </HomePage>
           </HomePageTrack>
         </HomePages>
@@ -1203,6 +1319,14 @@ const MobileIOS = (): React.ReactElement => {
             <RemindersApp onClose={minimizeActiveApp} />
           )}
           {activeApp === "safari" && <SafariApp onClose={minimizeActiveApp} />}
+          {activeApp === "youtube" && (
+            <YouTubeApp
+              foreground={
+                appMotion !== "switcher" && appMotion !== "minimizing"
+              }
+              onClose={minimizeActiveApp}
+            />
+          )}
         </AppStage>
       )}
       {appMotion === "switcher" && activeApp !== "home" && (
