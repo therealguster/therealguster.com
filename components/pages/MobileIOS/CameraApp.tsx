@@ -130,9 +130,9 @@ const BottomControls = styled.footer`
   align-items: center;
   background: #050505;
   display: grid;
-  flex: 0 0 calc(178px + env(safe-area-inset-bottom));
+  flex: 0 0 calc(188px + env(safe-area-inset-bottom));
   grid-template-columns: 1fr 1.3fr 1fr;
-  padding: 18px 24px calc(24px + env(safe-area-inset-bottom));
+  padding: 18px 24px calc(34px + env(safe-area-inset-bottom));
   place-items: center;
   position: relative;
 
@@ -265,7 +265,8 @@ const CameraApp = ({
           },
         });
       } catch (error) {
-        if ((error as DOMException).name !== "OverconstrainedError") throw error;
+        if ((error as DOMException).name !== "OverconstrainedError")
+          throw error;
 
         stream = await navigator.mediaDevices.getUserMedia({
           audio: false,

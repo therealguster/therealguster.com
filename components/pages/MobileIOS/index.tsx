@@ -1,16 +1,22 @@
 import styled from "styled-components";
-import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useMemo, useRef, useState } from "react";
 import CameraApp from "components/pages/MobileIOS/CameraApp";
 import PhotosApp from "components/pages/MobileIOS/PhotosApp";
+import SafariApp from "components/pages/MobileIOS/SafariApp";
 import useCapturedPhotos from "components/pages/MobileIOS/useCapturedPhotos";
 
-type InternalApp = "camera" | "home" | "photos";
+const NotesApp = dynamic(() => import("components/pages/MobileIOS/NotesApp"), {
+  ssr: false,
+});
+
+type InternalApp = "camera" | "home" | "notes" | "photos" | "safari";
 
 const Shell = styled.main`
   background: #081024;
   color: #fff;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
-    sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
   inset: 0;
   overflow: hidden;
   position: fixed;
@@ -18,12 +24,8 @@ const Shell = styled.main`
 
 const Wallpaper = styled.section`
   background-color: #1e285e;
-  background-image: radial-gradient(
-      circle at 8% 3%,
-      #ff9e6c 0,
-      #ec6fa7 19%,
-      transparent 42%
-    ),
+  background-image:
+    radial-gradient(circle at 8% 3%, #ff9e6c 0, #ec6fa7 19%, transparent 42%),
     radial-gradient(circle at 90% 28%, #705bff 0, #3a48c7 27%, transparent 54%),
     radial-gradient(circle at 36% 94%, #25bed5 0, #1760b4 28%, transparent 57%),
     linear-gradient(155deg, #321553, #101a50 55%, #082a4a);
@@ -200,10 +202,11 @@ const Widget = styled.section`
 
 const Apps = styled.div`
   display: grid;
-  gap: 18px 15px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, 60px);
+  justify-content: space-between;
   margin-top: 25px;
   position: relative;
+  row-gap: 22px;
   z-index: 1;
 `;
 
@@ -212,7 +215,7 @@ const App = styled.a`
   color: #fff;
   display: flex;
   flex-direction: column;
-  font-size: 11px;
+  font-size: 12px;
   gap: 6px;
   min-width: 0;
   text-align: center;
@@ -242,13 +245,14 @@ const IconTile = styled.span<{ $background?: string }>`
   align-items: center;
   background: ${({ $background }) => $background || "#fff"};
   border-radius: 22%;
-  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 12%),
+  box-shadow:
+    inset 0 0 0 0.5px rgb(0 0 0 / 12%),
     0 2px 8px rgb(0 0 0 / 18%);
   display: flex;
-  height: clamp(56px, 15vw, 66px);
+  height: 60px;
   justify-content: center;
   overflow: hidden;
-  width: clamp(56px, 15vw, 66px);
+  width: 60px;
 
   img {
     height: 100%;
@@ -277,7 +281,14 @@ const PhotosGlyph = styled.span`
 `;
 
 const CameraGlyph = styled.span`
-  background: radial-gradient(circle, #18212c 0 19%, #3d4b59 20% 31%, #111 32% 43%, transparent 44%),
+  background:
+    radial-gradient(
+      circle,
+      #18212c 0 19%,
+      #3d4b59 20% 31%,
+      #111 32% 43%,
+      transparent 44%
+    ),
     linear-gradient(#d9dde1, #aeb5bd);
   border-radius: 11px;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 22%);
@@ -297,41 +308,84 @@ const CameraGlyph = styled.span`
   }
 `;
 
-const YouTubeIcon = styled.span`
-  background: #f00;
-  border-radius: 14px;
+const NotesGlyph = styled.span`
+  background: #fff;
   height: 100%;
   position: relative;
   width: 100%;
 
-  &::after {
-    border-bottom: 10px solid transparent;
-    border-left: 17px solid #fff;
-    border-top: 10px solid transparent;
+  &::before {
+    background: linear-gradient(#ffd84a, #f8c72d);
     content: "";
-    left: 52%;
+    height: 18px;
+    left: 0;
     position: absolute;
-    top: 50%;
-    transform: translate(-45%, -50%);
+    right: 0;
+    top: 0;
+  }
+
+  &::after {
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0 7px,
+      #d6d6da 7px 8px
+    );
+    content: "";
+    inset: 21px 8px 6px;
+    position: absolute;
   }
 `;
 
 const SafariGlyph = styled.span`
-  background: radial-gradient(circle, #fff 0 46%, #39a9ff 47% 62%, #fff 63% 67%, #1685db 68%);
+  background:
+    radial-gradient(circle, #fff 0 4%, transparent 5%),
+    radial-gradient(circle, #5ac8fa 0 60%, #f8fcff 61% 67%, #168cff 68%);
   border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 86 184 / 28%);
   height: 54px;
   position: relative;
   width: 54px;
 
   &::after {
-    border-bottom: 7px solid transparent;
-    border-left: 29px solid #ec3d5c;
-    border-top: 7px solid transparent;
+    background: linear-gradient(to bottom, #f43f5e 0 48%, #fff 49% 100%);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
     content: "";
-    left: 12px;
+    height: 42px;
+    left: 50%;
     position: absolute;
-    top: 20px;
-    transform: rotate(-48deg);
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(45deg);
+    width: 11px;
+  }
+`;
+
+const MailGlyph = styled.span`
+  border: 3px solid #fff;
+  border-radius: 3px;
+  height: 31px;
+  position: relative;
+  width: 42px;
+
+  &::before,
+  &::after {
+    background: #fff;
+    content: "";
+    height: 3px;
+    position: absolute;
+    top: 8px;
+    width: 25px;
+  }
+
+  &::before {
+    left: 0;
+    transform: rotate(34deg);
+    transform-origin: left center;
+  }
+
+  &::after {
+    right: 0;
+    transform: rotate(-34deg);
+    transform-origin: right center;
   }
 `;
 
@@ -343,10 +397,9 @@ const Dock = styled.nav`
   bottom: calc(23px + env(safe-area-inset-bottom));
   box-shadow: 0 12px 35px rgb(0 0 0 / 18%);
   display: flex;
-  gap: 18px;
-  justify-content: center;
+  justify-content: space-between;
   left: 18px;
-  padding: 11px 20px;
+  padding: 11px 18px;
   position: absolute;
   right: 18px;
   z-index: 2;
@@ -381,25 +434,40 @@ const PageDots = styled.div`
   }
 `;
 
-const HomeIndicator = styled.button<{ $dark: boolean }>`
-  background: ${({ $dark }) => ($dark ? "rgb(0 0 0 / 88%)" : "rgb(255 255 255 / 92%)")};
-  border-radius: 999px;
-  bottom: calc(6px + env(safe-area-inset-bottom));
-  height: 5px;
-  left: 50%;
+const HomeGesture = styled.button<{ $dark: boolean }>`
+  background: transparent;
+  bottom: 0;
+  height: calc(31px + env(safe-area-inset-bottom));
+  left: 0;
   position: fixed;
-  transform: translateX(-50%);
-  width: 132px;
-  z-index: 120;
+  right: 0;
+  touch-action: none;
+  z-index: 140;
+
+  &::after {
+    background: ${({ $dark }) =>
+      $dark ? "rgb(0 0 0 / 88%)" : "rgb(255 255 255 / 92%)"};
+    border-radius: 999px;
+    bottom: calc(6px + env(safe-area-inset-bottom));
+    content: "";
+    height: 5px;
+    left: 50%;
+    position: absolute;
+    transform: translateX(-50%);
+    width: 132px;
+  }
 `;
 
-const IOSAppIcon = ({ children }: { children: React.ReactNode }): React.ReactElement => (
-  <IconTile>{children}</IconTile>
-);
+const IOSAppIcon = ({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.ReactElement => <IconTile>{children}</IconTile>;
 
 const MobileIOS = (): React.ReactElement => {
   const [activeApp, setActiveApp] = useState<InternalApp>("home");
   const [now, setNow] = useState(() => new Date());
+  const homeGestureStart = useRef<number | undefined>(undefined);
   const { addPhoto, capturedPhotos, deletePhoto } = useCapturedPhotos();
 
   useEffect(() => {
@@ -424,6 +492,22 @@ const MobileIOS = (): React.ReactElement => {
       }).format(now),
     [now]
   );
+  const startHomeGesture = (
+    event: React.PointerEvent<HTMLButtonElement>
+  ): void => {
+    homeGestureStart.current = event.clientY;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const finishHomeGesture = (
+    event: React.PointerEvent<HTMLButtonElement>
+  ): void => {
+    const start = homeGestureStart.current;
+
+    homeGestureStart.current = undefined;
+    if (start === undefined || start - event.clientY < 24) return;
+
+    setActiveApp("home");
+  };
 
   return (
     <Shell aria-label="Andrew Gu iOS portfolio">
@@ -446,7 +530,7 @@ const MobileIOS = (): React.ReactElement => {
         <Widget>
           <time>{time}</time>
           <strong>Andrew Gu</strong>
-          <span>{date} · Portfolio</span>
+          <span>{date}</span>
         </Widget>
         <Apps aria-label="Apps">
           <App
@@ -468,6 +552,53 @@ const MobileIOS = (): React.ReactElement => {
               <img alt="" src="/System/Icons/instagram-mobile.png" />
             </IconTile>
             <span>Instagram</span>
+          </App>
+          <App
+            href="https://www.youtube.com/@andrewg6031"
+            rel="noreferrer"
+            target="_blank"
+          >
+            <IconTile $background="#fff">
+              <img alt="" src="/System/Icons/youtube.png" />
+            </IconTile>
+            <span>YouTube</span>
+          </App>
+          <AppButton onClick={() => setActiveApp("notes")}>
+            <IconTile $background="#fff">
+              <NotesGlyph aria-hidden="true" />
+            </IconTile>
+            <span>Notes</span>
+          </AppButton>
+          <App href="https://competopia.ai" rel="noreferrer" target="_blank">
+            <IconTile $background="#080808">
+              <img alt="" src="/System/Icons/competopia-mobile.png" />
+            </IconTile>
+            <span>Competopia</span>
+          </App>
+          <App href="https://theklangers.com" rel="noreferrer" target="_blank">
+            <IconTile $background="#050505">
+              <img alt="" src="/System/Icons/theklangers.png" />
+            </IconTile>
+            <span>Klangers</span>
+          </App>
+        </Apps>
+
+        <PageDots aria-hidden="true">
+          <span />
+          <span />
+        </PageDots>
+        <Dock aria-label="Dock">
+          <AppButton onClick={() => setActiveApp("safari")}>
+            <IconTile $background="#fff">
+              <SafariGlyph aria-hidden="true" />
+            </IconTile>
+            <span>Safari</span>
+          </AppButton>
+          <App href="mailto:klangersmedia@gmail.com">
+            <IconTile $background="linear-gradient(#55b8ff, #087cff)">
+              <MailGlyph aria-hidden="true" />
+            </IconTile>
+            <span>Mail</span>
           </App>
           <AppButton onClick={() => setActiveApp("photos")}>
             <IOSAppIcon>
@@ -493,55 +624,6 @@ const MobileIOS = (): React.ReactElement => {
             </IconTile>
             <span>Camera</span>
           </AppButton>
-          <App
-            href="https://www.youtube.com/@andrewg6031"
-            rel="noreferrer"
-            target="_blank"
-          >
-            <IconTile $background="#fff">
-              <YouTubeIcon aria-hidden="true" />
-            </IconTile>
-            <span>YouTube</span>
-          </App>
-          <App
-            href="https://competopia.ai"
-            rel="noreferrer"
-            target="_blank"
-          >
-            <IconTile $background="#080808">
-              <img alt="" src="/System/Icons/competopia-mobile.png" />
-            </IconTile>
-            <span>Competopia</span>
-          </App>
-          <App
-            href="https://theklangers.com"
-            rel="noreferrer"
-            target="_blank"
-          >
-            <IconTile $background="#050505">
-              <img alt="" src="/System/Icons/theklangers.png" />
-            </IconTile>
-            <span>Klangers</span>
-          </App>
-        </Apps>
-
-        <PageDots aria-hidden="true">
-          <span />
-          <span />
-        </PageDots>
-        <Dock aria-label="Dock">
-          <App href="/photography">
-            <IconTile $background="#fff">
-              <SafariGlyph aria-hidden="true" />
-            </IconTile>
-            <span>Safari</span>
-          </App>
-          <App href="mailto:klangersmedia@gmail.com">
-            <IconTile $background="linear-gradient(#55b8ff, #087cff)">
-              <img alt="" src="/System/Icons/email-mobile.png" />
-            </IconTile>
-            <span>Mail</span>
-          </App>
         </Dock>
       </Wallpaper>
 
@@ -561,11 +643,24 @@ const MobileIOS = (): React.ReactElement => {
           onOpenPhotos={() => setActiveApp("photos")}
         />
       )}
+      {activeApp === "notes" && <NotesApp />}
+      {activeApp === "safari" && (
+        <SafariApp onClose={() => setActiveApp("home")} />
+      )}
       {activeApp !== "home" && (
-        <HomeIndicator
+        <HomeGesture
           $dark={activeApp === "photos"}
           aria-label="Return Home"
-          onClick={() => setActiveApp("home")}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              setActiveApp("home");
+            }
+          }}
+          onPointerCancel={() => {
+            homeGestureStart.current = undefined;
+          }}
+          onPointerDown={startHomeGesture}
+          onPointerUp={finishHomeGesture}
           type="button"
         />
       )}

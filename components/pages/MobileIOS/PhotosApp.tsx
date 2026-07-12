@@ -154,10 +154,10 @@ const PhotosTabs = styled.footer`
   border-top: 1px solid rgb(0 0 0 / 8%);
   bottom: 0;
   display: flex;
-  height: calc(58px + env(safe-area-inset-bottom));
+  height: calc(78px + env(safe-area-inset-bottom));
   justify-content: space-around;
   left: 0;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
   position: fixed;
   right: 0;
   z-index: 22;
