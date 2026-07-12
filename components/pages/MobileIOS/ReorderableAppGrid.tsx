@@ -427,7 +427,11 @@ const ReorderableAppGrid = ({
       draggingIdRef.current = item.id;
       setDraggingId(item.id);
       suppressClickUntil.current = performance.now() + 700;
-      event.currentTarget.setPointerCapture(event.pointerId);
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Older embedded WebViews can reject capture while entering edit mode.
+      }
       return;
     }
 
