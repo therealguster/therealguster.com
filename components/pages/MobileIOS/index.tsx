@@ -5,9 +5,11 @@ import CalendarApp from "components/pages/MobileIOS/CalendarApp";
 import CameraApp from "components/pages/MobileIOS/CameraApp";
 import IOSStatusBar from "components/pages/MobileIOS/IOSStatusBar";
 import PhotosApp from "components/pages/MobileIOS/PhotosApp";
+import PhotosWidget from "components/pages/MobileIOS/PhotosWidget";
 import RemindersApp from "components/pages/MobileIOS/RemindersApp";
 import SafariApp from "components/pages/MobileIOS/SafariApp";
 import useCapturedPhotos from "components/pages/MobileIOS/useCapturedPhotos";
+import { getPhotoSource, photos } from "pages/photography";
 
 const NotesApp = dynamic(() => import("components/pages/MobileIOS/NotesApp"), {
   ssr: false,
@@ -104,41 +106,125 @@ const DynamicIsland = styled.div`
   }
 `;
 
-const Widget = styled.section`
-  backdrop-filter: blur(24px);
-  background: linear-gradient(145deg, rgb(18 18 20 / 76%), rgb(35 35 38 / 58%));
-  border: 0.5px solid rgb(255 255 255 / 25%);
+const NotesWidget = styled.button`
+  appearance: none;
+  background: linear-gradient(180deg, #fffefb, #fff8df);
+  border: 0.5px solid rgb(255 255 255 / 78%);
   border-radius: 24px;
-  box-shadow: 0 14px 30px rgb(0 0 0 / 16%);
+  box-shadow: 0 14px 30px rgb(0 0 0 / 20%);
+  color: #1c1c1e;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   min-height: 126px;
-  padding: 18px;
+  overflow: hidden;
+  padding: 15px 17px 14px;
+  position: relative;
+  text-align: left;
+  touch-action: manipulation;
+  width: 100%;
+  z-index: 1;
+
+  &::before {
+    background: #ffd60a;
+    content: "";
+    height: 5px;
+    left: 0;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+
+  &:active {
+    transform: scale(0.985);
+  }
+
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+    }
+  }
+
+  @media (max-height: 700px) {
+    min-height: 112px;
+    padding: 12px 15px 11px;
+  }
+`;
+
+const NotesWidgetTitle = styled.span`
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  max-width: 310px;
+
+  @media (max-height: 700px) {
+    font-size: 18px;
+  }
+`;
+
+const NotesWidgetHeader = styled.span`
+  align-items: center;
+  color: #7d7460;
+  display: flex;
+  font-size: 11px;
+  font-weight: 700;
+  gap: 7px;
+  letter-spacing: 0.045em;
+  margin-bottom: 9px;
+  text-transform: uppercase;
+
+  img {
+    border-radius: 7px;
+    height: 24px;
+    width: 24px;
+  }
+
+  @media (max-height: 700px) {
+    margin-bottom: 6px;
+
+    img {
+      height: 22px;
+      width: 22px;
+    }
+  }
+`;
+
+const NotesWidgetFooter = styled.span`
+  align-items: baseline;
+  color: #8e8e93;
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 8px;
+  width: 100%;
+
+  strong {
+    color: #57534b;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  time {
+    font-size: 10px;
+  }
+
+  @media (max-height: 700px) {
+    padding-top: 5px;
+  }
+`;
+
+const PhotosWidgetSlot = styled.div`
+  margin-top: 14px;
   position: relative;
   z-index: 1;
 
-  h2 {
-    font-size: 23px;
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1.08;
-    margin: 0;
-    max-width: 285px;
-  }
-
-  strong {
-    display: block;
-    font-size: 14px;
-    font-weight: 600;
-    margin-top: 13px;
-  }
-
-  span {
-    color: rgb(255 255 255 / 72%);
-    display: block;
-    font-size: 12px;
-    margin-top: 2px;
+  @media (max-height: 700px) {
+    margin-top: 10px;
   }
 `;
 
@@ -196,6 +282,11 @@ const Apps = styled.div`
   position: relative;
   row-gap: 22px;
   z-index: 1;
+
+  @media (max-height: 700px) {
+    margin-top: 18px;
+    row-gap: 16px;
+  }
 `;
 
 const App = styled.a`
@@ -538,6 +629,21 @@ const MobileIOS = (): React.ReactElement => {
   });
   const suppressHomeClick = useRef(false);
   const { addPhoto, capturedPhotos, deletePhoto } = useCapturedPhotos();
+  const photoWidgetItems = useMemo(
+    () => [
+      ...capturedPhotos.map((photo, index) => ({
+        alt: `Camera photo ${index + 1}`,
+        id: `capture-${photo.id}`,
+        src: photo.url,
+      })),
+      ...photos.map((photo) => ({
+        alt: photo.title,
+        id: `library-${photo.filename}`,
+        src: getPhotoSource(photo.filename),
+      })),
+    ],
+    [capturedPhotos]
+  );
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
@@ -573,6 +679,14 @@ const MobileIOS = (): React.ReactElement => {
         month: "long",
         weekday: "long",
       }).format(now),
+    [now]
+  );
+  const machineDate = useMemo(
+    () =>
+      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(
+        2,
+        "0"
+      )}-${String(now.getDate()).padStart(2, "0")}`,
     [now]
   );
   const calendarWeekday = useMemo(
@@ -846,11 +960,23 @@ const MobileIOS = (): React.ReactElement => {
             $page={homePage}
           >
             <HomePage aria-label="Main apps">
-              <Widget>
-                <h2>Hi, this is my personal website :))</h2>
-                <strong>Andrew Gu</strong>
-                <span>{date}</span>
-              </Widget>
+              <NotesWidget
+                aria-label="Open Notes: hi, this is my personal website"
+                onClick={() => openApp("notes")}
+                type="button"
+              >
+                <NotesWidgetHeader>
+                  <img alt="" src="/System/Icons/ios-notes.png" />
+                  <span>Notes</span>
+                </NotesWidgetHeader>
+                <NotesWidgetTitle>
+                  hi, this is my personal website :))
+                </NotesWidgetTitle>
+                <NotesWidgetFooter>
+                  <strong>Andrew Gu</strong>
+                  <time dateTime={machineDate}>{date}</time>
+                </NotesWidgetFooter>
+              </NotesWidget>
               <Apps aria-label="Apps">
                 <App
                   aria-label="LinkedIn, 2 notifications"
@@ -929,6 +1055,13 @@ const MobileIOS = (): React.ReactElement => {
                   <span>Klangers</span>
                 </App>
               </Apps>
+              <PhotosWidgetSlot>
+                <PhotosWidget
+                  active={activeApp === "home" && homePage === 0}
+                  onOpen={() => openApp("photos")}
+                  photos={photoWidgetItems}
+                />
+              </PhotosWidgetSlot>
             </HomePage>
 
             <HomePage aria-label="More apps">
