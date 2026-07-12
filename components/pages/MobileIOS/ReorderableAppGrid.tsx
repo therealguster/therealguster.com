@@ -35,6 +35,7 @@ type PointerSession = {
 const LONG_PRESS_MS = 450;
 const MOVE_TOLERANCE_PX = 10;
 const GRID_EDIT_EVENT = "therealguster:home-grid-edit";
+const HOME_PAGE_SWIPE_EVENT = "therealguster:home-page-swipe-start";
 
 const Grid = styled.div`
   display: grid;
@@ -121,6 +122,12 @@ const Slot = styled.div<{
 const SlotContent = styled.div`
   min-height: 100%;
   width: 100%;
+
+  img {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
 `;
 
 const DoneButton = styled.button`
@@ -356,6 +363,15 @@ const ReorderableAppGrid = ({
     },
     []
   );
+
+  useEffect(() => {
+    const cancelPendingLongPress = (): void => clearLongPress();
+
+    window.addEventListener(HOME_PAGE_SWIPE_EVENT, cancelPendingLongPress);
+
+    return () =>
+      window.removeEventListener(HOME_PAGE_SWIPE_EVENT, cancelPendingLongPress);
+  }, []);
 
   useEffect(() => {
     const closeOtherGrid = (event: Event): void => {
@@ -602,6 +618,7 @@ const ReorderableAppGrid = ({
                   event.preventDefault();
                 }
               }}
+              onDragStart={(event) => event.preventDefault()}
               onKeyDown={(event) => handleKeyboard(event, id)}
               onLostPointerCapture={handlePointerEnd}
               onPointerCancel={handlePointerEnd}

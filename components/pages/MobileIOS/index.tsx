@@ -49,6 +49,13 @@ const APP_NAMES: Record<AppId, string> = {
 
 const INSTAGRAM_APP_URL = "instagram://user?username=klangersmedia";
 const INSTAGRAM_WEB_URL = "https://www.instagram.com/klangersmedia/";
+const HOME_PAGE_SWIPE_EVENT = "therealguster:home-page-swipe-start";
+const HOME_SWIPE_AXIS_RATIO = 1.18;
+const HOME_SWIPE_CLICK_BLOCK_MS = 650;
+const HOME_SWIPE_FLICK_DISTANCE_PX = 18;
+const HOME_SWIPE_FLICK_VELOCITY = 0.32;
+const HOME_SWIPE_INTENT_PX = 10;
+const HOME_SWIPE_VELOCITY_MAX_AGE_MS = 100;
 
 const Shell = styled.main`
   background: #081024;
@@ -243,8 +250,11 @@ const HomePages = styled.div`
   min-height: 0;
   overflow: hidden;
   position: relative;
-  touch-action: pan-y;
+  overscroll-behavior: contain;
+  touch-action: none;
+  user-select: none;
   z-index: 1;
+  -webkit-touch-callout: none;
 `;
 
 const HomePageTrack = styled.div<{
@@ -260,7 +270,8 @@ const HomePageTrack = styled.div<{
     0
   );
   transition: ${({ $dragging }) =>
-    $dragging ? "none" : "transform 420ms cubic-bezier(.22,.78,.12,1)"};
+    $dragging ? "none" : "transform 360ms cubic-bezier(.22,.78,.12,1)"};
+  backface-visibility: hidden;
   will-change: transform;
 
   @media (prefers-reduced-motion: reduce) {
@@ -633,12 +644,18 @@ const MobileIOS = (): React.ReactElement => {
     startY: 0,
   });
   const homeSwipe = useRef({
+    baseOffset: 0,
     horizontal: false,
+    lastTime: 0,
+    lastX: 0,
     pointerId: -1,
+    startTime: 0,
     startX: 0,
     startY: 0,
+    velocityX: 0,
   });
-  const suppressHomeClick = useRef(false);
+  const homeTrack = useRef<HTMLDivElement | null>(null);
+  const suppressHomeClickUntil = useRef(0);
   const { addPhoto, capturedPhotos, deletePhoto } = useCapturedPhotos();
   const photoWidgetItems = useMemo(
     () => [
@@ -757,41 +774,89 @@ const MobileIOS = (): React.ReactElement => {
   };
   const startHomeSwipe = (event: React.PointerEvent<HTMLDivElement>): void => {
     if (!event.isPrimary || activeApp !== "home") return;
+    suppressHomeClickUntil.current = 0;
+    if (
+      event.target instanceof Element &&
+      event.target.closest('[data-reorder-grid][data-editing="true"]')
+    ) {
+      return;
+    }
 
     homeSwipe.current = {
+      baseOffset: 0,
       horizontal: false,
+      lastTime: event.timeStamp,
+      lastX: event.clientX,
       pointerId: event.pointerId,
+      startTime: event.timeStamp,
       startX: event.clientX,
       startY: event.clientY,
+      velocityX: 0,
     };
     setHomeDragOffset(0);
     setHomeDragging(false);
   };
   const moveHomeSwipe = (event: React.PointerEvent<HTMLDivElement>): void => {
-    if (event.pointerId !== homeSwipe.current.pointerId) return;
+    const swipe = homeSwipe.current;
 
-    const horizontalDistance = event.clientX - homeSwipe.current.startX;
-    const verticalDistance = event.clientY - homeSwipe.current.startY;
+    if (event.pointerId !== swipe.pointerId) return;
 
-    if (!homeSwipe.current.horizontal) {
+    const horizontalDistance = event.clientX - swipe.startX;
+    const verticalDistance = event.clientY - swipe.startY;
+    const horizontalMagnitude = Math.abs(horizontalDistance);
+    const verticalMagnitude = Math.abs(verticalDistance);
+
+    if (!swipe.horizontal) {
       if (
-        Math.abs(horizontalDistance) < 10 &&
-        Math.abs(verticalDistance) < 10
+        horizontalMagnitude < HOME_SWIPE_INTENT_PX &&
+        verticalMagnitude < HOME_SWIPE_INTENT_PX
       ) {
         return;
       }
 
-      if (Math.abs(verticalDistance) >= Math.abs(horizontalDistance)) {
-        homeSwipe.current.pointerId = -1;
+      if (verticalMagnitude > horizontalMagnitude * HOME_SWIPE_AXIS_RATIO) {
+        swipe.pointerId = -1;
         return;
       }
 
-      homeSwipe.current.horizontal = true;
+      if (horizontalMagnitude <= verticalMagnitude * HOME_SWIPE_AXIS_RATIO) {
+        return;
+      }
+
+      const trackWidth = Math.max(1, event.currentTarget.clientWidth);
+      const trackTransform = homeTrack.current
+        ? window.getComputedStyle(homeTrack.current).transform
+        : "none";
+      let renderedTrackX = homePage * -trackWidth;
+
+      if (
+        trackTransform !== "none" &&
+        typeof DOMMatrixReadOnly !== "undefined"
+      ) {
+        try {
+          renderedTrackX = new DOMMatrixReadOnly(trackTransform).m41;
+        } catch {
+          // Continue from the target page in older embedded WebViews.
+        }
+      }
+
+      swipe.baseOffset = renderedTrackX - homePage * -trackWidth;
+      swipe.horizontal = true;
       setHomeDragging(true);
-      event.currentTarget.setPointerCapture(event.pointerId);
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // The Home Screen still receives bubbling moves when capture is absent.
+      }
+      window.dispatchEvent(new Event(HOME_PAGE_SWIPE_EVENT));
     }
 
     event.preventDefault();
+    const elapsed = Math.max(1, event.timeStamp - swipe.lastTime);
+
+    swipe.velocityX = (event.clientX - swipe.lastX) / elapsed;
+    swipe.lastTime = event.timeStamp;
+    swipe.lastX = event.clientX;
     const atFirstPage = homePage === 0 && horizontalDistance > 0;
     const atLastPage = homePage === 1 && horizontalDistance < 0;
     const resistedDistance =
@@ -801,33 +866,56 @@ const MobileIOS = (): React.ReactElement => {
     const pageWidth = Math.max(1, event.currentTarget.clientWidth);
 
     setHomeDragOffset(
-      Math.max(-pageWidth, Math.min(pageWidth, resistedDistance))
+      Math.max(
+        -pageWidth,
+        Math.min(pageWidth, swipe.baseOffset + resistedDistance)
+      )
     );
   };
   const finishHomeSwipe = (event: React.PointerEvent<HTMLDivElement>): void => {
-    if (event.pointerId !== homeSwipe.current.pointerId) return;
+    const swipe = homeSwipe.current;
 
-    const horizontalDistance = event.clientX - homeSwipe.current.startX;
-    const didSwipe = homeSwipe.current.horizontal;
+    if (event.pointerId !== swipe.pointerId) return;
+
+    const horizontalDistance = event.clientX - swipe.startX;
+    const didSwipe = swipe.horizontal;
     const pageWidth = Math.max(1, event.currentTarget.clientWidth);
+    const elapsed = Math.max(1, event.timeStamp - swipe.startTime);
+    const averageVelocity = horizontalDistance / elapsed;
+    const recentVelocity =
+      event.timeStamp - swipe.lastTime <= HOME_SWIPE_VELOCITY_MAX_AGE_MS
+        ? swipe.velocityX
+        : 0;
+    const releaseVelocity =
+      Math.abs(recentVelocity) > Math.abs(averageVelocity)
+        ? recentVelocity
+        : averageVelocity;
+    const velocityMatchesDirection =
+      Math.sign(releaseVelocity) === Math.sign(horizontalDistance);
+    const isFastFlick =
+      Math.abs(horizontalDistance) >= HOME_SWIPE_FLICK_DISTANCE_PX &&
+      Math.abs(releaseVelocity) >= HOME_SWIPE_FLICK_VELOCITY &&
+      velocityMatchesDirection;
     const shouldChangePage =
       didSwipe &&
-      Math.abs(horizontalDistance) >= Math.min(64, pageWidth * 0.18);
+      (Math.abs(horizontalDistance) >= Math.min(56, pageWidth * 0.16) ||
+        isFastFlick);
+    const isNextPageSwipe = homePage === 0 && horizontalDistance < 0;
+    const isPreviousPageSwipe = homePage === 1 && horizontalDistance > 0;
 
-    homeSwipe.current.pointerId = -1;
-    homeSwipe.current.horizontal = false;
+    swipe.pointerId = -1;
+    swipe.horizontal = false;
+    swipe.baseOffset = 0;
     setHomeDragOffset(0);
     setHomeDragging(false);
 
     if (didSwipe) {
-      suppressHomeClick.current = true;
-      window.setTimeout(() => {
-        suppressHomeClick.current = false;
-      }, 0);
+      suppressHomeClickUntil.current =
+        performance.now() + HOME_SWIPE_CLICK_BLOCK_MS;
     }
 
-    if (shouldChangePage) {
-      setHomePage(horizontalDistance < 0 ? 1 : 0);
+    if (shouldChangePage && (isNextPageSwipe || isPreviousPageSwipe)) {
+      setHomePage(isNextPageSwipe ? 1 : 0);
     }
   };
   const cancelHomeSwipe = (): void => {
@@ -835,6 +923,7 @@ const MobileIOS = (): React.ReactElement => {
 
     homeSwipe.current.pointerId = -1;
     homeSwipe.current.horizontal = false;
+    homeSwipe.current.baseOffset = 0;
     setHomeDragOffset(0);
     setHomeDragging(false);
   };
@@ -1180,11 +1269,11 @@ const MobileIOS = (): React.ReactElement => {
         <HomePages
           aria-label={`Home screen page ${homePage + 1} of 2`}
           onClickCapture={(event) => {
-            if (!suppressHomeClick.current) return;
+            if (performance.now() >= suppressHomeClickUntil.current) return;
             event.preventDefault();
             event.stopPropagation();
-            suppressHomeClick.current = false;
           }}
+          onDragStartCapture={(event) => event.preventDefault()}
           onLostPointerCapture={cancelHomeSwipe}
           onPointerCancel={cancelHomeSwipe}
           onPointerDown={startHomeSwipe}
@@ -1192,6 +1281,7 @@ const MobileIOS = (): React.ReactElement => {
           onPointerUp={finishHomeSwipe}
         >
           <HomePageTrack
+            ref={homeTrack}
             $dragging={homeDragging}
             $offset={homeDragOffset}
             $page={homePage}
