@@ -71,30 +71,43 @@ const Shell = styled.main`
 `;
 
 const Wallpaper = styled.section`
-  background-color: #1a1717;
-  background-image: url("/System/Wallpapers/ios-family.jpg");
-  background-position: 47% center;
-  background-repeat: no-repeat;
-  background-size: cover;
+  background-color: #514e4d;
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  isolation: isolate;
+  overflow: hidden;
   padding: calc(max(48px, env(safe-area-inset-top)) + 12px) 20px
     calc(12px + env(safe-area-inset-bottom));
   position: relative;
 
   &::before {
+    background-image: url("/System/Wallpapers/ios-family.jpg");
+    background-position: 47% center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    content: "";
+    filter: blur(12px) saturate(82%) brightness(91%);
+    inset: -22px;
+    pointer-events: none;
+    position: absolute;
+    transform: scale(1.035);
+    z-index: 0;
+  }
+
+  &::after {
     background: linear-gradient(
       to bottom,
-      rgb(0 0 0 / 19%),
-      rgb(0 0 0 / 7%) 34%,
-      rgb(0 0 0 / 22%) 76%,
-      rgb(0 0 0 / 32%)
+      rgb(238 242 248 / 13%),
+      rgb(222 229 238 / 8%) 34%,
+      rgb(25 28 34 / 19%) 76%,
+      rgb(8 10 14 / 31%)
     );
     content: "";
     inset: 0;
     pointer-events: none;
     position: absolute;
+    z-index: 0;
   }
 `;
 
