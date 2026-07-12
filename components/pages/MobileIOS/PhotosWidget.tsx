@@ -33,6 +33,20 @@ const WidgetShell = styled.div`
     border-radius: 20px;
     height: 106px;
   }
+
+  @media (max-height: 620px) {
+    border-radius: 16px;
+    height: 78px;
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    border-radius: 14px;
+    height: 60px;
+  }
+
+  @media (orientation: landscape) and (max-height: 350px) {
+    height: 50px;
+  }
 `;
 
 const WidgetButton = styled.button`
@@ -132,6 +146,16 @@ const Caption = styled.span`
 
     strong {
       font-size: 13px;
+    }
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    bottom: 5px;
+    left: 10px;
+    right: 10px;
+
+    strong {
+      font-size: 11px;
     }
   }
 `;

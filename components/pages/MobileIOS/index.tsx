@@ -110,6 +110,10 @@ const Wallpaper = styled.section`
     position: absolute;
     z-index: 0;
   }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    padding-top: 38px;
+  }
 `;
 
 const DynamicIsland = styled.div`
@@ -183,6 +187,21 @@ const NotesWidget = styled.button`
     min-height: 112px;
     padding: 12px 15px 11px;
   }
+
+  @media (max-height: 620px) {
+    min-height: 86px;
+    padding: 9px 14px 8px;
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    height: 44px;
+    min-height: 44px;
+    padding: 7px 13px;
+  }
+
+  @media (orientation: landscape) and (max-height: 350px) {
+    display: none;
+  }
 `;
 
 const NotesWidgetTitle = styled.span`
@@ -194,6 +213,18 @@ const NotesWidgetTitle = styled.span`
 
   @media (max-height: 700px) {
     font-size: 18px;
+  }
+
+  @media (max-height: 620px) {
+    font-size: 16px;
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    font-size: 14px;
+    max-width: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 `;
 
@@ -222,6 +253,19 @@ const NotesWidgetHeader = styled.span`
       width: 22px;
     }
   }
+
+  @media (max-height: 620px) {
+    margin-bottom: 4px;
+
+    img {
+      height: 18px;
+      width: 18px;
+    }
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    display: none;
+  }
 `;
 
 const NotesWidgetFooter = styled.span`
@@ -246,6 +290,14 @@ const NotesWidgetFooter = styled.span`
   @media (max-height: 700px) {
     padding-top: 5px;
   }
+
+  @media (max-height: 620px) {
+    padding-top: 3px;
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    display: none;
+  }
 `;
 
 const PhotosWidgetSlot = styled.div`
@@ -256,6 +308,14 @@ const PhotosWidgetSlot = styled.div`
   @media (max-height: 700px) {
     margin-top: 10px;
   }
+
+  @media (max-height: 620px) {
+    margin-top: 6px;
+  }
+
+  @media (orientation: landscape) and (max-height: 350px) {
+    margin-top: 3px;
+  }
 `;
 
 const PhotosWidgetLabel = styled.span`
@@ -265,6 +325,16 @@ const PhotosWidgetLabel = styled.span`
   margin-top: 6px;
   text-align: center;
   text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
+
+  @media (max-height: 620px) {
+    font-size: 10px;
+    margin-top: 3px;
+  }
+
+  @media (orientation: landscape) and (max-height: 350px) {
+    font-size: 9px;
+    margin-top: 1px;
+  }
 `;
 
 const HomePages = styled.div`
@@ -311,6 +381,20 @@ const HomePage = styled.section`
 const SecondaryApps = styled(ReorderableAppGrid)`
   position: relative;
   z-index: 1;
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    grid-template-columns: repeat(5, 60px);
+    row-gap: 0;
+
+    > [data-reorder-slot-id] {
+      min-height: 60px;
+
+      a > span:last-child,
+      button > span:last-child {
+        display: none;
+      }
+    }
+  }
 `;
 
 const Apps = styled(ReorderableAppGrid)`
@@ -320,6 +404,29 @@ const Apps = styled(ReorderableAppGrid)`
 
   @media (max-height: 700px) {
     margin-top: 18px;
+  }
+
+  @media (max-height: 620px) {
+    margin-top: 10px;
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    grid-template-columns: repeat(6, 60px);
+    margin-top: 6px;
+    row-gap: 0;
+
+    > [data-reorder-slot-id] {
+      min-height: 60px;
+
+      a > span:last-child,
+      button > span:last-child {
+        display: none;
+      }
+    }
+  }
+
+  @media (orientation: landscape) and (max-height: 350px) {
+    margin-top: 0;
   }
 `;
 
@@ -1441,6 +1548,19 @@ const MobileIOS = (): React.ReactElement => {
     },
     {
       content: (
+        <AppButton aria-label="Reminders" onClick={() => openApp("reminders")}>
+          <BrandIconTile>
+            <img alt="" src="/System/Icons/ios-reminders.png" />
+          </BrandIconTile>
+          <span>Reminders</span>
+        </AppButton>
+      ),
+      id: "reminders",
+    },
+  ];
+  const secondaryAppItems: ReorderableAppGridItem[] = [
+    {
+      content: (
         <App href="https://competopia.ai" rel="noreferrer" target="_blank">
           <IconTile $background="#080808">
             <img alt="" src="/System/Icons/competopia-mobile.png" />
@@ -1461,19 +1581,6 @@ const MobileIOS = (): React.ReactElement => {
       ),
       id: "klangers",
     },
-    {
-      content: (
-        <AppButton aria-label="Reminders" onClick={() => openApp("reminders")}>
-          <BrandIconTile>
-            <img alt="" src="/System/Icons/ios-reminders.png" />
-          </BrandIconTile>
-          <span>Reminders</span>
-        </AppButton>
-      ),
-      id: "reminders",
-    },
-  ];
-  const secondaryAppItems: ReorderableAppGridItem[] = [
     {
       content: (
         <App
@@ -1571,6 +1678,14 @@ const MobileIOS = (): React.ReactElement => {
                 items={primaryAppItems}
                 storageKey="therealguster-ios-home-primary-v1"
               />
+              <PhotosWidgetSlot>
+                <PhotosWidget
+                  active={activeApp === "home" && homePage === 0}
+                  onOpen={() => openApp("photos")}
+                  photos={photoWidgetItems}
+                />
+                <PhotosWidgetLabel aria-hidden="true">Photos</PhotosWidgetLabel>
+              </PhotosWidgetSlot>
             </HomePage>
 
             <HomePage
@@ -1583,14 +1698,6 @@ const MobileIOS = (): React.ReactElement => {
                 items={secondaryAppItems}
                 storageKey="therealguster-ios-home-secondary-v1"
               />
-              <PhotosWidgetSlot>
-                <PhotosWidget
-                  active={activeApp === "home" && homePage === 1}
-                  onOpen={() => openApp("photos")}
-                  photos={photoWidgetItems}
-                />
-                <PhotosWidgetLabel aria-hidden="true">Photos</PhotosWidgetLabel>
-              </PhotosWidgetSlot>
             </HomePage>
           </HomePageTrack>
         </HomePages>
