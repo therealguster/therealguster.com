@@ -1179,32 +1179,6 @@ const MobileIOS = (): React.ReactElement => {
   const secondaryAppItems: ReorderableAppGridItem[] = [
     {
       content: (
-        <App href="/photography">
-          <IconTile $background="#f7fbff">
-            <img alt="" src="/System/Icons/photosicon.png" />
-          </IconTile>
-          <span>Photography</span>
-        </App>
-      ),
-      id: "photography",
-    },
-    {
-      content: (
-        <App
-          href="https://danachangfoundation.org/donatenow/"
-          rel="noreferrer"
-          target="_blank"
-        >
-          <IconTile $background="#fff8ee">
-            <img alt="" src="/System/Icons/ios-dcf.png" />
-          </IconTile>
-          <span>DCF</span>
-        </App>
-      ),
-      id: "dcf",
-    },
-    {
-      content: (
         <App
           href="https://cad.onshape.com/documents/9f0e48caee2b21d8ca99a92a/w/d3ca10ac6dd35c80084751a5/e/6c60fe8b235f378768a128ac?renderMode=0&uiState=698309f7e5e25d2aa2423d55"
           rel="noreferrer"
@@ -1255,8 +1229,6 @@ const MobileIOS = (): React.ReactElement => {
       ),
       id: "reminders",
     },
-    { content: null, empty: true, id: "secondary-space-one" },
-    { content: null, empty: true, id: "secondary-space-two" },
   ];
 
   return (
