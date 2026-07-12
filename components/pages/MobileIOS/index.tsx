@@ -454,29 +454,6 @@ const CalendarIcon = styled.span`
   }
 `;
 
-const SafariGlyph = styled.span`
-  background:
-    radial-gradient(circle, #fff 0 4%, transparent 5%),
-    radial-gradient(circle, #5ac8fa 0 60%, #f8fcff 61% 67%, #168cff 68%);
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgb(0 86 184 / 28%);
-  height: 54px;
-  position: relative;
-  width: 54px;
-
-  &::after {
-    background: linear-gradient(to bottom, #f43f5e 0 48%, #fff 49% 100%);
-    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-    content: "";
-    height: 42px;
-    left: 50%;
-    position: absolute;
-    top: 50%;
-    transform: translate(-50%, -50%) rotate(45deg);
-    width: 11px;
-  }
-`;
-
 const Dock = styled.nav`
   backdrop-filter: blur(28px) saturate(140%);
   background: rgb(255 255 255 / 22%);
@@ -1378,7 +1355,7 @@ const MobileIOS = (): React.ReactElement => {
         <Dock aria-label="Dock">
           <AppButton aria-label="Safari" onClick={() => openApp("safari")}>
             <IconTile $background="#fff">
-              <SafariGlyph aria-hidden="true" />
+              <img alt="" src="/System/Icons/ios-safari.png" />
             </IconTile>
             <span>Safari</span>
           </AppButton>
