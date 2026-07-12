@@ -66,41 +66,6 @@ const WidgetButton = styled.button`
   }
 `;
 
-const PauseButton = styled.button`
-  align-items: center;
-  background: transparent;
-  border: 0;
-  color: #fff;
-  display: flex;
-  height: 44px;
-  justify-content: center;
-  padding: 0;
-  position: absolute;
-  right: 3px;
-  top: 3px;
-  width: 44px;
-  z-index: 6;
-
-  span {
-    align-items: center;
-    backdrop-filter: blur(12px);
-    background: rgb(0 0 0 / 42%);
-    border: 0.5px solid rgb(255 255 255 / 34%);
-    border-radius: 50%;
-    display: flex;
-    font-size: 11px;
-    font-weight: 800;
-    height: 30px;
-    justify-content: center;
-    width: 30px;
-  }
-
-  &:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: -5px;
-  }
-`;
-
 const PhotoLayer = styled.img<{ $current: boolean }>`
   animation: ${({ $current }) =>
     $current
@@ -152,16 +117,6 @@ const Caption = styled.span`
   right: 15px;
   text-shadow: 0 1px 5px rgb(0 0 0 / 70%);
   z-index: 4;
-
-  small {
-    display: block;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    margin-bottom: 2px;
-    opacity: 86%;
-    text-transform: uppercase;
-  }
 
   strong {
     display: block;
@@ -259,7 +214,6 @@ const PhotosWidget = ({
 }: PhotosWidgetProps): React.ReactElement => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [previousIndex, setPreviousIndex] = useState<number | undefined>();
-  const [manuallyPaused, setManuallyPaused] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const reducedMotion = useReducedMotion();
   const photoCount = photos.length;
@@ -283,13 +237,7 @@ const PhotosWidget = ({
   }, []);
 
   useEffect(() => {
-    if (
-      !active ||
-      photoCount < 2 ||
-      manuallyPaused ||
-      reducedMotion ||
-      !pageVisible
-    ) {
+    if (!active || photoCount < 2 || reducedMotion || !pageVisible) {
       return undefined;
     }
 
@@ -299,14 +247,7 @@ const PhotosWidget = ({
     }, CAROUSEL_DELAY);
 
     return () => window.clearTimeout(timer);
-  }, [
-    active,
-    manuallyPaused,
-    pageVisible,
-    photoCount,
-    reducedMotion,
-    safeActiveIndex,
-  ]);
+  }, [active, pageVisible, photoCount, reducedMotion, safeActiveIndex]);
 
   useEffect(() => {
     if (previousIndex === undefined) return undefined;
@@ -359,30 +300,17 @@ const PhotosWidget = ({
             />
             <Scrim aria-hidden="true" />
             <Caption aria-hidden="true">
-              <small>Photos</small>
               <strong>{activePhoto.alt || "Featured photo"}</strong>
             </Caption>
           </>
         ) : (
           <EmptyState aria-hidden="true">
             <i />
-            <strong>Photos</strong>
-            <small>No photos yet</small>
+            <strong>No photos yet</strong>
+            <small>Open Photos</small>
           </EmptyState>
         )}
       </WidgetButton>
-      {photoCount > 1 && !reducedMotion && (
-        <PauseButton
-          aria-label={
-            manuallyPaused ? "Resume photo carousel" : "Pause photo carousel"
-          }
-          aria-pressed={manuallyPaused}
-          onClick={() => setManuallyPaused((paused) => !paused)}
-          type="button"
-        >
-          <span aria-hidden="true">{manuallyPaused ? "▶" : "Ⅱ"}</span>
-        </PauseButton>
-      )}
     </WidgetShell>
   );
 };

@@ -244,6 +244,15 @@ const PhotosWidgetSlot = styled.div`
   }
 `;
 
+const PhotosWidgetLabel = styled.span`
+  color: #fff;
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
+`;
+
 const HomePages = styled.div`
   flex: 1;
   margin: 0 -20px;
@@ -1286,7 +1295,11 @@ const MobileIOS = (): React.ReactElement => {
             $offset={homeDragOffset}
             $page={homePage}
           >
-            <HomePage aria-label="Main apps">
+            <HomePage
+              aria-hidden={homePage !== 0}
+              aria-label="Main apps"
+              inert={homePage !== 0 ? true : undefined}
+            >
               <NotesWidget
                 aria-label="Open Notes: hi, this is my personal website"
                 onClick={() => openApp("notes")}
@@ -1309,21 +1322,26 @@ const MobileIOS = (): React.ReactElement => {
                 items={primaryAppItems}
                 storageKey="therealguster-ios-home-primary-v1"
               />
-              <PhotosWidgetSlot>
-                <PhotosWidget
-                  active={activeApp === "home" && homePage === 0}
-                  onOpen={() => openApp("photos")}
-                  photos={photoWidgetItems}
-                />
-              </PhotosWidgetSlot>
             </HomePage>
 
-            <HomePage aria-label="More apps">
+            <HomePage
+              aria-hidden={homePage !== 1}
+              aria-label="More apps"
+              inert={homePage !== 1 ? true : undefined}
+            >
               <SecondaryApps
                 ariaLabel="More apps"
                 items={secondaryAppItems}
                 storageKey="therealguster-ios-home-secondary-v1"
               />
+              <PhotosWidgetSlot>
+                <PhotosWidget
+                  active={activeApp === "home" && homePage === 1}
+                  onOpen={() => openApp("photos")}
+                  photos={photoWidgetItems}
+                />
+                <PhotosWidgetLabel aria-hidden="true">Photos</PhotosWidgetLabel>
+              </PhotosWidgetSlot>
             </HomePage>
           </HomePageTrack>
         </HomePages>
