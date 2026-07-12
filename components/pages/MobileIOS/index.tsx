@@ -44,9 +44,9 @@ const Wallpaper = styled.section`
   }
 `;
 
-const StatusBar = styled.header`
+const StatusBar = styled.header<{ $dark: boolean }>`
   align-items: center;
-  color: #fff;
+  color: ${({ $dark }) => ($dark ? "#000" : "#fff")};
   display: flex;
   font-size: 14px;
   font-weight: 700;
@@ -103,7 +103,7 @@ const Signal = styled.span`
   height: 13px;
 
   i {
-    background: #fff;
+    background: currentcolor;
     border-radius: 1px;
     display: block;
     width: 3px;
@@ -127,7 +127,7 @@ const Signal = styled.span`
 `;
 
 const Wifi = styled.span`
-  border: 3px solid #fff;
+  border: 3px solid currentcolor;
   border-bottom-color: transparent;
   border-left-color: transparent;
   border-radius: 50%;
@@ -137,7 +137,7 @@ const Wifi = styled.span`
 `;
 
 const Battery = styled.span`
-  border: 1.5px solid #fff;
+  border: 1.5px solid currentcolor;
   border-radius: 4px;
   height: 12px;
   padding: 2px;
@@ -145,7 +145,7 @@ const Battery = styled.span`
   width: 23px;
 
   &::before {
-    background: #fff;
+    background: currentcolor;
     border-radius: 1px;
     content: "";
     display: block;
@@ -154,7 +154,7 @@ const Battery = styled.span`
   }
 
   &::after {
-    background: #fff;
+    background: currentcolor;
     border-radius: 0 2px 2px 0;
     content: "";
     height: 5px;
@@ -381,8 +381,8 @@ const PageDots = styled.div`
   }
 `;
 
-const HomeIndicator = styled.button`
-  background: rgb(255 255 255 / 92%);
+const HomeIndicator = styled.button<{ $dark: boolean }>`
+  background: ${({ $dark }) => ($dark ? "rgb(0 0 0 / 88%)" : "rgb(255 255 255 / 92%)")};
   border-radius: 999px;
   bottom: calc(6px + env(safe-area-inset-bottom));
   height: 5px;
@@ -427,7 +427,7 @@ const MobileIOS = (): React.ReactElement => {
 
   return (
     <Shell aria-label="Andrew Gu iOS portfolio">
-      <StatusBar>
+      <StatusBar $dark={activeApp === "photos"}>
         <span>{time}</span>
         <span>
           <Signal aria-hidden="true">
@@ -563,6 +563,7 @@ const MobileIOS = (): React.ReactElement => {
       )}
       {activeApp !== "home" && (
         <HomeIndicator
+          $dark={activeApp === "photos"}
           aria-label="Return Home"
           onClick={() => setActiveApp("home")}
           type="button"

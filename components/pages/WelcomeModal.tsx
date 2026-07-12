@@ -3,6 +3,8 @@ import { useRouter } from "next/router";
 import styled from "styled-components";
 
 const WELCOME_STORAGE_KEY = "welcome-modal-dismissed";
+const MOBILE_QUERY =
+  "(max-width: 760px), (max-width: 950px) and (hover: none) and (pointer: coarse)";
 
 const Overlay = styled.div`
   align-items: center;
@@ -52,9 +54,24 @@ const Copy = styled.p`
 
 const WelcomeModal: FC = () => {
   const { pathname } = useRouter();
+  const [mobile, setMobile] = useState(
+    () =>
+      typeof window !== "undefined" && window.matchMedia(MOBILE_QUERY).matches
+  );
   const [visible, setVisible] = useState(false);
   const shouldShow =
-    !pathname.startsWith("/photography") && !pathname.startsWith("/yovaai");
+    !mobile &&
+    !pathname.startsWith("/photography") &&
+    !pathname.startsWith("/yovaai");
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(MOBILE_QUERY);
+    const updateMobile = (): void => setMobile(mediaQuery.matches);
+
+    mediaQuery.addEventListener("change", updateMobile);
+
+    return () => mediaQuery.removeEventListener("change", updateMobile);
+  }, []);
 
   useEffect(() => {
     if (!shouldShow) {
