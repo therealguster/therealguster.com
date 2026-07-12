@@ -37,6 +37,7 @@ const REMINDERS: Reminder[] = [
 const validReminderIds = new Set(REMINDERS.map(({ id }) => id));
 
 const Screen = styled.section`
+  animation: reminders-open 240ms cubic-bezier(0.2, 0.75, 0.2, 1);
   background: #f8f8fa;
   color: #1c1c1e;
   display: flex;
@@ -47,9 +48,25 @@ const Screen = styled.section`
   inset: 0;
   overflow-y: auto;
   padding: calc(max(44px, env(safe-area-inset-top)) + 4px) 0
-    calc(28px + env(safe-area-inset-bottom));
+    calc(40px + env(safe-area-inset-bottom));
   position: absolute;
   -webkit-font-smoothing: antialiased;
+
+  @keyframes reminders-open {
+    from {
+      opacity: 0;
+      transform: scale(0.9) translateY(18px);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `;
 
 const Navigation = styled.header`
@@ -140,26 +157,44 @@ const ReminderRow = styled.li<{ $completed: boolean }>`
 
 const CompletionButton = styled.button<{ $completed: boolean }>`
   align-items: center;
-  background: ${({ $completed }) =>
-    $completed ? ACCENT_COLOR : "transparent"};
-  border: ${({ $completed }) =>
-    $completed ? "2px solid transparent" : "2px solid #c7c7cc"};
-  border-radius: 50%;
+  background: transparent;
+  border: 0;
   color: #fff;
   display: inline-flex;
   flex: 0 0 auto;
-  height: 24px;
+  height: 44px;
   justify-content: center;
-  margin-top: -1px;
+  margin: -11px -10px -9px;
   padding: 0;
-  transition:
-    background 150ms ease,
-    border-color 150ms ease,
-    transform 120ms ease;
-  width: 24px;
+  position: relative;
+  width: 44px;
 
-  &:active {
+  &::before {
+    background: ${({ $completed }) =>
+      $completed ? ACCENT_COLOR : "transparent"};
+    border: ${({ $completed }) =>
+      $completed ? "2px solid transparent" : "2px solid #c7c7cc"};
+    border-radius: 50%;
+    content: "";
+    height: 24px;
+    position: absolute;
+    transition:
+      background 150ms ease,
+      border-color 150ms ease,
+      transform 120ms ease;
+    width: 24px;
+  }
+
+  &:active::before {
     transform: scale(0.88);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible::before {
+    box-shadow: 0 0 0 3px rgb(255 159 10 / 28%);
   }
 
   svg {
@@ -170,6 +205,7 @@ const CompletionButton = styled.button<{ $completed: boolean }>`
     stroke-linejoin: round;
     stroke-width: 2.2;
     width: 13px;
+    z-index: 1;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -215,23 +251,14 @@ const readCompletedIds = (): Set<string> => {
 };
 
 const RemindersApp = ({ onClose }: RemindersAppProps): React.ReactElement => {
-  const [completedIds, setCompletedIds] = useState<Set<string>>(
-    () => new Set()
-  );
-  const [storageReady, setStorageReady] = useState(false);
+  const [completedIds, setCompletedIds] =
+    useState<Set<string>>(readCompletedIds);
   const incompleteCount = useMemo(
     () => REMINDERS.length - completedIds.size,
     [completedIds]
   );
 
   useEffect(() => {
-    setCompletedIds(readCompletedIds());
-    setStorageReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (!storageReady) return;
-
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
@@ -240,7 +267,7 @@ const RemindersApp = ({ onClose }: RemindersAppProps): React.ReactElement => {
     } catch {
       // Completion state remains available for the current session.
     }
-  }, [completedIds, storageReady]);
+  }, [completedIds]);
 
   const toggleReminder = (id: string): void => {
     setCompletedIds((currentIds) => {
@@ -264,7 +291,7 @@ const RemindersApp = ({ onClose }: RemindersAppProps): React.ReactElement => {
           type="button"
         >
           <span aria-hidden="true">‹</span>
-          Lists
+          Home
         </button>
       </Navigation>
 
