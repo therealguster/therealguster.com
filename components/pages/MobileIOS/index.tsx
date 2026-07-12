@@ -508,6 +508,20 @@ const MobileIOS = (): React.ReactElement => {
 
     setActiveApp("home");
   };
+  const startHomeTouch = (event: React.TouchEvent<HTMLButtonElement>): void => {
+    homeGestureStart.current = event.touches.item(0)?.clientY;
+  };
+  const finishHomeTouch = (
+    event: React.TouchEvent<HTMLButtonElement>
+  ): void => {
+    const start = homeGestureStart.current;
+    const end = event.changedTouches.item(0)?.clientY;
+
+    homeGestureStart.current = undefined;
+    if (start === undefined || end === undefined || start - end < 24) return;
+
+    setActiveApp("home");
+  };
 
   return (
     <Shell aria-label="Andrew Gu iOS portfolio">
@@ -588,19 +602,19 @@ const MobileIOS = (): React.ReactElement => {
           <span />
         </PageDots>
         <Dock aria-label="Dock">
-          <AppButton onClick={() => setActiveApp("safari")}>
+          <AppButton aria-label="Safari" onClick={() => setActiveApp("safari")}>
             <IconTile $background="#fff">
               <SafariGlyph aria-hidden="true" />
             </IconTile>
             <span>Safari</span>
           </AppButton>
-          <App href="mailto:klangersmedia@gmail.com">
+          <App aria-label="Mail" href="mailto:klangersmedia@gmail.com">
             <IconTile $background="linear-gradient(#55b8ff, #087cff)">
               <MailGlyph aria-hidden="true" />
             </IconTile>
             <span>Mail</span>
           </App>
-          <AppButton onClick={() => setActiveApp("photos")}>
+          <AppButton aria-label="Photos" onClick={() => setActiveApp("photos")}>
             <IOSAppIcon>
               <PhotosGlyph aria-hidden="true">
                 {Array.from({ length: 8 }, (_, index) => (
@@ -618,7 +632,7 @@ const MobileIOS = (): React.ReactElement => {
             </IOSAppIcon>
             <span>Photos</span>
           </AppButton>
-          <AppButton onClick={() => setActiveApp("camera")}>
+          <AppButton aria-label="Camera" onClick={() => setActiveApp("camera")}>
             <IconTile $background="linear-gradient(#eef1f4, #aeb5bd)">
               <CameraGlyph aria-hidden="true" />
             </IconTile>
@@ -661,6 +675,11 @@ const MobileIOS = (): React.ReactElement => {
           }}
           onPointerDown={startHomeGesture}
           onPointerUp={finishHomeGesture}
+          onTouchCancel={() => {
+            homeGestureStart.current = undefined;
+          }}
+          onTouchEnd={finishHomeTouch}
+          onTouchStart={startHomeTouch}
           type="button"
         />
       )}
