@@ -11,6 +11,7 @@ import ReorderableAppGrid, {
   type ReorderableAppGridItem,
 } from "components/pages/MobileIOS/ReorderableAppGrid";
 import SafariApp from "components/pages/MobileIOS/SafariApp";
+import SpotifyApp from "components/pages/MobileIOS/SpotifyApp";
 import useCapturedPhotos from "components/pages/MobileIOS/useCapturedPhotos";
 import YouTubeApp from "components/pages/MobileIOS/YouTubeApp";
 import { getPhotoSource, photos } from "pages/photography";
@@ -27,6 +28,7 @@ type InternalApp =
   | "photos"
   | "reminders"
   | "safari"
+  | "spotify"
   | "youtube";
 type AppId = Exclude<InternalApp, "home">;
 type HomeSwipeSource = "idle" | "pointer" | "touch";
@@ -45,11 +47,13 @@ const APP_NAMES: Record<AppId, string> = {
   photos: "Photos",
   reminders: "Reminders",
   safari: "Safari",
+  spotify: "Spotify",
   youtube: "YouTube",
 };
 
 const INSTAGRAM_APP_URL = "instagram://user?username=klangersmedia";
 const INSTAGRAM_WEB_URL = "https://www.instagram.com/klangersmedia/";
+const SPOTIFY_SOURCE = "/System/Media/plage-coquillage.mp3";
 const HOME_PAGE_SWIPE_EVENT = "therealguster:home-page-swipe-start";
 const HOME_SWIPE_AXIS_RATIO = 1.18;
 const HOME_SWIPE_CLICK_BLOCK_MS = 650;
@@ -383,7 +387,7 @@ const SecondaryApps = styled(ReorderableAppGrid)`
   z-index: 1;
 
   @media (orientation: landscape) and (max-height: 500px) {
-    grid-template-columns: repeat(5, 60px);
+    grid-template-columns: repeat(6, 60px);
     row-gap: 0;
 
     > [data-reorder-slot-id] {
@@ -768,6 +772,7 @@ const MobileIOS = (): React.ReactElement => {
   const homePages = useRef<HTMLDivElement | null>(null);
   const homeTrack = useRef<HTMLDivElement | null>(null);
   const ignoreTouchPointersUntil = useRef(0);
+  const spotifyAudio = useRef<HTMLAudioElement | undefined>(undefined);
   const suppressHomeClickUntil = useRef(0);
   const { addPhoto, capturedPhotos, deletePhoto } = useCapturedPhotos();
   const photoWidgetItems = useMemo(
@@ -790,6 +795,33 @@ const MobileIOS = (): React.ReactElement => {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
 
     return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const audio = new Audio(SPOTIFY_SOURCE);
+    const startAfterGesture = (): void => {
+      audio.play().catch(() => audio.pause());
+    };
+
+    audio.autoplay = true;
+    audio.preload = "auto";
+    spotifyAudio.current = audio;
+    audio.play().catch(() => audio.pause());
+    window.addEventListener("keydown", startAfterGesture, {
+      capture: true,
+      once: true,
+    });
+    window.addEventListener("pointerdown", startAfterGesture, {
+      capture: true,
+      once: true,
+    });
+
+    return () => {
+      window.removeEventListener("keydown", startAfterGesture, true);
+      window.removeEventListener("pointerdown", startAfterGesture, true);
+      audio.pause();
+      spotifyAudio.current = undefined;
+    };
   }, []);
 
   useEffect(() => {
@@ -1329,6 +1361,16 @@ const MobileIOS = (): React.ReactElement => {
     setAppMotion("active");
     setDragProgress(0);
   };
+  const openSpotify = (): void => {
+    const audio = spotifyAudio.current || new Audio(SPOTIFY_SOURCE);
+
+    audio.autoplay = true;
+    audio.preload = "auto";
+    spotifyAudio.current = audio;
+    if (audio.ended) audio.currentTime = 0;
+    audio.play().catch(() => audio.pause());
+    openApp("spotify");
+  };
   const minimizeActiveApp = (): void => {
     if (activeApp === "home") return;
 
@@ -1583,6 +1625,17 @@ const MobileIOS = (): React.ReactElement => {
     },
     {
       content: (
+        <AppButton aria-label="Spotify" onClick={openSpotify}>
+          <BrandIconTile>
+            <img alt="" src="/System/Icons/ios-spotify.webp" />
+          </BrandIconTile>
+          <span>Spotify</span>
+        </AppButton>
+      ),
+      id: "spotify",
+    },
+    {
+      content: (
         <App
           href="https://cad.onshape.com/documents/9f0e48caee2b21d8ca99a92a/w/d3ca10ac6dd35c80084751a5/e/6c60fe8b235f378768a128ac?renderMode=0&uiState=698309f7e5e25d2aa2423d55"
           rel="noreferrer"
@@ -1783,6 +1836,15 @@ const MobileIOS = (): React.ReactElement => {
             <RemindersApp onClose={minimizeActiveApp} />
           )}
           {activeApp === "safari" && <SafariApp onClose={minimizeActiveApp} />}
+          {activeApp === "spotify" && spotifyAudio.current && (
+            <SpotifyApp
+              audio={spotifyAudio.current}
+              foreground={
+                appMotion !== "switcher" && appMotion !== "minimizing"
+              }
+              onClose={minimizeActiveApp}
+            />
+          )}
           {activeApp === "youtube" && (
             <YouTubeApp
               foreground={
