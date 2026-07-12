@@ -929,9 +929,9 @@ const MobileIOS = (): React.ReactElement => {
             <HomePage aria-label="More apps">
               <SecondaryApps aria-label="More apps">
                 <App href="/photography">
-                  <BrandIconTile>
+                  <IconTile $background="#f7fbff">
                     <img alt="" src="/System/Icons/photosicon.png" />
-                  </BrandIconTile>
+                  </IconTile>
                   <span>Photography</span>
                 </App>
                 <App
@@ -939,9 +939,9 @@ const MobileIOS = (): React.ReactElement => {
                   rel="noreferrer"
                   target="_blank"
                 >
-                  <BrandIconTile>
+                  <IconTile $background="#fff8ee">
                     <img alt="" src="/System/Icons/ios-dcf.png" />
-                  </BrandIconTile>
+                  </IconTile>
                   <span>DCF</span>
                 </App>
                 <App
@@ -949,9 +949,9 @@ const MobileIOS = (): React.ReactElement => {
                   rel="noreferrer"
                   target="_blank"
                 >
-                  <BrandIconTile>
+                  <IconTile $background="#fff">
                     <img alt="" src="/System/Icons/ios-sentinel.png" />
-                  </BrandIconTile>
+                  </IconTile>
                   <span>Sentinel</span>
                 </App>
                 <App href="https://yovaai.com" rel="noreferrer" target="_blank">
@@ -965,9 +965,9 @@ const MobileIOS = (): React.ReactElement => {
                   rel="noreferrer"
                   target="_blank"
                 >
-                  <BrandIconTile>
+                  <IconTile $background="#0b0b0b">
                     <img alt="" src="/System/Icons/ios-sfipc.png" />
-                  </BrandIconTile>
+                  </IconTile>
                   <span>SFIPC</span>
                 </App>
               </SecondaryApps>
