@@ -1,9 +1,9 @@
 {
   "buildCommand": "npm run build",
+  "installCommand": "NODE_OPTIONS=--openssl-legacy-provider yarn install --frozen-lockfile --ignore-scripts",
   "outputDirectory": ".next",
   "framework": "nextjs",
   "env": {
     "NODE_ENV": "production"
   }
 }
-
