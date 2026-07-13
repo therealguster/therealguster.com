@@ -19,17 +19,165 @@ type Track = {
   title: string;
 };
 
+const PLAYLIST_NAME = ";)";
+const SPOTIFY_MEDIA_ROOT = "/System/Media/spotify/wink";
+const PLAYLIST_ARTWORK = `${SPOTIFY_MEDIA_ROOT}/01-trance.jpg`;
+
 const TRACKS: Track[] = [
   {
-    album: "andrew's playlist",
-    artist: "Tao Mon Amour",
-    artwork: "/System/Media/plage-coquillage-cover.jpg",
-    color: "#7c725f",
-    id: "plage-coquillage",
-    source: "/System/Media/plage-coquillage.mp3",
-    title: "Plage Coquillage (First Kiss Song)",
+    album: "ksuuvi buckets",
+    artist: "ksuuvi",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/01-trance.jpg`,
+    color: "#1a6f96",
+    id: "trance",
+    source: `${SPOTIFY_MEDIA_ROOT}/01-trance.mp3`,
+    title: "trance",
+  },
+  {
+    album: "foreign",
+    artist: "lungskull",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/02-foreign.jpg`,
+    color: "#4d3b28",
+    id: "foreign",
+    source: `${SPOTIFY_MEDIA_ROOT}/02-foreign.mp3`,
+    title: "foreign",
+  },
+  {
+    album: "Xavier",
+    artist: "xaviersobased",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/03-party-at-my-place.jpg`,
+    color: "#673a78",
+    id: "party-at-my-place",
+    source: `${SPOTIFY_MEDIA_ROOT}/03-party-at-my-place.mp3`,
+    title: "Party At My Place",
+  },
+  {
+    album: "Terrified .",
+    artist: "fakemink",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/04-night-blooming-jasmine.jpg`,
+    color: "#504441",
+    id: "night-blooming-jasmine",
+    source: `${SPOTIFY_MEDIA_ROOT}/04-night-blooming-jasmine.mp3`,
+    title: "Night , Blooming Jasmine .",
+  },
+  {
+    album: "Crying",
+    artist: "fakemink archive",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/05-crying.jpg`,
+    color: "#56505b",
+    id: "crying",
+    source: `${SPOTIFY_MEDIA_ROOT}/05-crying.mp3`,
+    title: "Crying",
+  },
+  {
+    album: "Bin Reaper",
+    artist: "BabyTron",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/06-jesus-shuttlesworth.jpg`,
+    color: "#713d24",
+    id: "jesus-shuttlesworth",
+    source: `${SPOTIFY_MEDIA_ROOT}/06-jesus-shuttlesworth.mp3`,
+    title: "Jesus Shuttlesworth",
+  },
+  {
+    album: "paris apartment freestyle",
+    artist: "akselbolt",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/07-paris-apartment-freestyle.jpg`,
+    color: "#665a73",
+    id: "paris-apartment-freestyle",
+    source: `${SPOTIFY_MEDIA_ROOT}/07-paris-apartment-freestyle.mp3`,
+    title: "paris apartment freestyle",
+  },
+  {
+    album: "wish me away",
+    artist: "*67",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/08-wish-me-away.jpg`,
+    color: "#4c455d",
+    id: "wish-me-away",
+    source: `${SPOTIFY_MEDIA_ROOT}/08-wish-me-away.mp3`,
+    title: "wish me away",
+  },
+  {
+    album: "hi wassup",
+    artist: "akoge",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/09-hi-wassup.jpg`,
+    color: "#5a3d44",
+    id: "hi-wassup",
+    source: `${SPOTIFY_MEDIA_ROOT}/09-hi-wassup.mp3`,
+    title: "hi wassup",
+  },
+  {
+    album: "jiggy",
+    artist: "ksuuvi",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/10-jiggy.jpg`,
+    color: "#6e3450",
+    id: "jiggy",
+    source: `${SPOTIFY_MEDIA_ROOT}/10-jiggy.mp3`,
+    title: "jiggy",
+  },
+  {
+    album: "benzos n da c",
+    artist: "tears",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/11-benzos-n-da-c.jpg`,
+    color: "#3b485b",
+    id: "benzos-n-da-c",
+    source: `${SPOTIFY_MEDIA_ROOT}/11-benzos-n-da-c.mp3`,
+    title: "benzos n da c",
+  },
+  {
+    album: "Keep it goin xav",
+    artist: "xaviersobased",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/12-special.jpg`,
+    color: "#5e2445",
+    id: "special",
+    source: `${SPOTIFY_MEDIA_ROOT}/12-special.mp3`,
+    title: "Special",
+  },
+  {
+    album: "Stash Muzik",
+    artist: "Darkky Cave",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/13-steep-one.jpg`,
+    color: "#3a4e60",
+    id: "steep-one",
+    source: `${SPOTIFY_MEDIA_ROOT}/13-steep-one.mp3`,
+    title: "Steep One",
+  },
+  {
+    album: "malware exe",
+    artist: "yuke",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/14-malware-exe.jpg`,
+    color: "#4c2f6b",
+    id: "malware-exe",
+    source: `${SPOTIFY_MEDIA_ROOT}/14-malware-exe.mp3`,
+    title: "malware exe",
+  },
+  {
+    album: "uptownmademe",
+    artist: "ksuuvi",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/15-i-feel-like.jpg`,
+    color: "#3d5641",
+    id: "i-feel-like",
+    source: `${SPOTIFY_MEDIA_ROOT}/15-i-feel-like.mp3`,
+    title: "i feel like",
+  },
+  {
+    album: "Say10",
+    artist: "twentythree",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/16-say10.jpg`,
+    color: "#2f3548",
+    id: "say10",
+    source: `${SPOTIFY_MEDIA_ROOT}/16-say10.mp3`,
+    title: "Say10",
   },
 ];
+
+const getLoadedTrackIndex = (audio: HTMLAudioElement): number => {
+  const loadedSource = audio.currentSrc || audio.src;
+  const loadedIndex = TRACKS.findIndex(({ source }) =>
+    loadedSource.endsWith(source)
+  );
+
+  return Math.max(loadedIndex, 0);
+};
 
 const Screen = styled.section`
   background: #000;
@@ -60,6 +208,7 @@ const TopBar = styled.header`
   display: flex;
   flex: 0 0 45px;
   gap: 12px;
+  min-height: 45px;
   justify-content: space-between;
   padding: 0 17px;
 
@@ -501,7 +650,14 @@ const PlaylistCover = styled.div`
   font-size: 25px;
   height: 48px;
   justify-content: center;
+  overflow: hidden;
   width: 48px;
+
+  img {
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
 `;
 
 const PlayerDock = styled.div`
@@ -919,7 +1075,9 @@ const SpotifyApp = ({
 }: SpotifyAppProps): React.ReactElement => {
   const audio = audioElement;
   const [activeTab, setActiveTab] = useState<TabId>("home");
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(() =>
+    getLoadedTrackIndex(audioElement)
+  );
   const [duration, setDuration] = useState(0);
   const [filter, setFilter] = useState("All");
   const [isPlaying, setIsPlaying] = useState(false);
@@ -967,10 +1125,7 @@ const SpotifyApp = ({
   }, [audio]);
 
   useEffect(() => {
-    if (foreground) {
-      audio.play().catch(() => setIsPlaying(false));
-      return;
-    }
+    if (foreground) return;
 
     audio.pause();
     setIsPlaying(false);
@@ -1045,31 +1200,27 @@ const SpotifyApp = ({
 
   return (
     <Screen aria-label="Spotify app">
-      <TopBar
-        aria-hidden={nowPlayingOpen}
-        inert={nowPlayingOpen ? true : undefined}
-      >
-        <button
-          aria-label="Return to Home Screen"
-          onClick={onClose}
-          type="button"
-        >
-          <ChevronIcon />
-        </button>
-        <h1>
-          {activeTab === "home"
-            ? "Good afternoon"
-            : activeTab === "search"
-              ? "Search"
-              : "Your Library"}
-        </h1>
-        <Avatar aria-label="Andrew's profile">A</Avatar>
-      </TopBar>
-
       <ScrollArea
         aria-hidden={nowPlayingOpen}
         inert={nowPlayingOpen ? true : undefined}
       >
+        <TopBar>
+          <button
+            aria-label="Return to Home Screen"
+            onClick={onClose}
+            type="button"
+          >
+            <ChevronIcon />
+          </button>
+          <h1>
+            {activeTab === "home"
+              ? "Good afternoon"
+              : activeTab === "search"
+                ? "Search"
+                : "Your Library"}
+          </h1>
+          <Avatar aria-label="Andrew's profile">A</Avatar>
+        </TopBar>
         {activeTab === "home" && (
           <HomeBackdrop $artwork={currentTrack.artwork}>
             <FilterChips aria-label="Content filters">
@@ -1085,33 +1236,24 @@ const SpotifyApp = ({
               ))}
             </FilterChips>
             <QuickGrid>
-              {TRACKS.slice(0, 4).map((track, index) => (
-                <button
-                  key={track.id}
-                  onClick={() => startTrack(index)}
-                  type="button"
-                >
-                  <img alt="" src={track.artwork} />
-                  <span>{track.album}</span>
-                </button>
-              ))}
+              <button onClick={() => startTrack(0)} type="button">
+                <img alt="" src={PLAYLIST_ARTWORK} />
+                <span>{PLAYLIST_NAME}</span>
+              </button>
             </QuickGrid>
             <Section>
               <header>
-                <h2>andrew&apos;s playlist</h2>
+                <h2>{PLAYLIST_NAME}</h2>
               </header>
               <Hero>
-                <img
-                  alt="andrew's playlist cover"
-                  src="/System/Media/plage-coquillage-cover.jpg"
-                />
+                <img alt={`${PLAYLIST_NAME} cover`} src={PLAYLIST_ARTWORK} />
                 <div>
                   <small>Personal playlist</small>
-                  <h3>andrew&apos;s playlist</h3>
-                  <p>Plage Coquillage by Tao Mon Amour.</p>
+                  <h3>{PLAYLIST_NAME}</h3>
+                  <p>{TRACKS.length} songs selected by Andrew.</p>
                   <HeroActions>
                     <button
-                      aria-label="Play andrew's playlist"
+                      aria-label={`Play ${PLAYLIST_NAME}`}
                       onClick={() => startTrack(0)}
                       type="button"
                     >
@@ -1129,17 +1271,11 @@ const SpotifyApp = ({
                 </button>
               </header>
               <CardScroller>
-                {TRACKS.map((track, index) => (
-                  <AlbumCard
-                    key={track.id}
-                    onClick={() => startTrack(index)}
-                    type="button"
-                  >
-                    <img alt="" src={track.artwork} />
-                    <strong>{track.album}</strong>
-                    <span>{track.title}</span>
-                  </AlbumCard>
-                ))}
+                <AlbumCard onClick={() => startTrack(0)} type="button">
+                  <img alt="" src={PLAYLIST_ARTWORK} />
+                  <strong>{PLAYLIST_NAME}</strong>
+                  <span>{TRACKS.length} songs</span>
+                </AlbumCard>
               </CardScroller>
             </Section>
           </HomeBackdrop>
@@ -1193,9 +1329,11 @@ const SpotifyApp = ({
             <TrackList>
               <TrackRow $active={false}>
                 <button onClick={() => startTrack(0)} type="button">
-                  <PlaylistCover aria-hidden="true">♥</PlaylistCover>
+                  <PlaylistCover aria-hidden="true">
+                    <img alt="" src={PLAYLIST_ARTWORK} />
+                  </PlaylistCover>
                   <div>
-                    <strong>andrew&apos;s playlist</strong>
+                    <strong>{PLAYLIST_NAME}</strong>
                     <span>
                       Playlist · {TRACKS.length}{" "}
                       {TRACKS.length === 1 ? "song" : "songs"}
@@ -1203,7 +1341,7 @@ const SpotifyApp = ({
                   </div>
                 </button>
                 <button
-                  aria-label="More options for andrew's playlist"
+                  aria-label={`More options for ${PLAYLIST_NAME}`}
                   type="button"
                 >
                   ···
@@ -1295,8 +1433,8 @@ const SpotifyApp = ({
             <ChevronIcon />
           </button>
           <div>
-            <small>PLAYING FROM ALBUM</small>
-            <strong>{currentTrack.album}</strong>
+            <small>PLAYING FROM PLAYLIST</small>
+            <strong>{PLAYLIST_NAME}</strong>
           </div>
           <button aria-label="More track options" type="button">
             <DotsIcon />

@@ -53,7 +53,7 @@ const APP_NAMES: Record<AppId, string> = {
 
 const INSTAGRAM_APP_URL = "instagram://user?username=klangersmedia";
 const INSTAGRAM_WEB_URL = "https://www.instagram.com/klangersmedia/";
-const SPOTIFY_SOURCE = "/System/Media/plage-coquillage.mp3";
+const SPOTIFY_SOURCE = "/System/Media/spotify/wink/01-trance.mp3";
 const HOME_PAGE_SWIPE_EVENT = "therealguster:home-page-swipe-start";
 const HOME_SWIPE_AXIS_RATIO = 1.18;
 const HOME_SWIPE_CLICK_BLOCK_MS = 650;
@@ -383,11 +383,21 @@ const HomePage = styled.section`
 `;
 
 const SecondaryApps = styled(ReorderableAppGrid)`
+  margin-top: 25px;
   position: relative;
   z-index: 1;
 
+  @media (max-height: 700px) {
+    margin-top: 18px;
+  }
+
+  @media (max-height: 620px) {
+    margin-top: 10px;
+  }
+
   @media (orientation: landscape) and (max-height: 500px) {
     grid-template-columns: repeat(6, 60px);
+    margin-top: 6px;
     row-gap: 0;
 
     > [data-reorder-slot-id] {
@@ -398,6 +408,10 @@ const SecondaryApps = styled(ReorderableAppGrid)`
         display: none;
       }
     }
+  }
+
+  @media (orientation: landscape) and (max-height: 350px) {
+    margin-top: 0;
   }
 `;
 
@@ -1729,6 +1743,23 @@ const MobileIOS = (): React.ReactElement => {
               aria-label="More apps"
               inert={homePage !== 1 ? true : undefined}
             >
+              <NotesWidget
+                aria-label="Open Notes: these are the apps and projects I've created"
+                onClick={() => openApp("notes")}
+                type="button"
+              >
+                <NotesWidgetHeader>
+                  <img alt="" src="/System/Icons/ios-notes.png" />
+                  <span>Notes</span>
+                </NotesWidgetHeader>
+                <NotesWidgetTitle>
+                  these are the apps/projects i&apos;ve created. check them out!
+                </NotesWidgetTitle>
+                <NotesWidgetFooter>
+                  <strong>Andrew Gu</strong>
+                  <time dateTime={machineDate}>{date}</time>
+                </NotesWidgetFooter>
+              </NotesWidget>
               <SecondaryApps
                 ariaLabel="More apps"
                 items={secondaryAppItems}
