@@ -379,11 +379,11 @@ const PhotosApp = ({
   const galleryItems = useMemo<GalleryItem[]>(
     () => [
       ...capturedPhotos.map((photo, index) => ({
-        alt: `Camera capture ${index + 1}`,
+        alt: `Guest flick ${index + 1}`,
         capturedPhoto: photo,
         id: photo.id,
         src: photo.url,
-        title: "Camera Photo",
+        title: "Guest Flick",
       })),
       ...photos.map((photo) => ({
         alt: photo.alt,
@@ -497,7 +497,7 @@ const PhotosApp = ({
           onClick={() => setFilter("captures")}
           type="button"
         >
-          Camera
+          Guest Flicks
         </button>
         {sections.map(({ id, title }) => (
           <button
@@ -523,14 +523,14 @@ const PhotosApp = ({
               type="button"
             >
               <img alt={item.alt} loading="lazy" src={item.src} />
-              {item.capturedPhoto && <span>CAMERA</span>}
+              {item.capturedPhoto && <span>GUEST</span>}
             </button>
           ))}
         </PhotoGrid>
       ) : (
         <EmptyLibrary>
-          <strong>No Camera Photos</strong>
-          Photos taken with the Camera app will appear here.
+          <strong>No Guest Flicks Yet</strong>
+          Photos taken or uploaded here will appear in Guest Flicks.
         </EmptyLibrary>
       )}
       <PhotosTabs>

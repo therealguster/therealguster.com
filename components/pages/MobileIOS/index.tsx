@@ -1,7 +1,8 @@
-import styled, { keyframes } from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 import dynamic from "next/dynamic";
 import {
   type CSSProperties,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -17,7 +18,9 @@ import ReorderableAppGrid, {
   type ReorderableAppGridItem,
 } from "components/pages/MobileIOS/ReorderableAppGrid";
 import SafariApp from "components/pages/MobileIOS/SafariApp";
-import SpotifyApp from "components/pages/MobileIOS/SpotifyApp";
+import SpotifyApp, {
+  type SpotifyNowPlaying,
+} from "components/pages/MobileIOS/SpotifyApp";
 import useCapturedPhotos from "components/pages/MobileIOS/useCapturedPhotos";
 import YouTubeApp from "components/pages/MobileIOS/YouTubeApp";
 import {
@@ -49,10 +52,13 @@ type AppMotion =
   | "switcher";
 type HomePageIndex = 0 | 1;
 type YoshiDrop = {
+  bottom: number;
   drift: number;
   id: number;
+  layer: number;
+  left: number;
   restingRotation: number;
-  slot: number;
+  size: number;
   spin: number;
 };
 
@@ -70,6 +76,13 @@ const APP_NAMES: Record<AppId, string> = {
 const INSTAGRAM_APP_URL = "instagram://user?username=klangersmedia";
 const INSTAGRAM_WEB_URL = "https://www.instagram.com/klangersmedia/";
 const SPOTIFY_SOURCE = "/System/Media/spotify/wink/05-crying.mp3";
+const DEFAULT_SPOTIFY_NOW_PLAYING: SpotifyNowPlaying = {
+  artist: "fakemink archive",
+  artwork: "/System/Media/spotify/wink/05-crying.jpg",
+  isPlaying: false,
+  source: SPOTIFY_SOURCE,
+  title: "Crying",
+};
 const HOME_PAGE_SWIPE_EVENT = "therealguster:home-page-swipe-start";
 const HOME_SWIPE_AXIS_RATIO = 1.18;
 const HOME_SWIPE_CLICK_BLOCK_MS = 650;
@@ -79,7 +92,6 @@ const HOME_SWIPE_INTENT_PX = 10;
 const HOME_SWIPE_VELOCITY_MAX_AGE_MS = 100;
 const DYNAMIC_ISLAND_HOLD_MS = 550;
 const MAX_YOSHI_DROPS = 24;
-const YOSHI_COLUMN_ORDER = [1, 2, 0, 3];
 
 const Shell = styled.main`
   background: #081024;
@@ -139,21 +151,32 @@ const Wallpaper = styled.section`
   }
 `;
 
-const DynamicIsland = styled.button`
+const islandWave = keyframes`
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+`;
+
+const DynamicIsland = styled.button<{ $nowPlaying: boolean }>`
+  align-items: center;
   appearance: none;
   background: #000;
   border: 0;
   border-radius: 999px;
   cursor: pointer;
+  display: flex;
   height: 30px;
+  justify-content: space-between;
   left: 50%;
-  padding: 0;
+  padding: ${({ $nowPlaying }) => ($nowPlaying ? "3px 8px 3px 4px" : "0")};
   position: fixed;
   top: max(8px, calc(env(safe-area-inset-top) - 50px));
   touch-action: none;
   transform: translateX(-50%);
   user-select: none;
-  width: 102px;
+  transition:
+    padding 300ms cubic-bezier(0.22, 0.78, 0.12, 1),
+    width 300ms cubic-bezier(0.22, 0.78, 0.12, 1);
+  width: ${({ $nowPlaying }) => ($nowPlaying ? "154px" : "102px")};
   z-index: 101;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
@@ -172,7 +195,70 @@ const DynamicIsland = styled.button`
     position: absolute;
     right: 10px;
     top: 9px;
+    transition: opacity 160ms ease;
     width: 8px;
+    opacity: ${({ $nowPlaying }) => ($nowPlaying ? 0 : 1)};
+  }
+`;
+
+const IslandArtwork = styled.img`
+  border-radius: 7px;
+  display: block;
+  height: 24px;
+  object-fit: cover;
+  width: 24px;
+`;
+
+const IslandActivity = styled.span<{ $playing: boolean }>`
+  align-items: center;
+  display: flex;
+  gap: 2px;
+  height: 18px;
+
+  &::before {
+    background: #1ed760;
+    border-radius: 50%;
+    content: "";
+    height: 5px;
+    margin-right: 4px;
+    width: 5px;
+  }
+
+  i {
+    animation: ${({ $playing }) =>
+      $playing
+        ? css`
+            ${islandWave} 680ms ease-in-out infinite
+          `
+        : "none"};
+    background: #f5f5f7;
+    border-radius: 999px;
+    display: block;
+    height: 14px;
+    opacity: ${({ $playing }) => ($playing ? 1 : 0.45)};
+    transform: ${({ $playing }) => ($playing ? "none" : "scaleY(0.32)")};
+    width: 2px;
+
+    &:nth-child(2) {
+      animation-delay: -510ms;
+      height: 10px;
+    }
+
+    &:nth-child(3) {
+      animation-delay: -340ms;
+      height: 16px;
+    }
+
+    &:nth-child(4) {
+      animation-delay: -170ms;
+      height: 8px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    i {
+      animation: none;
+    }
   }
 `;
 
@@ -212,21 +298,163 @@ const YoshiPile = styled.div`
   z-index: 12;
 `;
 
-const FallingYoshi = styled.img<{ $column: number; $row: number }>`
+const FallingYoshi = styled.button<{
+  $bottom: number;
+  $layer: number;
+  $left: number;
+  $size: number;
+}>`
   animation: ${yoshiFall} 1.08s cubic-bezier(0.18, 0.78, 0.2, 1) both;
-  bottom: ${({ $row }) =>
-    `calc(24px + env(safe-area-inset-bottom) + ${$row * 53}px)`};
+  background: transparent;
+  border: 0;
+  bottom: ${({ $bottom }) =>
+    `calc(${$bottom}px + env(safe-area-inset-bottom))`};
   filter: drop-shadow(0 8px 8px rgb(0 0 0 / 38%));
-  height: auto;
-  left: ${({ $column }) => `${($column + 0.5) * 25}%`};
+  left: ${({ $left }) => `${$left}%`};
+  padding: 0;
+  pointer-events: auto;
   position: absolute;
   transform-origin: 50% 58%;
-  width: clamp(64px, 20vw, 82px);
+  width: ${({ $size }) => `${$size}px`};
+  z-index: ${({ $layer }) => $layer};
+
+  img {
+    display: block;
+    height: auto;
+    width: 100%;
+  }
+
+  &:focus-visible {
+    filter: drop-shadow(0 0 0.35rem #0a84ff)
+      drop-shadow(0 8px 8px rgb(0 0 0 / 38%));
+    outline: none;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
     transform: translateX(-50%) rotate(var(--yoshi-rest));
   }
+`;
+
+const ControlCenterGestureZone = styled.button`
+  appearance: none;
+  background: rgb(0 0 0 / 0.001%);
+  border: 0;
+  height: max(88px, calc(env(safe-area-inset-top) + 44px));
+  padding: 0;
+  position: fixed;
+  right: 0;
+  top: 0;
+  touch-action: none;
+  width: 30%;
+  z-index: 170;
+`;
+
+const ControlCenter = styled.section`
+  backdrop-filter: blur(28px) saturate(135%);
+  background: rgb(22 26 34 / 72%);
+  color: #fff;
+  inset: 0;
+  padding: calc(max(62px, env(safe-area-inset-top)) + 34px) 18px
+    calc(30px + env(safe-area-inset-bottom));
+  position: fixed;
+  touch-action: none;
+  z-index: 220;
+
+  @supports not (backdrop-filter: blur(1px)) {
+    background: rgb(31 34 42 / 96%);
+  }
+`;
+
+const ControlCenterDismiss = styled.button`
+  background: transparent;
+  inset: 0;
+  position: absolute;
+`;
+
+const MiniPlayer = styled.article`
+  background: rgb(20 20 22 / 78%);
+  border: 0.5px solid rgb(255 255 255 / 18%);
+  border-radius: 24px;
+  box-shadow: 0 18px 45px rgb(0 0 0 / 32%);
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 64px minmax(0, 1fr) 52px;
+  padding: 15px;
+  position: relative;
+  z-index: 1;
+
+  > img {
+    border-radius: 13px;
+    height: 64px;
+    object-fit: cover;
+    width: 64px;
+  }
+`;
+
+const MiniPlayerDetails = styled.div`
+  align-self: center;
+  min-width: 0;
+
+  small {
+    color: #1ed760;
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+
+  strong,
+  span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  strong {
+    font-size: 16px;
+  }
+
+  span {
+    color: rgb(255 255 255 / 60%);
+    font-size: 13px;
+    margin-top: 3px;
+  }
+`;
+
+const MiniPlayerToggle = styled.button`
+  align-items: center;
+  align-self: center;
+  background: #fff;
+  border-radius: 50%;
+  color: #000;
+  display: flex;
+  height: 48px;
+  justify-content: center;
+  width: 48px;
+
+  svg {
+    height: 23px;
+    width: 23px;
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+`;
+
+const ControlCenterHint = styled.p`
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  color: rgb(255 255 255 / 58%);
+  font-size: 12px;
+  left: 0;
+  margin: 0;
+  position: absolute;
+  right: 0;
+  text-align: center;
 `;
 
 const NotesWidget = styled.button`
@@ -837,6 +1065,11 @@ const MobileIOS = (): React.ReactElement => {
   const [homeDragOffset, setHomeDragOffset] = useState(0);
   const [homeDragging, setHomeDragging] = useState(false);
   const [homePage, setHomePage] = useState<HomePageIndex>(0);
+  const [controlCenterOpen, setControlCenterOpen] = useState(false);
+  const [spotifyHasStarted, setSpotifyHasStarted] = useState(false);
+  const [spotifyNowPlaying, setSpotifyNowPlaying] = useState(
+    DEFAULT_SPOTIFY_NOW_PLAYING
+  );
   const [yoshiDrops, setYoshiDrops] = useState<YoshiDrop[]>([]);
   const [lastApp, setLastApp] = useState<AppId>();
   const [now, setNow] = useState(() => new Date());
@@ -878,6 +1111,11 @@ const MobileIOS = (): React.ReactElement => {
     startX: 0,
     startY: 0,
   });
+  const controlCenterSwipe = useRef({
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+  });
   const nextYoshiId = useRef(0);
   const spotifyAudio = useRef<HTMLAudioElement | undefined>(undefined);
   const suppressHomeClickUntil = useRef(0);
@@ -885,7 +1123,7 @@ const MobileIOS = (): React.ReactElement => {
   const photoWidgetItems = useMemo(
     () => [
       ...capturedPhotos.map((photo, index) => ({
-        alt: `Camera photo ${index + 1}`,
+        alt: `Guest flick ${index + 1}`,
         id: `capture-${photo.id}`,
         src: photo.url,
       })),
@@ -903,19 +1141,21 @@ const MobileIOS = (): React.ReactElement => {
     nextYoshiId.current += 1;
     setYoshiDrops((currentDrops) => {
       const atCapacity = currentDrops.length >= MAX_YOSHI_DROPS;
-      const slot = atCapacity
-        ? currentDrops[0].slot
-        : currentDrops.length;
       const retainedDrops = atCapacity ? currentDrops.slice(1) : currentDrops;
       const direction = Math.random() >= 0.5 ? 1 : -1;
 
       return [
         ...retainedDrops,
         {
+          bottom: Math.round(
+            18 + Math.random() * Math.min(window.innerHeight * 0.55, 440)
+          ),
           drift: Math.round(Math.random() * 110 - 55),
           id,
+          layer: Math.round(1 + Math.random() * 99),
+          left: Math.round(12 + Math.random() * 76),
           restingRotation: Math.round(Math.random() * 18 - 9),
-          slot,
+          size: Math.round(62 + Math.random() * 24),
           spin: direction * Math.round(720 + Math.random() * 540),
         },
       ];
@@ -930,15 +1170,52 @@ const MobileIOS = (): React.ReactElement => {
 
   useEffect(() => {
     const audio = new Audio(SPOTIFY_SOURCE);
+    const syncPlayback = (): void => {
+      const isPlaying = !audio.paused && !audio.ended;
+
+      setSpotifyNowPlaying((current) =>
+        current.isPlaying === isPlaying ? current : { ...current, isPlaying }
+      );
+      if (isPlaying) setSpotifyHasStarted(true);
+    };
 
     audio.preload = "metadata";
     spotifyAudio.current = audio;
+    audio.addEventListener("ended", syncPlayback);
+    audio.addEventListener("pause", syncPlayback);
+    audio.addEventListener("play", syncPlayback);
 
     return () => {
+      audio.removeEventListener("ended", syncPlayback);
+      audio.removeEventListener("pause", syncPlayback);
+      audio.removeEventListener("play", syncPlayback);
       audio.pause();
       spotifyAudio.current = undefined;
     };
   }, []);
+
+  useEffect(() => {
+    if (
+      !("mediaSession" in navigator) ||
+      typeof MediaMetadata === "undefined" ||
+      !spotifyHasStarted
+    ) {
+      return;
+    }
+
+    navigator.mediaSession.metadata = new MediaMetadata({
+      album: ";)",
+      artist: spotifyNowPlaying.artist,
+      artwork: [
+        {
+          sizes: "512x512",
+          src: spotifyNowPlaying.artwork,
+          type: "image/jpeg",
+        },
+      ],
+      title: spotifyNowPlaying.title,
+    });
+  }, [spotifyHasStarted, spotifyNowPlaying]);
 
   useEffect(() => {
     return () => {
@@ -1529,12 +1806,180 @@ const MobileIOS = (): React.ReactElement => {
     setAppMotion("active");
     setDragProgress(0);
   };
+  const handleSpotifyNowPlayingChange = useCallback(
+    (nextNowPlaying: SpotifyNowPlaying): void => {
+      setSpotifyHasStarted(true);
+      setSpotifyNowPlaying((current) =>
+        current.artist === nextNowPlaying.artist &&
+        current.artwork === nextNowPlaying.artwork &&
+        current.isPlaying === nextNowPlaying.isPlaying &&
+        current.source === nextNowPlaying.source &&
+        current.title === nextNowPlaying.title
+          ? current
+          : nextNowPlaying
+      );
+    },
+    []
+  );
+  const toggleSpotifyPlayback = useCallback((): void => {
+    const audio = spotifyAudio.current;
+
+    if (!audio) return;
+    if (audio.paused || audio.ended) {
+      if (audio.ended) audio.currentTime = 0;
+      setSpotifyHasStarted(true);
+      audio.play().catch(() => {
+        setSpotifyNowPlaying((current) => ({
+          ...current,
+          isPlaying: false,
+        }));
+      });
+      return;
+    }
+
+    audio.pause();
+  }, []);
+  useEffect(() => {
+    let handlersRegistered = false;
+
+    if ("mediaSession" in navigator) {
+      try {
+        navigator.mediaSession.setActionHandler("play", toggleSpotifyPlayback);
+        navigator.mediaSession.setActionHandler("pause", toggleSpotifyPlayback);
+        handlersRegistered = true;
+      } catch {
+        // Some embedded Safari versions expose Media Session without handlers.
+      }
+    }
+
+    return () => {
+      if (!handlersRegistered) return;
+      // Null is required by the Media Session API to unregister a handler.
+      // eslint-disable-next-line unicorn/no-null
+      navigator.mediaSession.setActionHandler("play", null);
+      // eslint-disable-next-line unicorn/no-null
+      navigator.mediaSession.setActionHandler("pause", null);
+    };
+  }, [toggleSpotifyPlayback]);
+  const startControlCenterSwipe = (
+    event: React.PointerEvent<HTMLElement>
+  ): void => {
+    if (!event.isPrimary) return;
+
+    controlCenterSwipe.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+    };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // The gesture still completes when capture is unavailable.
+    }
+  };
+  const finishControlCenterSwipe = (
+    event: React.PointerEvent<HTMLElement>
+  ): void => {
+    const swipe = controlCenterSwipe.current;
+
+    if (event.pointerId !== swipe.pointerId) return;
+
+    const deltaX = event.clientX - swipe.startX;
+    const deltaY = event.clientY - swipe.startY;
+
+    controlCenterSwipe.current.pointerId = -1;
+    if (
+      controlCenterOpen &&
+      deltaY <= -48 &&
+      Math.abs(deltaY) > Math.abs(deltaX) * 1.1
+    ) {
+      setControlCenterOpen(false);
+      return;
+    }
+    if (deltaY >= 48 && deltaY > Math.abs(deltaX) * 1.1) {
+      setControlCenterOpen(true);
+    }
+  };
+  const moveControlCenterSwipe = (
+    event: React.PointerEvent<HTMLElement>
+  ): void => {
+    const swipe = controlCenterSwipe.current;
+
+    if (event.pointerId !== swipe.pointerId) return;
+
+    const deltaX = event.clientX - swipe.startX;
+    const deltaY = event.clientY - swipe.startY;
+
+    if (
+      controlCenterOpen &&
+      deltaY <= -48 &&
+      Math.abs(deltaY) > Math.abs(deltaX) * 1.1
+    ) {
+      controlCenterSwipe.current.pointerId = -1;
+      setControlCenterOpen(false);
+      return;
+    }
+    if (!controlCenterOpen && deltaY >= 48 && deltaY > Math.abs(deltaX) * 1.1) {
+      controlCenterSwipe.current.pointerId = -1;
+      setControlCenterOpen(true);
+    }
+  };
+  const startControlCenterTouch = (
+    event: React.TouchEvent<HTMLElement>
+  ): void => {
+    const touch = event.touches.item(0);
+
+    if (!touch || event.touches.length !== 1) return;
+    controlCenterSwipe.current = {
+      pointerId: touch.identifier,
+      startX: touch.clientX,
+      startY: touch.clientY,
+    };
+  };
+  const moveControlCenterTouch = (
+    event: React.TouchEvent<HTMLElement>
+  ): void => {
+    const swipe = controlCenterSwipe.current;
+    let touch: React.Touch | undefined;
+
+    for (let index = 0; index < event.touches.length; index += 1) {
+      const candidate = event.touches.item(index);
+
+      if (candidate?.identifier === swipe.pointerId) {
+        touch = candidate;
+        break;
+      }
+    }
+    if (!touch) return;
+
+    const deltaX = touch.clientX - swipe.startX;
+    const deltaY = touch.clientY - swipe.startY;
+
+    if (event.cancelable) event.preventDefault();
+    if (
+      controlCenterOpen &&
+      deltaY <= -48 &&
+      Math.abs(deltaY) > Math.abs(deltaX) * 1.1
+    ) {
+      controlCenterSwipe.current.pointerId = -1;
+      setControlCenterOpen(false);
+      return;
+    }
+    if (!controlCenterOpen && deltaY >= 48 && deltaY > Math.abs(deltaX) * 1.1) {
+      controlCenterSwipe.current.pointerId = -1;
+      setControlCenterOpen(true);
+    }
+  };
+  const cancelControlCenterSwipe = (): void => {
+    controlCenterSwipe.current.pointerId = -1;
+  };
   const openSpotify = (): void => {
     const audio = spotifyAudio.current || new Audio(SPOTIFY_SOURCE);
 
     audio.autoplay = true;
     audio.preload = "auto";
     spotifyAudio.current = audio;
+    setSpotifyHasStarted(true);
     if (audio.ended) audio.currentTime = 0;
     audio.play().catch(() => audio.pause());
     openApp("spotify");
@@ -1853,6 +2298,7 @@ const MobileIOS = (): React.ReactElement => {
     <Shell aria-label="Andrew Gu iOS portfolio">
       <IOSStatusBar dark={darkStatusBar} time={time} />
       <DynamicIsland
+        $nowPlaying={spotifyHasStarted}
         aria-label="Hold the Dynamic Island to drop Yoshi"
         onContextMenu={(event) => event.preventDefault()}
         onKeyDown={(event) => {
@@ -1867,7 +2313,34 @@ const MobileIOS = (): React.ReactElement => {
         onPointerMove={moveDynamicIslandHold}
         onPointerUp={finishDynamicIslandHold}
         type="button"
-      />
+      >
+        {spotifyHasStarted && (
+          <>
+            <IslandArtwork alt="" src={spotifyNowPlaying.artwork} />
+            <IslandActivity $playing={spotifyNowPlaying.isPlaying}>
+              <i />
+              <i />
+              <i />
+              <i />
+            </IslandActivity>
+          </>
+        )}
+      </DynamicIsland>
+      {!controlCenterOpen && (
+        <ControlCenterGestureZone
+          aria-label="Open Control Center"
+          data-testid="control-center-gesture"
+          onClick={() => setControlCenterOpen(true)}
+          onLostPointerCapture={cancelControlCenterSwipe}
+          onPointerCancel={cancelControlCenterSwipe}
+          onPointerDown={startControlCenterSwipe}
+          onPointerMove={moveControlCenterSwipe}
+          onPointerUp={finishControlCenterSwipe}
+          onTouchMove={moveControlCenterTouch}
+          onTouchStart={startControlCenterTouch}
+          type="button"
+        />
+      )}
 
       <Wallpaper>
         <HomePages
@@ -1959,10 +2432,8 @@ const MobileIOS = (): React.ReactElement => {
           </HomePageTrack>
         </HomePages>
 
-        <YoshiPile aria-hidden="true">
+        <YoshiPile>
           {yoshiDrops.map((drop) => {
-            const column = YOSHI_COLUMN_ORDER[drop.slot % 4];
-            const row = Math.floor(drop.slot / 4);
             const yoshiStyle = {
               "--yoshi-drift": `${drop.drift}px`,
               "--yoshi-rest": `${drop.restingRotation}deg`,
@@ -1972,13 +2443,21 @@ const MobileIOS = (): React.ReactElement => {
             return (
               <FallingYoshi
                 key={drop.id}
-                $column={column}
-                $row={row}
-                alt=""
-                draggable={false}
-                src="/System/Media/fat-yoshi.png"
+                $bottom={drop.bottom}
+                $layer={drop.layer}
+                $left={drop.left}
+                $size={drop.size}
+                aria-label="Remove Yoshi"
+                onClick={() =>
+                  setYoshiDrops((currentDrops) =>
+                    currentDrops.filter(({ id }) => id !== drop.id)
+                  )
+                }
                 style={yoshiStyle}
-              />
+                type="button"
+              >
+                <img alt="" src="/System/Media/fat-yoshi.png" />
+              </FallingYoshi>
             );
           })}
         </YoshiPile>
@@ -2027,6 +2506,58 @@ const MobileIOS = (): React.ReactElement => {
         </Dock>
       </Wallpaper>
 
+      {controlCenterOpen && (
+        <ControlCenter
+          aria-label="Control Center"
+          aria-modal="true"
+          onLostPointerCapture={cancelControlCenterSwipe}
+          onPointerCancel={cancelControlCenterSwipe}
+          onPointerDown={startControlCenterSwipe}
+          onPointerMove={moveControlCenterSwipe}
+          onPointerUp={finishControlCenterSwipe}
+          onTouchMove={moveControlCenterTouch}
+          onTouchStart={startControlCenterTouch}
+          role="dialog"
+        >
+          <ControlCenterDismiss
+            aria-label="Close Control Center"
+            onClick={() => setControlCenterOpen(false)}
+            type="button"
+          />
+          <MiniPlayer aria-label="Spotify mini player">
+            <img alt="" src={spotifyNowPlaying.artwork} />
+            <MiniPlayerDetails>
+              <small>Spotify</small>
+              <strong>{spotifyNowPlaying.title}</strong>
+              <span>{spotifyNowPlaying.artist}</span>
+            </MiniPlayerDetails>
+            <MiniPlayerToggle
+              aria-label={
+                spotifyNowPlaying.isPlaying ? "Pause Spotify" : "Play Spotify"
+              }
+              onClick={toggleSpotifyPlayback}
+              type="button"
+            >
+              {spotifyNowPlaying.isPlaying ? (
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path
+                    d="M6.5 4.5h4v15h-4zm7 0h4v15h-4z"
+                    fill="currentColor"
+                  />
+                </svg>
+              ) : (
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="m7.5 4.2 12 7.8-12 7.8z" fill="currentColor" />
+                </svg>
+              )}
+            </MiniPlayerToggle>
+          </MiniPlayer>
+          <ControlCenterHint>
+            Swipe up or tap outside to close
+          </ControlCenterHint>
+        </ControlCenter>
+      )}
+
       {appMotion === "switcher" && (
         <SwitcherBackdrop
           aria-label="Close app switcher"
@@ -2068,6 +2599,7 @@ const MobileIOS = (): React.ReactElement => {
             <SpotifyApp
               audio={spotifyAudio.current}
               onClose={minimizeActiveApp}
+              onNowPlayingChange={handleSpotifyNowPlayingChange}
             />
           )}
           {activeApp === "youtube" && (

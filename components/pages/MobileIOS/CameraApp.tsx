@@ -67,7 +67,8 @@ const TopControls = styled.header`
   top: 0;
   z-index: 3;
 
-  button {
+  button,
+  label {
     align-items: center;
     backdrop-filter: blur(12px);
     background: rgb(24 24 24 / 68%);
@@ -78,6 +79,14 @@ const TopControls = styled.header`
     height: 42px;
     justify-content: center;
     width: 42px;
+  }
+
+  label {
+    cursor: pointer;
+  }
+
+  label input {
+    display: none;
   }
 
   span {
@@ -384,9 +393,14 @@ const CameraApp = ({
             ×
           </button>
           <span>LIVE</span>
-          <button aria-label="Camera options" type="button">
-            ⋯
-          </button>
+          <label aria-label="Upload a photo from your library">
+            ＋
+            <input
+              accept="image/*"
+              onChange={importSystemPhoto}
+              type="file"
+            />
+          </label>
         </TopControls>
         {cameraError && (
           <CameraError>

@@ -27,11 +27,11 @@ const HIDDEN_MOBILE_PHOTO_FILENAMES = new Set([
 ]);
 
 export const mobilePhotos = [
+  familyPhoto,
   ...photos.filter(
     ({ filename, section }) =>
       section !== "ai" && !HIDDEN_MOBILE_PHOTO_FILENAMES.has(filename)
   ),
-  familyPhoto,
 ];
 
 export const mobilePhotoSections = sections.filter(({ id }) =>

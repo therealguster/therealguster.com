@@ -1,9 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import styled from "styled-components";
 
-type SpotifyAppProps = {
+export type SpotifyNowPlaying = {
+  artist: string;
+  artwork: string;
+  isPlaying: boolean;
+  source: string;
+  title: string;
+};
+
+export type SpotifyAppProps = {
   audio: HTMLAudioElement;
   onClose: () => void;
+  onNowPlayingChange?: (nowPlaying: SpotifyNowPlaying) => void;
 };
 
 type TabId = "home" | "search" | "library";
@@ -234,9 +243,9 @@ const TopBar = styled.header`
   }
 `;
 
-const Avatar = styled.div`
+const Avatar = styled.button`
   align-items: center;
-  background: #1ed760;
+  background: #242424;
   border-radius: 50%;
   color: #07140b;
   display: flex;
@@ -244,7 +253,29 @@ const Avatar = styled.div`
   font-weight: 800;
   height: 30px;
   justify-content: center;
+  overflow: hidden;
   width: 30px;
+
+  img {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+`;
+
+const HomeHeader = styled.header`
+  align-items: center;
+  display: flex;
+  gap: 11px;
+  margin-bottom: 16px;
+  min-height: 38px;
+
+  ${Avatar} {
+    flex: 0 0 32px;
+    height: 32px;
+    width: 32px;
+  }
 `;
 
 const ScrollArea = styled.main`
@@ -261,19 +292,22 @@ const ScrollArea = styled.main`
   }
 `;
 
-const HomeBackdrop = styled.div<{ $artwork: string }>`
-  background:
-    linear-gradient(180deg, rgb(0 0 0 / 7%) 0, #000 365px),
-    linear-gradient(135deg, rgb(27 155 78 / 54%), rgb(36 36 36 / 55) 47%, #000),
-    url("${({ $artwork }) => $artwork}") center 28% / cover;
+const HomeBackdrop = styled.div`
+  background: linear-gradient(180deg, #171d1a 0, #121212 245px, #000 720px);
   min-height: 100%;
-  padding: 10px 17px 30px;
+  padding: 9px 17px 30px;
 `;
 
 const FilterChips = styled.div`
   display: flex;
+  flex: 1;
   gap: 8px;
-  margin-bottom: 17px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
   button {
     background: #2a2a2a;
@@ -282,7 +316,8 @@ const FilterChips = styled.div`
     font-size: 13px;
     font-weight: 650;
     min-height: 34px;
-    padding: 0 15px;
+    padding: 0 14px;
+    white-space: nowrap;
 
     &[aria-pressed="true"] {
       background: #1ed760;
@@ -299,11 +334,12 @@ const QuickGrid = styled.div`
   button {
     align-items: center;
     background: rgb(51 51 51 / 86%);
-    border-radius: 5px;
+    border-radius: 4px;
     color: #fff;
     display: flex;
     font-size: 12px;
     font-weight: 700;
+    min-height: 52px;
     min-width: 0;
     overflow: hidden;
     padding: 0 8px 0 0;
@@ -332,116 +368,26 @@ const QuickGrid = styled.div`
 `;
 
 const Section = styled.section`
-  margin-top: 25px;
+  margin-top: 28px;
 
   > header {
     align-items: baseline;
     display: flex;
     justify-content: space-between;
-    margin-bottom: 13px;
+    margin-bottom: 12px;
 
     h2 {
-      font-size: 22px;
+      font-size: 25px;
       letter-spacing: -0.045em;
       margin: 0;
     }
-
-    button {
-      background: transparent;
-      color: #b3b3b3;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      padding: 8px 0;
-      text-transform: uppercase;
-    }
-  }
-`;
-
-const Hero = styled.article`
-  background: linear-gradient(135deg, #60388e, #162a72 55%, #111);
-  border-radius: 10px;
-  box-shadow: 0 12px 30px rgb(0 0 0 / 30%);
-  display: grid;
-  gap: 14px;
-  grid-template-columns: 106px minmax(0, 1fr);
-  overflow: hidden;
-  padding: 13px;
-  touch-action: manipulation;
-
-  &:active {
-    filter: brightness(0.9);
-    transform: scale(0.99);
-  }
-
-  &:focus-visible {
-    outline: 3px solid #1ed760;
-    outline-offset: 3px;
-  }
-
-  img {
-    aspect-ratio: 1;
-    border-radius: 5px;
-    height: 100%;
-    max-height: 120px;
-    object-fit: cover;
-    width: 100%;
-  }
-
-  > div {
-    align-self: center;
-    min-width: 0;
-  }
-
-  small {
-    color: #d8d4e5;
-    display: block;
-    font-size: 10px;
-    font-weight: 750;
-    letter-spacing: 0.1em;
-    margin-bottom: 6px;
-    text-transform: uppercase;
-  }
-
-  h3 {
-    font-size: 18px;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-    margin: 0 0 6px;
-  }
-
-  p {
-    color: #d4d4d4;
-    font-size: 11px;
-    line-height: 1.3;
-    margin: 0;
-  }
-`;
-
-const HeroActions = styled.div`
-  align-items: center;
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  margin-top: 10px;
-
-  button {
-    align-items: center;
-    background: #1ed760;
-    border-radius: 50%;
-    color: #000;
-    display: flex;
-    height: 37px;
-    justify-content: center;
-    padding-left: 4px;
-    width: 37px;
   }
 `;
 
 const CardScroller = styled.div`
   display: grid;
-  gap: 14px;
-  grid-auto-columns: minmax(125px, 38%);
+  gap: 13px;
+  grid-auto-columns: minmax(132px, 41%);
   grid-auto-flow: column;
   margin: 0 -17px;
   overflow-x: auto;
@@ -464,7 +410,7 @@ const AlbumCard = styled.button`
 
   img {
     aspect-ratio: 1;
-    border-radius: 7px;
+    border-radius: 4px;
     box-shadow: 0 8px 19px rgb(0 0 0 / 35%);
     display: block;
     object-fit: cover;
@@ -1081,6 +1027,7 @@ const formatTime = (seconds: number): string => {
 const SpotifyApp = ({
   audio: audioElement,
   onClose,
+  onNowPlayingChange,
 }: SpotifyAppProps): React.ReactElement => {
   const audio = audioElement;
   const [activeTab, setActiveTab] = useState<TabId>("home");
@@ -1132,6 +1079,16 @@ const SpotifyApp = ({
       audio.removeEventListener("timeupdate", syncPosition);
     };
   }, [audio]);
+
+  useEffect(() => {
+    onNowPlayingChange?.({
+      artist: currentTrack.artist,
+      artwork: currentTrack.artwork,
+      isPlaying,
+      source: currentTrack.source,
+      title: currentTrack.title,
+    });
+  }, [currentTrack, isPlaying, onNowPlayingChange]);
 
   const startTrack = (index: number): void => {
     setCurrentIndex(index);
@@ -1208,92 +1165,106 @@ const SpotifyApp = ({
         aria-hidden={nowPlayingOpen}
         inert={nowPlayingOpen ? true : undefined}
       >
-        <TopBar>
-          <button
-            aria-label="Return to Home Screen"
-            onClick={onClose}
-            type="button"
-          >
-            <ChevronIcon />
-          </button>
-          <h1>
-            {activeTab === "home"
-              ? "Good afternoon"
-              : activeTab === "search"
-                ? "Search"
-                : "Your Library"}
-          </h1>
-          <Avatar aria-label="Andrew's profile">A</Avatar>
-        </TopBar>
+        {activeTab !== "home" && (
+          <TopBar>
+            <button
+              aria-label="Return to Home Screen"
+              onClick={onClose}
+              type="button"
+            >
+              <ChevronIcon />
+            </button>
+            <h1>{activeTab === "search" ? "Search" : "Your Library"}</h1>
+            <Avatar
+              aria-label="Open Spotify home"
+              onClick={() => setActiveTab("home")}
+              type="button"
+            >
+              <img alt="" src="/System/Media/spotify/profile.jpg" />
+            </Avatar>
+          </TopBar>
+        )}
         {activeTab === "home" && (
-          <HomeBackdrop $artwork={currentTrack.artwork}>
-            <FilterChips aria-label="Content filters">
-              {["All", "Music", "Podcasts"].map((label) => (
-                <button
-                  key={label}
-                  aria-pressed={filter === label}
-                  onClick={() => setFilter(label)}
-                  type="button"
-                >
-                  {label}
-                </button>
-              ))}
-            </FilterChips>
+          <HomeBackdrop>
+            <HomeHeader>
+              <Avatar
+                aria-label="Open Andrew's library"
+                onClick={() => setActiveTab("library")}
+                type="button"
+              >
+                <img alt="" src="/System/Media/spotify/profile.jpg" />
+              </Avatar>
+              <FilterChips aria-label="Content filters">
+                {["All", "Music", "Podcasts", "Audiobooks"].map((label) => (
+                  <button
+                    key={label}
+                    aria-pressed={filter === label}
+                    onClick={() => setFilter(label)}
+                    type="button"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </FilterChips>
+            </HomeHeader>
             <QuickGrid>
               <button onClick={openPlaylist} type="button">
                 <img alt="" src={PLAYLIST_ARTWORK} />
                 <span>{PLAYLIST_NAME}</span>
               </button>
+              {TRACKS.slice(1, 8).map((track, index) => (
+                <button
+                  key={track.id}
+                  aria-label={`Play ${track.title}`}
+                  onClick={() => startTrack(index + 1)}
+                  type="button"
+                >
+                  <img alt="" src={track.artwork} />
+                  <span>{track.title}</span>
+                </button>
+              ))}
             </QuickGrid>
             <Section>
               <header>
-                <h2>{PLAYLIST_NAME}</h2>
-              </header>
-              <Hero
-                aria-label={`Open ${PLAYLIST_NAME} track list`}
-                onClick={openPlaylist}
-                onKeyDown={(event) => {
-                  if (event.currentTarget !== event.target) return;
-                  if (event.key !== "Enter" && event.key !== " ") return;
-                  event.preventDefault();
-                  openPlaylist();
-                }}
-                role="button"
-                tabIndex={0}
-              >
-                <img alt={`${PLAYLIST_NAME} cover`} src={PLAYLIST_ARTWORK} />
-                <div>
-                  <small>Personal playlist</small>
-                  <h3>{PLAYLIST_NAME}</h3>
-                  <p>{TRACKS.length} songs selected by Andrew.</p>
-                  <HeroActions>
-                    <button
-                      aria-label={`Play ${PLAYLIST_NAME}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        startTrack(0);
-                      }}
-                      type="button"
-                    >
-                      <PlayIcon />
-                    </button>
-                  </HeroActions>
-                </div>
-              </Hero>
-            </Section>
-            <Section>
-              <header>
-                <h2>Recently played</h2>
-                <button onClick={() => startTrack(0)} type="button">
-                  Play
-                </button>
+                <h2>Jump back in</h2>
               </header>
               <CardScroller>
                 <AlbumCard onClick={openPlaylist} type="button">
                   <img alt="" src={PLAYLIST_ARTWORK} />
                   <strong>{PLAYLIST_NAME}</strong>
-                  <span>{TRACKS.length} songs</span>
+                  <span>Playlist · Andrew</span>
                 </AlbumCard>
+                {TRACKS.slice(0, 5).map((track, index) => (
+                  <AlbumCard
+                    key={track.id}
+                    aria-label={`Play ${track.title}`}
+                    onClick={() => startTrack(index)}
+                    type="button"
+                  >
+                    <img alt="" src={track.artwork} />
+                    <strong>{track.title}</strong>
+                    <span>{track.artist}</span>
+                  </AlbumCard>
+                ))}
+              </CardScroller>
+            </Section>
+            <Section>
+              <header>
+                <h2>Recently played</h2>
+              </header>
+              <CardScroller>
+                {TRACKS.slice(5, 11).map((track, index) => (
+                  <AlbumCard
+                    key={track.id}
+                    aria-label={`Play ${track.title}`}
+                    onClick={() => startTrack(index + 5)}
+                    type="button"
+                  >
+                    <img alt="" src={track.artwork} />
+                    <strong>{track.title}</strong>
+                    <span>{track.artist}</span>
+                  </AlbumCard>
+                ))}
               </CardScroller>
             </Section>
           </HomeBackdrop>
