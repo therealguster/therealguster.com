@@ -1819,7 +1819,11 @@ const MobileIOS = (): React.ReactElement => {
     },
     {
       content: (
-        <App href="https://yovaai.com" rel="noreferrer" target="_blank">
+        <App
+          href="https://www.tiktok.com/@yovaai"
+          rel="noreferrer"
+          target="_blank"
+        >
           <BrandIconTile>
             <img alt="" src="/System/Icons/ios-yova.png" />
           </BrandIconTile>
