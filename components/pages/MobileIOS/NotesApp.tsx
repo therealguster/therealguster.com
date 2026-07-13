@@ -14,11 +14,9 @@ import {
   useNostr,
 } from "components/apps/Messenger/NostrContext";
 import { useNostrEvents } from "components/apps/Messenger/hooks";
+import { type SectionId } from "pages/photography";
 import {
-  getPhotoSource,
-  type SectionId,
-} from "pages/photography";
-import {
+  getMobilePhotoSource,
   mobilePhotos as photos,
   mobilePhotoSections as sections,
 } from "components/pages/MobileIOS/photoLibrary";
@@ -1020,20 +1018,18 @@ const NotesFolders = (): React.ReactElement => {
               Open on the photography website
             </a>
             <PhotoGrid>
-              {activePhotos.map(
-                ({ filename, height, title: photoTitle, width }) => (
-                  <figure key={filename}>
-                    <Image
-                      alt={photoTitle}
-                      height={height}
-                      sizes="50vw"
-                      src={getPhotoSource(filename)}
-                      width={width}
-                    />
-                    <figcaption>{photoTitle}</figcaption>
-                  </figure>
-                )
-              )}
+              {activePhotos.map((photo) => (
+                <figure key={photo.filename}>
+                  <Image
+                    alt={photo.title}
+                    height={photo.height}
+                    sizes="50vw"
+                    src={getMobilePhotoSource(photo)}
+                    width={photo.width}
+                  />
+                  <figcaption>{photo.title}</figcaption>
+                </figure>
+              ))}
             </PhotoGrid>
           </article>
         </GalleryView>

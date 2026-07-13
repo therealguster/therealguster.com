@@ -1,6 +1,12 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import CalendarApp from "components/pages/MobileIOS/CalendarApp";
 import CameraApp from "components/pages/MobileIOS/CameraApp";
 import IOSStatusBar from "components/pages/MobileIOS/IOSStatusBar";
@@ -14,8 +20,10 @@ import SafariApp from "components/pages/MobileIOS/SafariApp";
 import SpotifyApp from "components/pages/MobileIOS/SpotifyApp";
 import useCapturedPhotos from "components/pages/MobileIOS/useCapturedPhotos";
 import YouTubeApp from "components/pages/MobileIOS/YouTubeApp";
-import { mobilePhotos as photos } from "components/pages/MobileIOS/photoLibrary";
-import { getPhotoSource } from "pages/photography";
+import {
+  getMobilePhotoSource,
+  mobilePhotos as photos,
+} from "components/pages/MobileIOS/photoLibrary";
 
 const NotesApp = dynamic(() => import("components/pages/MobileIOS/NotesApp"), {
   ssr: false,
@@ -40,6 +48,13 @@ type AppMotion =
   | "restoring"
   | "switcher";
 type HomePageIndex = 0 | 1;
+type YoshiDrop = {
+  drift: number;
+  id: number;
+  restingRotation: number;
+  slot: number;
+  spin: number;
+};
 
 const APP_NAMES: Record<AppId, string> = {
   calendar: "Calendar",
@@ -62,6 +77,9 @@ const HOME_SWIPE_FLICK_DISTANCE_PX = 18;
 const HOME_SWIPE_FLICK_VELOCITY = 0.32;
 const HOME_SWIPE_INTENT_PX = 10;
 const HOME_SWIPE_VELOCITY_MAX_AGE_MS = 100;
+const DYNAMIC_ISLAND_HOLD_MS = 550;
+const MAX_YOSHI_DROPS = 24;
+const YOSHI_COLUMN_ORDER = [1, 2, 0, 3];
 
 const Shell = styled.main`
   background: #081024;
@@ -121,16 +139,29 @@ const Wallpaper = styled.section`
   }
 `;
 
-const DynamicIsland = styled.div`
+const DynamicIsland = styled.button`
+  appearance: none;
   background: #000;
+  border: 0;
   border-radius: 999px;
+  cursor: pointer;
   height: 30px;
   left: 50%;
+  padding: 0;
   position: fixed;
   top: max(8px, calc(env(safe-area-inset-top) - 50px));
+  touch-action: none;
   transform: translateX(-50%);
+  user-select: none;
   width: 102px;
   z-index: 101;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px #0a84ff;
+    outline: none;
+  }
 
   &::after {
     background: #17202e;
@@ -142,6 +173,59 @@ const DynamicIsland = styled.div`
     right: 10px;
     top: 9px;
     width: 8px;
+  }
+`;
+
+const yoshiFall = keyframes`
+  0% {
+    opacity: 0;
+    transform: translate3d(
+      calc(-50% + var(--yoshi-drift)),
+      calc(-100dvh - 150px),
+      0
+    ) rotate(var(--yoshi-spin));
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  78% {
+    transform: translate3d(-50%, -11px, 0) rotate(16deg);
+  }
+
+  90% {
+    transform: translate3d(-50%, 4px, 0) rotate(-7deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) rotate(var(--yoshi-rest));
+  }
+`;
+
+const YoshiPile = styled.div`
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 12;
+`;
+
+const FallingYoshi = styled.img<{ $column: number; $row: number }>`
+  animation: ${yoshiFall} 1.08s cubic-bezier(0.18, 0.78, 0.2, 1) both;
+  bottom: ${({ $row }) =>
+    `calc(24px + env(safe-area-inset-bottom) + ${$row * 53}px)`};
+  filter: drop-shadow(0 8px 8px rgb(0 0 0 / 38%));
+  height: auto;
+  left: ${({ $column }) => `${($column + 0.5) * 25}%`};
+  position: absolute;
+  transform-origin: 50% 58%;
+  width: clamp(64px, 20vw, 82px);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    transform: translateX(-50%) rotate(var(--yoshi-rest));
   }
 `;
 
@@ -753,10 +837,12 @@ const MobileIOS = (): React.ReactElement => {
   const [homeDragOffset, setHomeDragOffset] = useState(0);
   const [homeDragging, setHomeDragging] = useState(false);
   const [homePage, setHomePage] = useState<HomePageIndex>(0);
+  const [yoshiDrops, setYoshiDrops] = useState<YoshiDrop[]>([]);
   const [lastApp, setLastApp] = useState<AppId>();
   const [now, setNow] = useState(() => new Date());
   const [photoViewerOpen, setPhotoViewerOpen] = useState(false);
   const animationTimer = useRef<number | undefined>(undefined);
+  const dynamicIslandHoldTimer = useRef<number | undefined>(undefined);
   const holdTimer = useRef<number | undefined>(undefined);
   const instagramFallbackTimer = useRef<number | undefined>(undefined);
   const instagramVisibilityHandler = useRef<(() => void) | undefined>(
@@ -787,6 +873,12 @@ const MobileIOS = (): React.ReactElement => {
   const homePages = useRef<HTMLDivElement | null>(null);
   const homeTrack = useRef<HTMLDivElement | null>(null);
   const ignoreTouchPointersUntil = useRef(0);
+  const dynamicIslandHold = useRef({
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+  });
+  const nextYoshiId = useRef(0);
   const spotifyAudio = useRef<HTMLAudioElement | undefined>(undefined);
   const suppressHomeClickUntil = useRef(0);
   const { addPhoto, capturedPhotos, deletePhoto } = useCapturedPhotos();
@@ -800,11 +892,35 @@ const MobileIOS = (): React.ReactElement => {
       ...photos.map((photo) => ({
         alt: photo.title,
         id: `library-${photo.filename}`,
-        src: getPhotoSource(photo.filename),
+        src: getMobilePhotoSource(photo),
       })),
     ],
     [capturedPhotos]
   );
+  const dropYoshi = (): void => {
+    const id = nextYoshiId.current;
+
+    nextYoshiId.current += 1;
+    setYoshiDrops((currentDrops) => {
+      const atCapacity = currentDrops.length >= MAX_YOSHI_DROPS;
+      const slot = atCapacity
+        ? currentDrops[0].slot
+        : currentDrops.length;
+      const retainedDrops = atCapacity ? currentDrops.slice(1) : currentDrops;
+      const direction = Math.random() >= 0.5 ? 1 : -1;
+
+      return [
+        ...retainedDrops,
+        {
+          drift: Math.round(Math.random() * 110 - 55),
+          id,
+          restingRotation: Math.round(Math.random() * 18 - 9),
+          slot,
+          spin: direction * Math.round(720 + Math.random() * 540),
+        },
+      ];
+    });
+  };
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
@@ -827,6 +943,9 @@ const MobileIOS = (): React.ReactElement => {
   useEffect(() => {
     return () => {
       if (animationTimer.current) window.clearTimeout(animationTimer.current);
+      if (dynamicIslandHoldTimer.current) {
+        window.clearTimeout(dynamicIslandHoldTimer.current);
+      }
       if (holdTimer.current) window.clearTimeout(holdTimer.current);
       if (instagramFallbackTimer.current) {
         window.clearTimeout(instagramFallbackTimer.current);
@@ -882,6 +1001,53 @@ const MobileIOS = (): React.ReactElement => {
   const clearAnimationTimer = (): void => {
     if (animationTimer.current) window.clearTimeout(animationTimer.current);
     animationTimer.current = undefined;
+  };
+  const clearDynamicIslandHold = (): void => {
+    if (dynamicIslandHoldTimer.current) {
+      window.clearTimeout(dynamicIslandHoldTimer.current);
+    }
+    dynamicIslandHoldTimer.current = undefined;
+  };
+  const startDynamicIslandHold = (
+    event: React.PointerEvent<HTMLButtonElement>
+  ): void => {
+    if (!event.isPrimary) return;
+
+    clearDynamicIslandHold();
+    dynamicIslandHold.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+    };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Long-press still works when pointer capture is unavailable.
+    }
+    dynamicIslandHoldTimer.current = window.setTimeout(() => {
+      dropYoshi();
+      dynamicIslandHoldTimer.current = undefined;
+    }, DYNAMIC_ISLAND_HOLD_MS);
+  };
+  const moveDynamicIslandHold = (
+    event: React.PointerEvent<HTMLButtonElement>
+  ): void => {
+    const hold = dynamicIslandHold.current;
+
+    if (event.pointerId !== hold.pointerId) return;
+    if (
+      Math.hypot(event.clientX - hold.startX, event.clientY - hold.startY) > 10
+    ) {
+      clearDynamicIslandHold();
+    }
+  };
+  const finishDynamicIslandHold = (
+    event: React.PointerEvent<HTMLButtonElement>
+  ): void => {
+    if (event.pointerId !== dynamicIslandHold.current.pointerId) return;
+
+    dynamicIslandHold.current.pointerId = -1;
+    clearDynamicIslandHold();
   };
   const clearInstagramFallback = (): void => {
     if (instagramFallbackTimer.current) {
@@ -1094,6 +1260,7 @@ const MobileIOS = (): React.ReactElement => {
         isFastFlick);
     const isNextPageSwipe = homePage === 0 && horizontalDistance < 0;
     const isPreviousPageSwipe = homePage === 1 && horizontalDistance > 0;
+    const isPastLastPageSwipe = homePage === 1 && horizontalDistance < 0;
 
     swipe.pointerId = -1;
     swipe.source = "idle";
@@ -1111,6 +1278,7 @@ const MobileIOS = (): React.ReactElement => {
     if (shouldChangePage && (isNextPageSwipe || isPreviousPageSwipe)) {
       setHomePage(isNextPageSwipe ? 1 : 0);
     }
+    if (shouldChangePage && isPastLastPageSwipe) dropYoshi();
 
     return didSwipe;
   };
@@ -1680,7 +1848,22 @@ const MobileIOS = (): React.ReactElement => {
   return (
     <Shell aria-label="Andrew Gu iOS portfolio">
       <IOSStatusBar dark={darkStatusBar} time={time} />
-      <DynamicIsland aria-hidden="true" />
+      <DynamicIsland
+        aria-label="Hold the Dynamic Island to drop Yoshi"
+        onContextMenu={(event) => event.preventDefault()}
+        onKeyDown={(event) => {
+          if (!event.repeat && (event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            dropYoshi();
+          }
+        }}
+        onLostPointerCapture={finishDynamicIslandHold}
+        onPointerCancel={finishDynamicIslandHold}
+        onPointerDown={startDynamicIslandHold}
+        onPointerMove={moveDynamicIslandHold}
+        onPointerUp={finishDynamicIslandHold}
+        type="button"
+      />
 
       <Wallpaper>
         <HomePages
@@ -1771,6 +1954,30 @@ const MobileIOS = (): React.ReactElement => {
             </HomePage>
           </HomePageTrack>
         </HomePages>
+
+        <YoshiPile aria-hidden="true">
+          {yoshiDrops.map((drop) => {
+            const column = YOSHI_COLUMN_ORDER[drop.slot % 4];
+            const row = Math.floor(drop.slot / 4);
+            const yoshiStyle = {
+              "--yoshi-drift": `${drop.drift}px`,
+              "--yoshi-rest": `${drop.restingRotation}deg`,
+              "--yoshi-spin": `${drop.spin}deg`,
+            } as CSSProperties;
+
+            return (
+              <FallingYoshi
+                key={drop.id}
+                $column={column}
+                $row={row}
+                alt=""
+                draggable={false}
+                src="/System/Media/fat-yoshi.png"
+                style={yoshiStyle}
+              />
+            );
+          })}
+        </YoshiPile>
 
         <PageDots aria-label="Home screen pages">
           <PageDot

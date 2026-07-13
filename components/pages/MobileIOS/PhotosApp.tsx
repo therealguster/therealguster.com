@@ -6,8 +6,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { getPhotoSource, type SectionId } from "pages/photography";
+import { type SectionId } from "pages/photography";
 import {
+  getMobilePhotoSource,
   mobilePhotos as photos,
   mobilePhotoSections as sections,
 } from "components/pages/MobileIOS/photoLibrary";
@@ -388,7 +389,7 @@ const PhotosApp = ({
         alt: photo.alt,
         camera: photo.camera,
         id: photo.filename,
-        src: getPhotoSource(photo.filename),
+        src: getMobilePhotoSource(photo),
         title: photo.title,
       })),
     ],
