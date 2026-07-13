@@ -799,26 +799,11 @@ const MobileIOS = (): React.ReactElement => {
 
   useEffect(() => {
     const audio = new Audio(SPOTIFY_SOURCE);
-    const startAfterGesture = (): void => {
-      audio.play().catch(() => audio.pause());
-    };
 
-    audio.autoplay = true;
-    audio.preload = "auto";
+    audio.preload = "metadata";
     spotifyAudio.current = audio;
-    audio.play().catch(() => audio.pause());
-    window.addEventListener("keydown", startAfterGesture, {
-      capture: true,
-      once: true,
-    });
-    window.addEventListener("pointerdown", startAfterGesture, {
-      capture: true,
-      once: true,
-    });
 
     return () => {
-      window.removeEventListener("keydown", startAfterGesture, true);
-      window.removeEventListener("pointerdown", startAfterGesture, true);
       audio.pause();
       spotifyAudio.current = undefined;
     };
@@ -1364,11 +1349,9 @@ const MobileIOS = (): React.ReactElement => {
   const openSpotify = (): void => {
     const audio = spotifyAudio.current || new Audio(SPOTIFY_SOURCE);
 
-    audio.autoplay = true;
-    audio.preload = "auto";
+    audio.autoplay = false;
+    audio.preload = "metadata";
     spotifyAudio.current = audio;
-    if (audio.ended) audio.currentTime = 0;
-    audio.play().catch(() => audio.pause());
     openApp("spotify");
   };
   const minimizeActiveApp = (): void => {

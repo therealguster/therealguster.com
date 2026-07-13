@@ -164,22 +164,79 @@ const PhotosTabs = styled.footer`
   z-index: 22;
 
   button {
+    align-items: center;
     background: transparent;
     color: #78787d;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     font: inherit;
     font-size: 11px;
+    min-height: 44px;
+    min-width: 64px;
 
-    &:first-child {
-      color: #087cff;
+    &[aria-current="page"] {
+      color: #007aff;
     }
 
-    span {
+    svg {
       display: block;
-      font-size: 21px;
+      height: 25px;
       margin-bottom: 2px;
+      overflow: visible;
+      width: 27px;
     }
   }
 `;
+
+const LibraryIcon = (): React.ReactElement => (
+  <svg aria-hidden="true" focusable="false" viewBox="0 0 28 28">
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.85"
+    >
+      <rect height="15.5" rx="2.35" width="17.5" x="5.25" y="4.1" />
+      <path d="M8.6 22.4h10.8c2.45 0 3.55-1.1 3.55-3.55V8.7" />
+      <path d="m7.55 16.45 3.65-3.8 2.55 2.55 2.15-2.1 4.25 4.45" />
+    </g>
+    <circle cx="17.75" cy="8.9" fill="currentColor" r="1.45" />
+  </svg>
+);
+
+const AlbumsIcon = (): React.ReactElement => (
+  <svg aria-hidden="true" focusable="false" viewBox="0 0 28 28">
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.85"
+    >
+      <path d="M8.9 3.85h10.45c2.2 0 3.35 1.15 3.35 3.35v10.35" />
+      <path d="M6.35 6.25H18.8c2.05 0 3.1 1.05 3.1 3.1V19" />
+      <rect height="14.5" rx="2.4" width="17.5" x="3.8" y="8.45" />
+    </g>
+  </svg>
+);
+
+const CameraIcon = (): React.ReactElement => (
+  <svg aria-hidden="true" focusable="false" viewBox="0 0 28 28">
+    <g
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.85"
+    >
+      <path d="M4.1 9.05c0-1.55.9-2.45 2.45-2.45h2.2l1.25-2h8l1.25 2h2.2c1.55 0 2.45.9 2.45 2.45v10.3c0 1.55-.9 2.45-2.45 2.45H6.55c-1.55 0-2.45-.9-2.45-2.45z" />
+      <circle cx="14" cy="14.15" r="4.25" />
+    </g>
+    <circle cx="20.65" cy="9.85" fill="currentColor" r="1.05" />
+  </svg>
+);
 
 const Viewer = styled.div`
   background: #000;
@@ -382,14 +439,25 @@ const PhotosApp = ({
         </EmptyLibrary>
       )}
       <PhotosTabs>
-        <button onClick={() => setFilter("all")} type="button">
-          <span>▦</span>Library
+        <button
+          aria-current={filter === "all" ? "page" : undefined}
+          onClick={() => setFilter("all")}
+          type="button"
+        >
+          <LibraryIcon />
+          Library
         </button>
-        <button onClick={() => setFilter("captures")} type="button">
-          <span>□</span>Albums
+        <button
+          aria-current={filter === "captures" ? "page" : undefined}
+          onClick={() => setFilter("captures")}
+          type="button"
+        >
+          <AlbumsIcon />
+          Albums
         </button>
         <button onClick={onOpenCamera} type="button">
-          <span>⌕</span>Camera
+          <CameraIcon />
+          Camera
         </button>
       </PhotosTabs>
       {selected && (
