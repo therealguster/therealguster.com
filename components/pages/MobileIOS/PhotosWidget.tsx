@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import styled from "styled-components";
 
 type WidgetPhoto = {
@@ -15,6 +15,37 @@ type PhotosWidgetProps = {
 
 const CAROUSEL_DELAY = 5_000;
 const CROSSFADE_DURATION = 720;
+
+const shufflePhotoIds = (
+  photoIds: string[],
+  avoidFirstId?: string
+): string[] => {
+  const shuffledIds = [...photoIds];
+
+  for (let index = shuffledIds.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+
+    [shuffledIds[index], shuffledIds[swapIndex]] = [
+      shuffledIds[swapIndex],
+      shuffledIds[index],
+    ];
+  }
+
+  if (
+    avoidFirstId &&
+    shuffledIds.length > 1 &&
+    shuffledIds[0] === avoidFirstId
+  ) {
+    const swapIndex = 1 + Math.floor(Math.random() * (shuffledIds.length - 1));
+
+    [shuffledIds[0], shuffledIds[swapIndex]] = [
+      shuffledIds[swapIndex],
+      shuffledIds[0],
+    ];
+  }
+
+  return shuffledIds;
+};
 
 const WidgetShell = styled.div`
   background: #1c1c1e;
@@ -236,18 +267,27 @@ const PhotosWidget = ({
   onOpen,
   photos,
 }: PhotosWidgetProps): React.ReactElement => {
+  const [photoOrder, setPhotoOrder] = useState<string[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [previousIndex, setPreviousIndex] = useState<number | undefined>();
+  const [previousPhotoId, setPreviousPhotoId] = useState<string | undefined>();
   const [pageVisible, setPageVisible] = useState(true);
   const reducedMotion = useReducedMotion();
   const photoCount = photos.length;
-  const photoSignature = photos.map(({ id }) => id).join("|");
+  const photoIds = useMemo(() => photos.map(({ id }) => id), [photos]);
+  const carouselPhotos = useMemo(() => {
+    const orderedPhotos = photoOrder
+      .map((photoId) => photos.find(({ id }) => id === photoId))
+      .filter(Boolean) as WidgetPhoto[];
+
+    return orderedPhotos.length === photoCount ? orderedPhotos : photos;
+  }, [photoCount, photoOrder, photos]);
   const safeActiveIndex = photoCount === 0 ? 0 : activeIndex % photoCount;
 
   useEffect(() => {
-    setActiveIndex((index) => (photoCount === 0 ? 0 : index % photoCount));
-    setPreviousIndex(undefined);
-  }, [photoCount, photoSignature]);
+    setPhotoOrder(shufflePhotoIds(photoIds));
+    setActiveIndex(0);
+    setPreviousPhotoId(undefined);
+  }, [photoIds]);
 
   useEffect(() => {
     const updateVisibility = (): void =>
@@ -261,43 +301,70 @@ const PhotosWidget = ({
   }, []);
 
   useEffect(() => {
-    if (!active || photoCount < 2 || reducedMotion || !pageVisible) {
-      return undefined;
+    let timer: number | undefined;
+
+    if (active && photoCount >= 2 && !reducedMotion && pageVisible) {
+      timer = window.setTimeout(() => {
+        const currentPhoto = carouselPhotos[safeActiveIndex];
+
+        setPreviousPhotoId(currentPhoto.id);
+
+        if (safeActiveIndex < photoCount - 1) {
+          setActiveIndex(safeActiveIndex + 1);
+          return;
+        }
+
+        setPhotoOrder(
+          shufflePhotoIds(
+            carouselPhotos.map(({ id }) => id),
+            currentPhoto.id
+          )
+        );
+        setActiveIndex(0);
+      }, CAROUSEL_DELAY);
     }
 
-    const timer = window.setTimeout(() => {
-      setPreviousIndex(safeActiveIndex);
-      setActiveIndex((safeActiveIndex + 1) % photoCount);
-    }, CAROUSEL_DELAY);
-
-    return () => window.clearTimeout(timer);
-  }, [active, pageVisible, photoCount, reducedMotion, safeActiveIndex]);
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [
+    active,
+    carouselPhotos,
+    pageVisible,
+    photoCount,
+    reducedMotion,
+    safeActiveIndex,
+  ]);
 
   useEffect(() => {
-    if (previousIndex === undefined) return undefined;
+    let timer: number | undefined;
 
-    const timer = window.setTimeout(
-      () => setPreviousIndex(undefined),
-      CROSSFADE_DURATION + 80
-    );
+    if (previousPhotoId !== undefined) {
+      timer = window.setTimeout(
+        () => setPreviousPhotoId(undefined),
+        CROSSFADE_DURATION + 80
+      );
+    }
 
-    return () => window.clearTimeout(timer);
-  }, [previousIndex]);
+    return () => {
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [previousPhotoId]);
 
   useEffect(() => {
     if (!active || photoCount < 2) return;
 
-    const nextPhoto = photos[(safeActiveIndex + 1) % photoCount];
+    const nextPhoto = carouselPhotos[(safeActiveIndex + 1) % photoCount];
     const image = new window.Image();
 
     image.src = nextPhoto.src;
-  }, [active, photoCount, photos, safeActiveIndex]);
+  }, [active, carouselPhotos, photoCount, safeActiveIndex]);
 
-  const activePhoto = photos[safeActiveIndex];
+  const activePhoto = carouselPhotos[safeActiveIndex];
   const previousPhoto =
-    previousIndex === undefined || previousIndex >= photoCount
+    previousPhotoId === undefined
       ? undefined
-      : photos[previousIndex];
+      : photos.find(({ id }) => id === previousPhotoId);
 
   return (
     <WidgetShell>
@@ -306,21 +373,21 @@ const PhotosWidget = ({
           <>
             {previousPhoto && (
               <PhotoLayer
+                key={previousPhoto.id}
                 $current={false}
                 alt=""
                 aria-hidden="true"
                 decoding="async"
-                key={previousPhoto.id}
                 src={previousPhoto.src}
               />
             )}
             <PhotoLayer
-              $current
+              key={activePhoto.id}
               alt=""
               aria-hidden="true"
               decoding="async"
-              key={activePhoto.id}
               src={activePhoto.src}
+              $current
             />
             <Scrim aria-hidden="true" />
             <Caption aria-hidden="true">
