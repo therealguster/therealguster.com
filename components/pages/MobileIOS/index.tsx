@@ -14,7 +14,8 @@ import SafariApp from "components/pages/MobileIOS/SafariApp";
 import SpotifyApp from "components/pages/MobileIOS/SpotifyApp";
 import useCapturedPhotos from "components/pages/MobileIOS/useCapturedPhotos";
 import YouTubeApp from "components/pages/MobileIOS/YouTubeApp";
-import { getPhotoSource, photos } from "pages/photography";
+import { mobilePhotos as photos } from "components/pages/MobileIOS/photoLibrary";
+import { getPhotoSource } from "pages/photography";
 
 const NotesApp = dynamic(() => import("components/pages/MobileIOS/NotesApp"), {
   ssr: false,

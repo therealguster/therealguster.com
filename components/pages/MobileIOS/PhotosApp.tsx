@@ -6,12 +6,11 @@ import {
   useRef,
   useState,
 } from "react";
+import { getPhotoSource, type SectionId } from "pages/photography";
 import {
-  getPhotoSource,
-  photos,
-  sections,
-  type SectionId,
-} from "pages/photography";
+  mobilePhotos as photos,
+  mobilePhotoSections as sections,
+} from "components/pages/MobileIOS/photoLibrary";
 import { type CapturedPhoto } from "components/pages/MobileIOS/useCapturedPhotos";
 
 type PhotosAppProps = {

@@ -347,35 +347,11 @@ const Arrow = styled.span<{ $forward?: boolean }>`
   width: 12px;
 `;
 
-const ShareGlyph = styled.span`
-  border: 1.8px solid currentcolor;
-  border-radius: 4px;
-  height: 19px;
-  margin-top: 5px;
-  position: relative;
-  width: 17px;
-
-  &::before {
-    border-left: 2px solid currentcolor;
-    border-top: 2px solid currentcolor;
-    content: "";
-    height: 7px;
-    left: 5px;
-    position: absolute;
-    top: -8px;
-    transform: rotate(45deg);
-    width: 7px;
-  }
-
-  &::after {
-    background: currentcolor;
-    content: "";
-    height: 12px;
-    left: 8px;
-    position: absolute;
-    top: -8px;
-    width: 2px;
-  }
+const ShareGlyph = styled.svg`
+  display: block;
+  height: 26px;
+  overflow: visible;
+  width: 24px;
 `;
 
 const BookGlyph = styled.span`
@@ -894,7 +870,26 @@ const SafariApp = ({ onClose }: SafariAppProps): React.ReactElement => {
             <Arrow $forward aria-hidden="true" />
           </button>
           <button aria-label="Share" onClick={share} type="button">
-            <ShareGlyph aria-hidden="true" />
+            <ShareGlyph
+              aria-hidden="true"
+              fill="none"
+              viewBox="0 0 24 26"
+            >
+              <path
+                d="M8 8.5H5.75A2.75 2.75 0 0 0 3 11.25v11A2.75 2.75 0 0 0 5.75 25h12.5A2.75 2.75 0 0 0 21 22.25v-11a2.75 2.75 0 0 0-2.75-2.75H16"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.8"
+              />
+              <path
+                d="M12 17V1.5m0 0L7.5 6M12 1.5 16.5 6"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="1.8"
+              />
+            </ShareGlyph>
           </button>
           <button
             aria-controls="safari-bookmarks-panel"

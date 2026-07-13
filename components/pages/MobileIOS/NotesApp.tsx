@@ -16,10 +16,12 @@ import {
 import { useNostrEvents } from "components/apps/Messenger/hooks";
 import {
   getPhotoSource,
-  photos,
-  sections,
   type SectionId,
 } from "pages/photography";
+import {
+  mobilePhotos as photos,
+  mobilePhotoSections as sections,
+} from "components/pages/MobileIOS/photoLibrary";
 
 const NOTE_LIFETIME_SECONDS = 24 * 60 * 60;
 const NOTE_TAG = "therealguster-live-note";
@@ -28,48 +30,36 @@ const PRIVATE_KEY_STORAGE = "therealguster_note_key";
 
 const folders = [
   {
-    description:
-      "I share my photography, visual experiments, and moments from the projects and places I am exploring.",
     href: "https://www.instagram.com/klangersmedia/",
     label: "andrew's instagram",
     linkLabel: "Open @klangersmedia on Instagram",
     service: "Instagram",
   },
   {
-    description:
-      "I publish videos about projects I am building, creative work, and ideas I want to document in more depth.",
     href: "https://www.youtube.com/@andrewg6031",
     label: "andrew's youtube",
     linkLabel: "Watch my YouTube channel",
     service: "YouTube",
   },
   {
-    description:
-      "I keep my professional experience, education, current work, and career updates together on LinkedIn.",
     href: "https://www.linkedin.com/in/andrew-gu-b32348372/",
     label: "andrew's linkedin",
     linkLabel: "View my LinkedIn profile",
     service: "LinkedIn",
   },
   {
-    description:
-      "I work on Competopia, a platform centered on competitive gaming, community, and better ways to connect players.",
     href: "https://competopia.ai",
     label: "competopia",
     linkLabel: "Visit Competopia",
     service: undefined,
   },
   {
-    description:
-      "Klangers is where I collect creative projects, experiments, and work developed with the Klangers team.",
     href: "https://theklangers.com",
     label: "klangers",
     linkLabel: "Visit Klangers",
     service: undefined,
   },
   {
-    description:
-      "For collaborations, questions, photography inquiries, or anything else, email is the best way to reach me.",
     href: "mailto:klangersmedia@gmail.com",
     label: "email",
     linkLabel: "Email klangersmedia@gmail.com",
@@ -1059,7 +1049,6 @@ const NotesFolders = (): React.ReactElement => {
           </header>
           <article>
             <h2>{selectedFolder.label}</h2>
-            <p>{selectedFolder.description}</p>
             <a
               href={selectedFolder.href}
               rel={
