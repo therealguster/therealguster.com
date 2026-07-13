@@ -53,7 +53,7 @@ const APP_NAMES: Record<AppId, string> = {
 
 const INSTAGRAM_APP_URL = "instagram://user?username=klangersmedia";
 const INSTAGRAM_WEB_URL = "https://www.instagram.com/klangersmedia/";
-const SPOTIFY_SOURCE = "/System/Media/spotify/wink/01-trance.mp3";
+const SPOTIFY_SOURCE = "/System/Media/spotify/wink/05-crying.mp3";
 const HOME_PAGE_SWIPE_EVENT = "therealguster:home-page-swipe-start";
 const HOME_SWIPE_AXIS_RATIO = 1.18;
 const HOME_SWIPE_CLICK_BLOCK_MS = 650;
@@ -1363,9 +1363,11 @@ const MobileIOS = (): React.ReactElement => {
   const openSpotify = (): void => {
     const audio = spotifyAudio.current || new Audio(SPOTIFY_SOURCE);
 
-    audio.autoplay = false;
-    audio.preload = "metadata";
+    audio.autoplay = true;
+    audio.preload = "auto";
     spotifyAudio.current = audio;
+    if (audio.ended) audio.currentTime = 0;
+    audio.play().catch(() => audio.pause());
     openApp("spotify");
   };
   const minimizeActiveApp = (): void => {
@@ -1562,6 +1564,17 @@ const MobileIOS = (): React.ReactElement => {
     },
     {
       content: (
+        <AppButton aria-label="Spotify" onClick={openSpotify}>
+          <BrandIconTile>
+            <img alt="" src="/System/Icons/ios-spotify.webp" />
+          </BrandIconTile>
+          <span>Spotify</span>
+        </AppButton>
+      ),
+      id: "spotify",
+    },
+    {
+      content: (
         <AppButton aria-label="Notes" onClick={() => openApp("notes")}>
           <BrandIconTile>
             <img alt="" src="/System/Icons/ios-notes.png" />
@@ -1619,17 +1632,6 @@ const MobileIOS = (): React.ReactElement => {
         </App>
       ),
       id: "klangers",
-    },
-    {
-      content: (
-        <AppButton aria-label="Spotify" onClick={openSpotify}>
-          <BrandIconTile>
-            <img alt="" src="/System/Icons/ios-spotify.webp" />
-          </BrandIconTile>
-          <span>Spotify</span>
-        </AppButton>
-      ),
-      id: "spotify",
     },
     {
       content: (
@@ -1853,9 +1855,6 @@ const MobileIOS = (): React.ReactElement => {
           {activeApp === "spotify" && spotifyAudio.current && (
             <SpotifyApp
               audio={spotifyAudio.current}
-              foreground={
-                appMotion !== "switcher" && appMotion !== "minimizing"
-              }
               onClose={minimizeActiveApp}
             />
           )}

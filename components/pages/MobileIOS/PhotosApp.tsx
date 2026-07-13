@@ -1,5 +1,11 @@
 import styled from "styled-components";
-import { useEffect, useMemo, useState } from "react";
+import {
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   getPhotoSource,
   photos,
@@ -23,6 +29,12 @@ type GalleryItem = {
   id: string;
   src: string;
   title: string;
+};
+
+type ViewerSwipe = {
+  pointerId?: number;
+  startX: number;
+  startY: number;
 };
 
 const Photos = styled.section`
@@ -247,6 +259,7 @@ const Viewer = styled.div`
   padding: calc(max(44px, env(safe-area-inset-top)) + 8px) 0
     calc(20px + env(safe-area-inset-bottom));
   position: fixed;
+  touch-action: pan-y;
   z-index: 26;
 
   header {
@@ -262,13 +275,6 @@ const Viewer = styled.div`
       font-size: 16px;
       min-width: 44px;
     }
-  }
-
-  > img {
-    flex: 1;
-    min-height: 0;
-    object-fit: contain;
-    width: 100%;
   }
 
   footer {
@@ -307,6 +313,47 @@ const Viewer = styled.div`
   }
 `;
 
+const ViewerImage = styled.img<{ $direction: -1 | 0 | 1 }>`
+  animation: ${({ $direction }) =>
+      $direction < 0
+        ? "viewer-photo-from-left"
+        : $direction > 0
+          ? "viewer-photo-from-right"
+          : "viewer-photo-open"}
+    190ms cubic-bezier(0.22, 0.75, 0.24, 1);
+  flex: 1;
+  min-height: 0;
+  object-fit: contain;
+  user-select: none;
+  width: 100%;
+  -webkit-user-drag: none;
+
+  @keyframes viewer-photo-from-left {
+    from {
+      opacity: 45%;
+      transform: translateX(-14%);
+    }
+  }
+
+  @keyframes viewer-photo-from-right {
+    from {
+      opacity: 45%;
+      transform: translateX(14%);
+    }
+  }
+
+  @keyframes viewer-photo-open {
+    from {
+      opacity: 65%;
+      transform: scale(0.985);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+`;
+
 const PhotosApp = ({
   capturedPhotos,
   deletePhoto,
@@ -316,6 +363,8 @@ const PhotosApp = ({
 }: PhotosAppProps): React.ReactElement => {
   const [filter, setFilter] = useState<"all" | "captures" | SectionId>("all");
   const [selected, setSelected] = useState<GalleryItem>();
+  const [swipeDirection, setSwipeDirection] = useState<-1 | 0 | 1>(0);
+  const viewerSwipe = useRef<ViewerSwipe>({ startX: 0, startY: 0 });
 
   useEffect(() => {
     onViewerChange(Boolean(selected));
@@ -360,6 +409,49 @@ const PhotosApp = ({
 
     return galleryItems.filter(({ id }) => sectionFiles.has(id));
   }, [filter, galleryItems]);
+  const selectedIndex = selected
+    ? visibleItems.findIndex(({ id }) => id === selected.id)
+    : -1;
+  const selectAdjacentPhoto = (direction: -1 | 1): void => {
+    if (selectedIndex < 0) return;
+
+    const nextItem = visibleItems[selectedIndex + direction];
+
+    if (!nextItem) return;
+    setSwipeDirection(direction);
+    setSelected(nextItem);
+  };
+  const beginViewerSwipe = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    if (!event.isPrimary || event.button !== 0) return;
+
+    viewerSwipe.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const finishViewerSwipe = (
+    event: ReactPointerEvent<HTMLDivElement>
+  ): void => {
+    if (viewerSwipe.current.pointerId !== event.pointerId) return;
+
+    const deltaX = event.clientX - viewerSwipe.current.startX;
+    const deltaY = event.clientY - viewerSwipe.current.startY;
+
+    viewerSwipe.current.pointerId = undefined;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    if (Math.abs(deltaX) < 48 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.15) {
+      return;
+    }
+
+    selectAdjacentPhoto(deltaX < 0 ? 1 : -1);
+  };
+  const cancelViewerSwipe = (): void => {
+    viewerSwipe.current.pointerId = undefined;
+  };
   const sharePhoto = async (item: GalleryItem): Promise<void> => {
     try {
       if (item.capturedPhoto && navigator.share) {
@@ -424,7 +516,10 @@ const PhotosApp = ({
             <button
               key={item.id}
               aria-label={`Open ${item.title}`}
-              onClick={() => setSelected(item)}
+              onClick={() => {
+                setSwipeDirection(0);
+                setSelected(item);
+              }}
               type="button"
             >
               <img alt={item.alt} loading="lazy" src={item.src} />
@@ -461,7 +556,13 @@ const PhotosApp = ({
         </button>
       </PhotosTabs>
       {selected && (
-        <Viewer aria-label={selected.title} role="dialog">
+        <Viewer
+          aria-label={`${selected.title}, ${selectedIndex + 1} of ${visibleItems.length}`}
+          onPointerCancel={cancelViewerSwipe}
+          onPointerDown={beginViewerSwipe}
+          onPointerUp={finishViewerSwipe}
+          role="dialog"
+        >
           <header>
             <button onClick={() => setSelected(undefined)} type="button">
               ‹ Photos
@@ -470,7 +571,12 @@ const PhotosApp = ({
               Share
             </button>
           </header>
-          <img alt={selected.alt} src={selected.src} />
+          <ViewerImage
+            key={selected.id}
+            $direction={swipeDirection}
+            alt={selected.alt}
+            src={selected.src}
+          />
           <footer>
             <div>
               <strong>{selected.title}</strong>

@@ -3,7 +3,6 @@ import styled from "styled-components";
 
 type SpotifyAppProps = {
   audio: HTMLAudioElement;
-  foreground: boolean;
   onClose: () => void;
 };
 
@@ -21,9 +20,18 @@ type Track = {
 
 const PLAYLIST_NAME = ";)";
 const SPOTIFY_MEDIA_ROOT = "/System/Media/spotify/wink";
-const PLAYLIST_ARTWORK = `${SPOTIFY_MEDIA_ROOT}/01-trance.jpg`;
+const PLAYLIST_ARTWORK = `${SPOTIFY_MEDIA_ROOT}/05-crying.jpg`;
 
 const TRACKS: Track[] = [
+  {
+    album: "Crying",
+    artist: "fakemink archive",
+    artwork: `${SPOTIFY_MEDIA_ROOT}/05-crying.jpg`,
+    color: "#56505b",
+    id: "crying",
+    source: `${SPOTIFY_MEDIA_ROOT}/05-crying.mp3`,
+    title: "Crying",
+  },
   {
     album: "ksuuvi buckets",
     artist: "ksuuvi",
@@ -59,15 +67,6 @@ const TRACKS: Track[] = [
     id: "night-blooming-jasmine",
     source: `${SPOTIFY_MEDIA_ROOT}/04-night-blooming-jasmine.mp3`,
     title: "Night , Blooming Jasmine .",
-  },
-  {
-    album: "Crying",
-    artist: "fakemink archive",
-    artwork: `${SPOTIFY_MEDIA_ROOT}/05-crying.jpg`,
-    color: "#56505b",
-    id: "crying",
-    source: `${SPOTIFY_MEDIA_ROOT}/05-crying.mp3`,
-    title: "Crying",
   },
   {
     album: "Bin Reaper",
@@ -368,6 +367,17 @@ const Hero = styled.article`
   grid-template-columns: 106px minmax(0, 1fr);
   overflow: hidden;
   padding: 13px;
+  touch-action: manipulation;
+
+  &:active {
+    filter: brightness(0.9);
+    transform: scale(0.99);
+  }
+
+  &:focus-visible {
+    outline: 3px solid #1ed760;
+    outline-offset: 3px;
+  }
 
   img {
     aspect-ratio: 1;
@@ -1070,7 +1080,6 @@ const formatTime = (seconds: number): string => {
 
 const SpotifyApp = ({
   audio: audioElement,
-  foreground,
   onClose,
 }: SpotifyAppProps): React.ReactElement => {
   const audio = audioElement;
@@ -1124,14 +1133,6 @@ const SpotifyApp = ({
     };
   }, [audio]);
 
-  useEffect(() => {
-    if (foreground) return;
-
-    audio.pause();
-    setIsPlaying(false);
-    setNowPlayingOpen(false);
-  }, [audio, foreground]);
-
   const startTrack = (index: number): void => {
     setCurrentIndex(index);
     setDuration(0);
@@ -1145,6 +1146,9 @@ const SpotifyApp = ({
     }
 
     audio.play().catch(() => setIsPlaying(false));
+  };
+  const openPlaylist = (): void => {
+    setActiveTab("library");
   };
 
   const togglePlayback = (): void => {
@@ -1236,7 +1240,7 @@ const SpotifyApp = ({
               ))}
             </FilterChips>
             <QuickGrid>
-              <button onClick={() => startTrack(0)} type="button">
+              <button onClick={openPlaylist} type="button">
                 <img alt="" src={PLAYLIST_ARTWORK} />
                 <span>{PLAYLIST_NAME}</span>
               </button>
@@ -1245,7 +1249,18 @@ const SpotifyApp = ({
               <header>
                 <h2>{PLAYLIST_NAME}</h2>
               </header>
-              <Hero>
+              <Hero
+                aria-label={`Open ${PLAYLIST_NAME} track list`}
+                onClick={openPlaylist}
+                onKeyDown={(event) => {
+                  if (event.currentTarget !== event.target) return;
+                  if (event.key !== "Enter" && event.key !== " ") return;
+                  event.preventDefault();
+                  openPlaylist();
+                }}
+                role="button"
+                tabIndex={0}
+              >
                 <img alt={`${PLAYLIST_NAME} cover`} src={PLAYLIST_ARTWORK} />
                 <div>
                   <small>Personal playlist</small>
@@ -1254,7 +1269,10 @@ const SpotifyApp = ({
                   <HeroActions>
                     <button
                       aria-label={`Play ${PLAYLIST_NAME}`}
-                      onClick={() => startTrack(0)}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        startTrack(0);
+                      }}
                       type="button"
                     >
                       <PlayIcon />
@@ -1266,12 +1284,12 @@ const SpotifyApp = ({
             <Section>
               <header>
                 <h2>Recently played</h2>
-                <button onClick={() => setActiveTab("library")} type="button">
-                  Show all
+                <button onClick={() => startTrack(0)} type="button">
+                  Play
                 </button>
               </header>
               <CardScroller>
-                <AlbumCard onClick={() => startTrack(0)} type="button">
+                <AlbumCard onClick={openPlaylist} type="button">
                   <img alt="" src={PLAYLIST_ARTWORK} />
                   <strong>{PLAYLIST_NAME}</strong>
                   <span>{TRACKS.length} songs</span>
